@@ -30830,7 +30830,7 @@ function lzRepo(){var r="";try{var u=new URLSearchParams(location.search).get("l
  return r||window.JV_LEISREPO||""}
 function lzRobo(force){var rp=lzRepo();if(!rp)return Promise.resolve(false);
  var ult=0;try{ult=+(localStorage.getItem("leisrobot_t")||0)}catch(e){}if(!force&&Date.now()-ult<216e5&&LZ.laws.some(function(l){return l.robo&&l.items}))return Promise.resolve(true);
- return fetch("https://raw.githubusercontent.com/"+rp+"/main/leis.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+ return fetch("leis.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).catch(function(){return fetch("https://raw.githubusercontent.com/"+rp+"/main/leis.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}).then(function(j){
   (j.leis||[]).forEach(function(n){var l=LZ.laws.filter(function(x){return x.id===n.id})[0];if(!l){l={id:n.id,items:null};LZ.laws.push(l)}
    if(n.items&&n.items.length){l.nome=n.nome;l.num=n.num;l.url=n.url;l.items=n.items;l.hash=n.hash;l.fetched=n.fetched;l.mudou=n.mudou||null;l.erro=null;l.robo=1}else{l.robo=0;if(!l.items)l.erro=n.erro||l.erro}});
   LZ.roboAt=j.gerado;LZ.roboErr=null;try{localStorage.setItem("leisrobot_t",String(Date.now()))}catch(e){}return true}).catch(function(e){LZ.roboErr="Robô do GitHub indisponível ("+((e&&e.message)||"erro")+"); usando o download direto.";return false})}
@@ -31217,7 +31217,7 @@ $("lq").oninput=function(){lzDesenha()};
 $("lImp").onclick=function(){$("lFile").click()};
 if($("lAtual"))$("lAtual").onclick=function(){if(LZ.busy)return;if(!LZ.laws){lzLoad().then(function(){lzDesenha();lzTudo(true)})}else lzTudo(true)};
 $("lFile").onchange=function(){var fs=Array.from(this.files);this.value="";lzImporta(fs)};
-function showTab(t){var L=t==="L";try{localStorage.setItem("jv_tab",L?"L":"J")}catch(e){}$("viewJ").hidden=L;$("viewL").hidden=!L;$("tabJ").classList.toggle("on",!L);$("tabL").classList.toggle("on",L);$("tabJ").setAttribute("aria-selected",!L);$("tabL").setAttribute("aria-selected",L);if(L&&!LZ.laws)lzLoad().then(function(){lzPackLeis();lzDesenha();lzStatus("");if(lzRepo())lzTudo(false)});else if(L){lzDesenha();lzStatus("")}}
+function showTab(t){var L=t==="L";try{localStorage.setItem("jv_tab",L?"L":"J")}catch(e){}$("viewJ").hidden=L;$("viewL").hidden=!L;$("tabJ").classList.toggle("on",!L);$("tabL").classList.toggle("on",L);$("tabJ").setAttribute("aria-selected",!L);$("tabL").setAttribute("aria-selected",L);if(L&&!LZ.laws)(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();lzDesenha();lzStatus("");if(lzRepo())lzTudo(false)});else if(L){lzDesenha();lzStatus("")}}
 try{render()}catch(e){}
 $("tabJ").onclick=function(){showTab("J")};$("tabL").onclick=function(){showTab("L")};
 
@@ -31327,7 +31327,8 @@ A causa de aumento prevista no art. 1º, § 4º, I, da Lei n. 9.455/1997 incide 
 function loadPack(){var a=importText(PACK_STJ,"STJ"),b=importText(PACK_STF,"STF");try{localStorage.setItem(KEY+":pack2020","1")}catch(e){}return "STJ: "+a+"\nSTF: "+b}
 $("pack").onclick=function(){alert(loadPack());refreshFilters();render()};
 loadDB(function(){try{var pj=document.getElementById("packjson");if(pj&&!localStorage.getItem(KEY+":packjson1")){var arr=JSON.parse(pj.textContent),idx={};db.forEach(function(j){idx[j.tribunal+"|"+j.numero]=1});arr.forEach(function(x){if(!idx[x.tribunal+"|"+x.numero]){db.push(x);idx[x.tribunal+"|"+x.numero]=1}});save();localStorage.setItem(KEY+":packjson1","1")}}catch(e){}
-var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{if(localStorage.getItem("jv_tab")==="L")showTab("L")}catch(e){}});
+var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{if(localStorage.getItem("jv_tab")==="L")showTab("L")}catch(e){}
+if(lzRepo()){(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();return lzRobo(false)}).then(function(ok){if(ok){LZ.jx=null;lzSave();if(!$("viewL").hidden){lzDesenha();lzStatus("")}}}).catch(function(){})}});
 })();
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
