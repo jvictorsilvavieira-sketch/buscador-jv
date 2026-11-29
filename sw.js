@@ -1,5 +1,5 @@
 // Buscador JV - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v1';
+const V = 'bjv-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,6 @@ self.addEventListener('fetch', e => {
   const mesmaOrigem = url.origin === location.origin;
   const fonte = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!mesmaOrigem && !fonte) return;            // leis.json do GitHub etc. vão direto à rede
-  if (mesmaOrigem && url.pathname.endsWith('/leis.json')) return;
   e.respondWith(
     caches.open(V).then(async c => {
       const hit = await c.match(req, { ignoreSearch: true });
