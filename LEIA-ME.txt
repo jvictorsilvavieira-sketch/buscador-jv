@@ -1,0 +1,21 @@
+BUSCADOR JV - pacote para publicar (site + app instalável)
+
+Conteúdo
+  index.html            o sistema (jurisprudência + lei seca)
+  manifest.webmanifest, sw.js, icons/   transformam o site em app instalável e offline
+  robo/ e .github/      robô opcional que baixa as leis do Planalto todo dia (GitHub)
+
+PUBLICAR NO GITHUB PAGES (grátis)
+  1. Crie conta em github.com e um repositório PÚBLICO (ex.: buscador-jv).
+  2. "Add file > Upload files": arraste TODO o conteúdo desta pasta (inclusive .github e robo).
+  3. Settings > Pages > Source: "Deploy from a branch" > main / (root) > Save.
+  4. Seu endereço: https://SEU-USUARIO.github.io/buscador-jv/
+  5. Aba Actions > "Atualizar leis" > Run workflow (baixa as leis; depois roda sozinho todo dia).
+
+INSTALAR COMO APP
+  Android (Chrome): menu ⋮ > "Instalar app".
+  iPhone/iPad (Safari): Compartilhar > "Adicionar à Tela de Início".
+  PC (Chrome/Edge): ícone de instalar na barra de endereço.
+
+BACKUP: o progresso fica salvo em cada aparelho. Use "Exportar backup" e "Importar backup"
+para levar tudo de um aparelho para outro (inclui lei seca estudada e marca-texto).
