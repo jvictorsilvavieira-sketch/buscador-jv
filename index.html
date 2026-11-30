@@ -160,6 +160,8 @@ progress{height:10px;border:0;border-radius:999px;overflow:hidden;accent-color:v
 body.pen .tese,body.pen .nota,body.pen .lei{cursor:text}
 
 /* ajustes para celular/tablet */
+html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+.lei .a1,.lei .p0,.lei .p1,.lei .p2,.lei .p3{font-size:1em;max-height:none}
 @media(max-width:820px){input,select,textarea{font-size:16px}.hero{padding:24px 18px 22px}.lei-h h2{font-size:25px}
  #hldock{right:auto;left:14px}#hldock .hlpanel{right:auto;left:0;width:min(270px,calc(100vw - 28px))}}
 @media(hover:none){.card:hover{transform:none}}
@@ -170,6 +172,104 @@ body.pen .tese,body.pen .nota,body.pen .lei{cursor:text}
 .wrap{padding-bottom:90px}
 .help a{color:var(--accent-2)}
 button{touch-action:manipulation}
+
+/* ===== Aba Teoria ===== */
+#viewT{--t1:#2f6f6a;--t2:#b4553a;--t3:#d98324;--t4:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #viewT{--t1:#6fc0b6;--t2:#e58a68;--t3:#f0a655;--t4:#7fb0e0}}
+:root[data-theme="dark"] #viewT{--t1:#6fc0b6;--t2:#e58a68;--t3:#f0a655;--t4:#7fb0e0}
+.t-mats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.t-mat{border-radius:999px;padding:9px 16px;font-weight:600}
+.t-mat.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.t-mat.soon{opacity:.55;cursor:default;border-style:dashed}
+.t-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.t-top .search{flex:1 1 280px}
+.t-prog{flex:0 0 auto;font-size:13px;color:var(--muted)}
+.t-bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 18px}
+.t-bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.t-grp{font:600 12px "Public Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin:22px 2px 8px}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.t-card{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;border-radius:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent-2);box-shadow:var(--shadow);position:relative;min-height:84px}
+.t-card:hover{transform:translateY(-1px)}
+.t-card .ic{font-size:20px;line-height:1}
+.t-card b{font:600 16px/1.25 Literata,Georgia,serif;padding-right:22px}
+.t-card small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.t-card .ok{position:absolute;right:12px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;display:none;align-items:center;justify-content:center}
+.t-card.done{border-left-color:var(--ok)}
+.t-card.done .ok{display:flex}
+.t-card .hit{font-size:12px;color:var(--accent);font-weight:600}
+.t-empty{padding:30px;text-align:center;color:var(--muted)}
+body.t-on #hldock,body.t-on #hlbar{display:none!important}
+.t-nav{max-width:900px;margin:0 auto;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--bg)}
+.t-nav .sp{flex:1}
+.t-nav button{border-radius:999px;padding:8px 14px}
+.t-nav .done{background:var(--ok);border-color:var(--ok);color:#fff}
+.t-art{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px clamp(16px,4vw,38px) 30px;box-shadow:var(--shadow);max-width:900px;margin:0 auto;overflow-wrap:break-word;line-height:1.65;font-size:16.5px}
+.t-art header{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.t-art header .kick{font:600 12px "Public Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-2)}
+.t-art header h2{font:600 clamp(24px,5vw,32px)/1.15 Literata,Georgia,serif;margin:4px 0 4px}
+.t-art header .pgs{font-size:12.5px;color:var(--muted)}
+.t-art h3{font:600 20px/1.25 Literata,Georgia,serif;margin:28px 0 10px;color:var(--accent)}
+.t-art h4{font:600 16px "Public Sans",sans-serif;margin:18px 0 6px;color:var(--accent-2)}
+.t-art p{margin:8px 0}
+.t-art ul,.t-art ol{padding-left:22px;margin:8px 0}
+.t-art li{margin:4px 0}
+.t-art .lead{font-size:17.5px;background:var(--soft);border-radius:12px;padding:12px 16px}
+.t-art .big{font-size:18px}
+.t-art .note{color:var(--muted);font-size:14.5px}
+.t-art small{color:var(--muted)}
+.t-art s{color:var(--muted)}
+.t-art sub{font:600 .62em "Public Sans",sans-serif;color:var(--muted);margin-left:2px;vertical-align:baseline;white-space:nowrap}
+.t-art .c1,.t-art .c2,.t-art .c3,.t-art .c4{padding:1px 4px;border-radius:5px;border-bottom:2px solid;font-weight:500}
+.t-art .c1{background:color-mix(in srgb,var(--t1) 17%,transparent);border-color:var(--t1)}
+.t-art .c2{background:color-mix(in srgb,var(--t2) 17%,transparent);border-color:var(--t2)}
+.t-art .c3{background:color-mix(in srgb,var(--t3) 22%,transparent);border-color:var(--t3)}
+.t-art .c4{background:color-mix(in srgb,var(--t4) 17%,transparent);border-color:var(--t4)}
+.tx-ex{margin:10px 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 10px 10px 0}
+.tx-ex.big{font-size:17.5px}
+.tx-box{margin:14px 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line);border-left-width:5px;background:var(--soft)}
+.tx-box>b:first-child{display:block;font:700 11.5px "Public Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.tx-box.dica{border-left-color:var(--ok)}.tx-box.dica>b:first-child{color:var(--ok)}
+.tx-box.atencao{border-left-color:var(--warn)}.tx-box.atencao>b:first-child{color:var(--warn)}
+.tx-box.compl{border-left-color:var(--t4);background:color-mix(in srgb,var(--t4) 10%,var(--surface))}.tx-box.compl>b:first-child{color:var(--t4)}
+.tx-box.nota{border-left-color:var(--muted)}.tx-box.nota>b:first-child{color:var(--muted)}
+.tx-box ul{margin:4px 0}
+.tx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
+.tx-cards.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tx-card{border:1px solid var(--line);border-top:4px solid var(--accent-2);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.tx-card.k1{border-top-color:var(--t1)}.tx-card.k2{border-top-color:var(--t2)}.tx-card.k3{border-top-color:var(--t3)}.tx-card.k4{border-top-color:var(--t4)}
+.tx-card>b{font:600 15.5px Literata,Georgia,serif;display:block;margin-bottom:2px}
+.tx-card p{margin:4px 0;font-size:15.5px}
+.tx-card .ex{color:var(--muted);font-style:italic}
+.tx-card ul{margin:4px 0;font-size:15.5px}
+.tx-scroll{overflow-x:auto;margin:12px 0;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.tx-t{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+.tx-t th{background:var(--soft);text-align:left;font:600 12.5px "Public Sans",sans-serif;letter-spacing:.04em;padding:9px 12px;border-bottom:1px solid var(--line)}
+.tx-t td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.tx-t tbody tr:first-child td{border-top:0}
+.tx-t td:first-child{min-width:110px}
+.tx-wide{min-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips i{font-style:normal;border:1px solid var(--line);background:var(--soft);padding:3px 11px;border-radius:99px;font-size:14.5px}
+.tx-tree{display:grid;gap:10px;margin:10px 0}
+.tx-node{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.tx-flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tx-step{border:1px solid var(--line);border-top:4px solid var(--muted);border-radius:12px;padding:10px 14px;background:var(--bg);flex:1 1 130px;text-align:center}
+.tx-step.k1{border-top-color:var(--t1)}.tx-step.k2{border-top-color:var(--t2)}.tx-step.k3{border-top-color:var(--t3)}
+.tx-step b{display:block}.tx-step small{display:block;color:var(--muted)}
+.tx-step.wide{margin:8px 0;text-align:left}
+.tx-arrow{align-self:center;font-size:22px;color:var(--muted)}
+details.tx-q{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+details.tx-q summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;position:relative;padding-right:36px}
+details.tx-q summary::-webkit-details-marker{display:none}
+details.tx-q summary::after{content:"＋";position:absolute;right:14px;top:10px;color:var(--accent)}
+details.tx-q[open] summary::after{content:"－"}
+details.tx-q>div{padding:2px 14px 12px;border-top:1px dashed var(--line);margin-top:0;padding-top:10px}
+.t-art mark.tmk{background:var(--mark);color:inherit;border-radius:3px}
+.t-foot{display:flex;gap:8px;justify-content:space-between;margin:18px auto 0;max-width:900px;flex-wrap:wrap}
+.t-foot button{border-radius:999px;padding:10px 16px}
+@media(max-width:600px){.t-art{font-size:16px;border-radius:14px;padding:18px 14px 24px}.t-grid{grid-template-columns:1fr}.tx-t{font-size:14px}.tab{padding:11px 14px}}
+@media print{.tabs,.t-nav,.t-foot,.hero{display:none}.t-art{box-shadow:none;border:0}}
+
 </style>
 </head>
 <body class="pen">
@@ -177,7 +277,7 @@ button{touch-action:manipulation}
   <div class="hero"><div class="brand"><span class="mono" aria-hidden="true">JV</span><div><h1>BUSCADOR JV</h1><div class="kicker">Plataforma de estudos</div></div></div>
   <p class="sub">Súmulas e Informativos organizados por ramo e tema, com seus resumos e o acompanhamento do seu estudo. Os dados ficam salvos neste navegador.</p></div>
 
-  <div class="tabs" role="tablist"><button class="tab on" id="tabJ" role="tab" aria-selected="true">Jurisprudência</button><button class="tab" id="tabL" role="tab" aria-selected="false">Lei Seca</button></div>
+  <div class="tabs" role="tablist"><button class="tab on" id="tabJ" role="tab" aria-selected="true">Jurisprudência</button><button class="tab" id="tabL" role="tab" aria-selected="false">Lei Seca</button><button class="tab" id="tabT" role="tab" aria-selected="false">Teoria</button></div>
   <div id="viewJ">
   <div class="bar">
     <input id="q" class="search" type="search" placeholder="Buscar: &quot;expressão exata&quot; termo -excluir" aria-label="Buscar">
@@ -202,8 +302,18 @@ button{touch-action:manipulation}
 
   <div class="layout"><nav class="tree" id="tree" aria-label="Matérias e tópicos"></nav><div><p class="count" id="count"></p><div id="list"></div></div></div>
   </div>
+  <div id="viewT" hidden>
+    <div class="lei-h"><div class="kick">Teoria</div><h2>Resumos de teoria</h2><p class="sub2" style="color:var(--muted);margin:2px 0 8px">Escolha a matéria e o assunto. Cada resumo termina com perguntas para fixar.</p></div>
+    <div class="t-mats" id="tMats" role="group" aria-label="Matérias"></div>
+    <div id="tHome">
+      <div class="t-top"><input id="tq" class="search" type="search" placeholder="Buscar na teoria: crase, hífen, sujeito…" aria-label="Buscar na teoria"><span class="t-prog" id="tProg"></span></div>
+      <div class="t-bar"><i id="tBarI"></i></div>
+      <div id="tList"></div>
+    </div>
+    <div id="tRead" hidden></div>
+  </div>
   <div id="viewL" hidden>
-    <div class="bar"><input id="lq" class="search" type="search" placeholder="Buscar na lei: &quot;expressão exata&quot; termo" aria-label="Buscar na lei"><button class="primary" id="lImp">Importar lei do Planalto</button><button id="lAtual" title="Baixar/atualizar o texto das leis">Atualizar leis</button><input type="file" id="lFile" accept=".htm,.html,.txt,text/html,text/plain" multiple="" hidden=""></div>
+    <div class="bar"><input id="lq" class="search" type="search" placeholder="Buscar na lei: &quot;expressão exata&quot; termo" aria-label="Buscar na lei"><button class="primary" id="lImp">Importar lei do Planalto</button><button id="lAtual" title="Baixar/atualizar o texto das leis">Atualizar leis</button><button id="lExp" title="Salvar todas as leis num arquivo leis.json para publicar no site">Exportar leis</button><input type="file" id="lFile" accept=".htm,.html,.txt,text/html,text/plain" multiple="" hidden=""></div>
     <div class="help" id="lStatus">23 de 25 leis com texto. Para incluir ou atualizar uma lei, salve a página dela no site do Planalto (Ctrl+S) e use “Importar lei do Planalto”.</div>
     <div class="layout" style="margin-top:14px"><nav class="tree" id="lLista" aria-label="Leis"></nav><div><div id="lCab"></div><div id="lTexto"></div></div></div>
   </div>
@@ -30829,10 +30939,10 @@ function lzRepo(){var r="";try{var u=new URLSearchParams(location.search).get("l
  if(!r){var h=location.hostname.match(/^([\w-]+)\.github\.io$/),p=location.pathname.split("/")[1];if(h&&p)r=h[1]+"/"+p}
  return r||window.JV_LEISREPO||""}
 function lzRobo(force){var rp=lzRepo();if(!rp)return Promise.resolve(false);
- var ult=0;try{ult=+(localStorage.getItem("leisrobot_t")||0)}catch(e){}if(!force&&Date.now()-ult<216e5&&LZ.laws.some(function(l){return l.robo&&l.items}))return Promise.resolve(true);
+ var ult=0;try{ult=+(localStorage.getItem("leisrobot_t")||0)}catch(e){}if(!force&&Date.now()-ult<6e5&&LZ.laws.some(function(l){return l.robo&&l.items}))return Promise.resolve(true);
  return fetch("leis.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).catch(function(){return fetch("https://raw.githubusercontent.com/"+rp+"/main/leis.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}).then(function(j){
   (j.leis||[]).forEach(function(n){var l=LZ.laws.filter(function(x){return x.id===n.id})[0];if(!l){l={id:n.id,items:null};LZ.laws.push(l)}
-   if(n.items&&n.items.length){l.nome=n.nome;l.num=n.num;l.url=n.url;l.items=n.items;l.hash=n.hash;l.fetched=n.fetched;l.mudou=n.mudou||null;l.erro=null;l.robo=1}else{l.robo=0;if(!l.items)l.erro=n.erro||l.erro}});
+   if(n.items&&n.items.length&&l.items&&l.fetched&&n.fetched&&l.fetched>n.fetched){}else if(n.items&&n.items.length){l.nome=n.nome;l.num=n.num;l.url=n.url;l.items=n.items;l.hash=n.hash;l.fetched=n.fetched;l.mudou=n.mudou||null;l.erro=null;l.robo=1}else{l.robo=0;if(!l.items)l.erro=n.erro||l.erro}});
   LZ.roboAt=j.gerado;LZ.roboErr=null;try{localStorage.setItem("leisrobot_t",String(Date.now()))}catch(e){}return true}).catch(function(e){LZ.roboErr="Robô do GitHub indisponível ("+((e&&e.message)||"erro")+"); usando o download direto.";return false})}
 function lzTudo(force){if(LZ.busy)return Promise.resolve();LZ.busy=true;lzStatus("Consultando as leis…");
  return lzRobo(force).then(function(){lzDesenha();var lista=LZ.laws.filter(function(l){return !l.robo&&(force||!l.items||!l.fetched||Date.now()-l.fetched>DIA)}),n=0;
@@ -31215,11 +31325,12 @@ function lzPackLeis(){try{var el=document.getElementById("packleis");if(!el)retu
 $("lLista").onclick=function(e){var b=e.target.closest("button[data-id]");if(!b)return;LZ.cur=b.dataset.id;$("lq").value="";lzDesenha()};
 $("lq").oninput=function(){lzDesenha()};
 $("lImp").onclick=function(){$("lFile").click()};
+if($("lExp"))$("lExp").onclick=function(){var L=(LZ.laws||[]).filter(function(l){return l.items});if(!L.length){alert("Ainda não há leis com texto para exportar.");return}var b=new Blob([JSON.stringify({gerado:new Date().toISOString(),leis:L})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="leis.json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},1500)};
 if($("lAtual"))$("lAtual").onclick=function(){if(LZ.busy)return;if(!LZ.laws){lzLoad().then(function(){lzDesenha();lzTudo(true)})}else lzTudo(true)};
 $("lFile").onchange=function(){var fs=Array.from(this.files);this.value="";lzImporta(fs)};
-function showTab(t){var L=t==="L";try{localStorage.setItem("jv_tab",L?"L":"J")}catch(e){}$("viewJ").hidden=L;$("viewL").hidden=!L;$("tabJ").classList.toggle("on",!L);$("tabL").classList.toggle("on",L);$("tabJ").setAttribute("aria-selected",!L);$("tabL").setAttribute("aria-selected",L);if(L&&!LZ.laws)(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();lzDesenha();lzStatus("");if(lzRepo())lzTudo(false)});else if(L){lzDesenha();lzStatus("")}}
+function showTab(t){var L=t==="L",T=t==="T",J=!L&&!T;try{localStorage.setItem("jv_tab",T?"T":L?"L":"J")}catch(e){}$("viewJ").hidden=!J;$("viewL").hidden=!L;$("viewT").hidden=!T;document.body.classList.toggle("t-on",T);$("tabJ").classList.toggle("on",J);$("tabL").classList.toggle("on",L);$("tabT").classList.toggle("on",T);$("tabJ").setAttribute("aria-selected",J);$("tabL").setAttribute("aria-selected",L);$("tabT").setAttribute("aria-selected",T);if(T&&window.tDesenha)window.tDesenha();if(L&&!LZ.laws)(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();lzDesenha();lzStatus("");if(lzRepo())lzTudo(false)});else if(L){lzDesenha();lzStatus("")}}
 try{render()}catch(e){}
-$("tabJ").onclick=function(){showTab("J")};$("tabL").onclick=function(){showTab("L")};
+$("tabJ").onclick=function(){showTab("J")};$("tabL").onclick=function(){showTab("L")};$("tabT").onclick=function(){showTab("T")};
 
 var PACK_INF2=`Informativo de Jurisprudência n. 910 17 de novembro de 2026
 CORTE ESPECIAL
@@ -31327,9 +31438,882 @@ A causa de aumento prevista no art. 1º, § 4º, I, da Lei n. 9.455/1997 incide 
 function loadPack(){var a=importText(PACK_STJ,"STJ"),b=importText(PACK_STF,"STF");try{localStorage.setItem(KEY+":pack2020","1")}catch(e){}return "STJ: "+a+"\nSTF: "+b}
 $("pack").onclick=function(){alert(loadPack());refreshFilters();render()};
 loadDB(function(){try{var pj=document.getElementById("packjson");if(pj&&!localStorage.getItem(KEY+":packjson1")){var arr=JSON.parse(pj.textContent),idx={};db.forEach(function(j){idx[j.tribunal+"|"+j.numero]=1});arr.forEach(function(x){if(!idx[x.tribunal+"|"+x.numero]){db.push(x);idx[x.tribunal+"|"+x.numero]=1}});save();localStorage.setItem(KEY+":packjson1","1")}}catch(e){}
-var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{if(localStorage.getItem("jv_tab")==="L")showTab("L")}catch(e){}
+var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{var _t=localStorage.getItem("jv_tab");if(_t==="L"||_t==="T")showTab(_t)}catch(e){}
 if(lzRepo()){(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();return lzRobo(false)}).then(function(ok){if(ok){LZ.jx=null;lzSave();if(!$("viewL").hidden){lzDesenha();lzStatus("")}}}).catch(function(){})}});
 })();
+</script>
+<script>
+var LP=[];
+LP.push({id:"siglas",g:"Fundamentos",ic:"🔑",t:"Siglas e abreviações dos resumos",d:"O que cada abreviação da sua letra significa",pg:"todas",h:`
+<p class="lead">Chave para ler todos os outros assuntos. Cada abreviação aparece com a cor que ela recebe nos exemplos.</p>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Sigla</th><th>Significa</th><th>Sigla</th><th>Significa</th></tr></thead><tbody>
+<tr><td><b>S</b></td><td>Sujeito</td><td><b>P.Suj. / P.Obj.</b></td><td>Predicativo do sujeito / do objeto</td></tr>
+<tr><td><b>V</b></td><td>Verbo</td><td><b>A.Adn. / A.Adv.</b></td><td>Adjunto adnominal / adverbial</td></tr>
+<tr><td><b>VTD</b></td><td>Verbo transitivo direto</td><td><b>C.N.</b></td><td>Complemento nominal</td></tr>
+<tr><td><b>VTI</b></td><td>Verbo transitivo indireto</td><td><b>Ag.pas. / A.P.</b></td><td>Agente da passiva</td></tr>
+<tr><td><b>VTDI</b></td><td>Verbo transitivo direto e indireto</td><td><b>S.P. / Suj.Pac.</b></td><td>Sujeito paciente</td></tr>
+<tr><td><b>VI</b></td><td>Verbo intransitivo</td><td><b>P.A.</b></td><td>Partícula apassivadora (o “se” da passiva)</td></tr>
+<tr><td><b>VL</b></td><td>Verbo de ligação</td><td><b>I.I.S.</b></td><td>Índice de indeterminação do sujeito (o “se”)</td></tr>
+<tr><td><b>V.Aux / V.P.</b></td><td>Verbo auxiliar / verbo principal</td><td><b>V.P.A. / V.P.S.</b></td><td>Voz passiva analítica / sintética</td></tr>
+<tr><td><b>LV</b></td><td>Locução verbal</td><td><b>POA</b></td><td>Pronome oblíquo átono (me, te, se, o, a, lhe, nos, vos…)</td></tr>
+<tr><td><b>O.D. / O.I.</b></td><td>Objeto direto / indireto</td><td><b>F.A.</b></td><td>Fator de atração (puxa o pronome para antes do verbo)</td></tr>
+<tr><td><b>O.S.Subs.</b></td><td>Oração subordinada substantiva</td><td><b>O.S.Adj.</b></td><td>Oração subordinada adjetiva</td></tr>
+<tr><td><b>O.S.Adv.</b></td><td>Oração subordinada adverbial</td><td><b>O.S.S.O.D.RI</b></td><td>Or. sub. substantiva objetiva direta <u>reduzida</u> de infinitivo</td></tr>
+<tr><td><b>O.P.</b></td><td>Oração principal</td><td><b>O.C.</b></td><td>Oração coordenada (sindética / assindética)</td></tr>
+<tr><td><b>P.R.</b></td><td>Pronome relativo</td><td><b>C.P.</b></td><td>Colocação pronominal</td></tr>
+<tr><td><b>1ª / 2ª / 3ª p.v.</b></td><td>Pessoa do verbo (quem fala / com quem se fala / de quem se fala)</td><td><b>F / O / P</b></td><td>Pontuação: <b>F</b>acultativa / <b>O</b>brigatória / <b>P</b>roibida</td></tr>
+<tr><td><b>L.P.</b></td><td>Língua Portuguesa</td><td><b>Conj. Integ.</b></td><td>Conjunção integrante (que, se)</td></tr>
+</tbody></table></div>
+<div class="tx-box nota"><b>Como estudar</b>Cada assunto termina com <b>“Fixe”</b>: perguntas para tentar responder de cabeça antes de abrir a resposta. Os quadros <b>Complemento / Correção</b> mostram o que foi acrescentado ou corrigido depois de conferir na web — o que é só seu fica fora desses quadros.</div>
+`});
+
+LP.push({id:"frase",g:"Fundamentos",ic:"🧱",t:"Frase, oração e período",d:"Os três conceitos básicos e os termos da oração",pg:"1, 40",h:`
+<h3>Os três conceitos</h3>
+<div class="tx-cards">
+<div class="tx-card"><b>Frase</b><p>Enunciado de <b>sentido completo</b>. Pode ter uma só palavra ou várias, com ou sem verbo.</p><p class="ex">“Espantoso!” · “Silêncio!” · “Não vá embora.”</p></div>
+<div class="tx-card"><b>Oração</b><p>Frase (ou parte dela) que <b>contém verbo</b>.</p><p class="ex">“Silêncio!” é frase, mas <u>não</u> é oração (sem verbo).</p></div>
+<div class="tx-card"><b>Período</b><p>Começa em letra maiúscula e termina em <b>. ? !</b>
+<br><b>Simples</b> = 1 oração · <b>Composto</b> = 2 ou mais orações.</p></div>
+</div>
+<div class="tx-box dica"><b>Macete</b>Frase → <u>sentido</u>. Oração → <u>verbo</u>. Período → <u>pontuação final</u>. Conte os verbos (ou locuções verbais) para saber quantas orações há.</div>
+<h3>Ordem preferencial (direta)</h3>
+<p class="big"><span class="c1">S</span> + <span class="c2">V</span> + <span class="c3">C</span> + <span class="c4">A.Adv.</span></p>
+<p>Sujeito → Verbo → Complemento → Adjunto adverbial. Muitas regras de pontuação dependem de o termo estar <b>nessa ordem</b> ou <b>deslocado</b>.</p>
+<h3>Termos da oração</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Tipo</th><th>Termos</th></tr></thead><tbody>
+<tr><td><b>Essenciais</b></td><td>Sujeito e predicado</td></tr>
+<tr><td><b>Integrantes</b></td><td>Complemento verbal (O.D., O.I.), complemento nominal e agente da passiva</td></tr>
+<tr><td><b>Acessórios</b></td><td>Adjunto adnominal, adjunto adverbial e aposto</td></tr>
+<tr><td><b>Vocativo</b></td><td>Fora da estrutura da oração (chamamento): “<i>Neymar</i>, dê o hexa ao Brasil!”</td></tr>
+</tbody></table></div>
+<h3>Outras regrinhas do seu resumo</h3>
+<ul>
+<li><b>Preposição + artigo/pronome com verbo no infinitivo:</b> a <u>presença do verbo</u> (sempre no infinitivo) é o segredo para <b>separar</b> a preposição do artigo/pronome.<div class="tx-ex">Cheguei antes <u>de ele</u> sair. · Está na hora <u>de a</u> onça beber água.</div> (Porque “ele” e “a onça” são sujeitos do infinitivo.)</li>
+<li><b>Não se inicia frase com algarismo</b> — escreve-se por extenso.</li>
+<li><b>Sujeito não fica isolado por vírgula</b> (ver <i>Sujeito</i> e <i>Pontuação</i>).</li>
+</ul>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Silêncio!” é frase, oração ou período?</summary><div>É <b>frase</b> (sentido completo). Não é oração porque não tem verbo.</div></details>
+<details class="tx-q"><summary>Como saber se um período é simples ou composto?</summary><div>Contando verbos/locuções verbais: 1 → simples; 2 ou mais → composto.</div></details>
+<details class="tx-q"><summary>“Cheguei antes de ele sair” — por que “de ele” e não “dele”?</summary><div>Porque “ele” é sujeito do verbo no infinitivo “sair”; não há contração quando o termo seguinte é sujeito.</div></details>
+`});
+
+LP.push({id:"morfologia",g:"Fundamentos",ic:"🧩",t:"Classes de palavras (morfologia)",d:"Nomes, verbos, conectores, interjeição, locuções",pg:"32, 33, 52",h:`
+<p class="lead">As 10 classes organizadas por <b>função</b>. A estrela (★) do resumo marca as classes-eixo: <b>substantivo</b> (dos nomes) e <b>verbo</b>.</p>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>NOMES</b><ul>
+<li><b>Substantivo ★</b> — dá nome aos seres</li>
+<li><b>Artigo</b> — determina o substantivo</li>
+<li><b>Adjetivo</b> — caracteriza o substantivo</li>
+<li><b>Numeral</b> — quantifica o substantivo</li>
+<li><b>Pronome</b> — acompanha (<i>adjetivo</i>) ou substitui (<i>substantivo</i>) o substantivo</li></ul></div>
+<div class="tx-card k2"><b>VERBOS</b><ul>
+<li><b>Verbo ★★</b></li>
+<li><b>Advérbio</b> — <u>invariável</u> (não flexiona); dá circunstâncias (tempo, modo, lugar, intensidade, finalidade, causa, meio…). Modifica <b>verbos, adjetivos e outros advérbios</b></li></ul></div>
+<div class="tx-card k3"><b>CONECTORES</b><ul>
+<li><b>Preposição</b> — liga <u>palavras</u> (subordina: palavra + prep. + palavra)</li>
+<li><b>Conjunção</b> — liga <u>orações</u> ou termos de <u>mesma função sintática</u> (enumerações)</li></ul></div>
+<div class="tx-card k4"><b>EMOÇÃO</b><ul><li><b>Interjeição</b> (!)</li></ul></div>
+</div>
+<h3>Análise de exemplo</h3>
+<div class="tx-ex big">“<span class="c1">As</span> <span class="c2">minhas</span> <span class="c3">melhores</span> <span class="c4">músicas</span>”<br><small><span class="c1">As</span> = artigo · <span class="c2">minhas</span> = pronome possessivo adjetivo · <span class="c3">melhores</span> = adjetivo · <span class="c4">músicas</span> = substantivo</small></div>
+<h3>Preposições (essenciais)</h3>
+<p class="chips"><i>a</i><i>ante</i><i>após</i><i>até</i><i>com</i><i>contra</i><i>de</i><i>desde</i><i>em</i><i>entre</i><i>para</i><i>per</i><i>perante</i><i>por</i><i>sem</i><i>sob</i><i>sobre</i><i>trás</i></p>
+<div class="tx-box compl"><b>Complemento</b>“<i>per</i>” (hoje só em “per si”, “per capita”…) e “<i>trás</i>” são arcaicas, mas aparecem nas listas tradicionais — por isso estão no seu quadro. Regra de ouro: <b>todo termo preposicionado é subordinado a outro termo da frase.</b></div>
+<h3>Locuções (perífrases)</h3>
+<p>Mais de uma palavra funcionando como <b>uma só classe</b>: locução <b>adjetiva</b>, <b>adverbial</b>, <b>conjuntiva</b>, <b>prepositiva</b>, <b>verbal</b>.</p>
+<ul><li><b>-mente</b> → sufixo formador de advérbios (simples<u>mente</u>).</li></ul>
+<h3>Graus do adjetivo: superlativo</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th colspan="2">Absoluto <small>(não compara)</small></th><th colspan="2">Relativo <small>(compara)</small></th></tr></thead><tbody>
+<tr><td><b>Analítico</b></td><td>advérbio de intensidade (<i>muito</i> bom)</td><td><b>Superioridade</b></td><td>“o mais…”, “o maior”</td></tr>
+<tr><td><b>Sintético</b></td><td>sufixo (bom<u>íssimo</u>)</td><td><b>Inferioridade</b></td><td>“o menos…”</td></tr></tbody></table></div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Preposição × conjunção: qual a diferença?</summary><div>Preposição liga <b>palavras</b> (e subordina). Conjunção liga <b>orações</b> ou termos de mesma função.</div></details>
+<details class="tx-q"><summary>O advérbio flexiona?</summary><div>Não — é <b>invariável</b>. Modifica verbo, adjetivo ou outro advérbio.</div></details>
+<details class="tx-q"><summary>“Muito feliz” e “felicíssimo” — que tipo de superlativo?</summary><div>Absoluto: o primeiro <b>analítico</b> (advérbio), o segundo <b>sintético</b> (sufixo).</div></details>
+`});
+
+LP.push({id:"verbos",g:"Verbos",ic:"⚙️",t:"Verbos: estrutura, tipos e flexões",d:"Radical, formas nominais, tipos de verbo, modos, tempos",pg:"2, 3, 4, 15, 31, 53",h:`
+<h3>Estrutura</h3>
+<p class="big"><span class="c1">CANT</span>·<span class="c2">A</span>·<span class="c3">REI</span></p>
+<p><span class="c1">Radical</span> (invariável: dá o significado) · <span class="c2">vogal temática</span> (A) · <span class="c3">desinências</span> (variam: tempo, modo, número, pessoa). Ex.: canta<b>rei, rás, rá, remos, reis, rão</b>.</p>
+<h3>Formas nominais</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Forma</th><th>Terminação</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>Infinitivo</b></td><td>-AR, -ER, -IR (-OR)</td><td>cantar, comer, partir, pôr</td></tr>
+<tr><td><b>Gerúndio</b></td><td>-NDO</td><td>cantando, comendo, partindo</td></tr>
+<tr><td><b>Particípio</b></td><td>-ADO / -IDO</td><td>cantado, comido, partido</td></tr></tbody></table></div>
+<p><b>Infinitivo impessoal</b> = sem sujeito próprio (“Nós vamos <i>acertar</i>” — sujeito é “nós”, de <i>vamos acertar</i>). <b>Pessoal</b> = com sujeito próprio (“para <u>nós</u> acertarmos”, “para <u>eu</u> acertar”).</p>
+<h3>Locução e tempo composto</h3>
+<ul>
+<li><b>Locução verbal</b> = V.Aux + V.Principal (infinitivo, gerúndio ou particípio). O <b>auxiliar</b> cuida da <u>concordância</u>; o <b>principal</b> carrega o <u>significado</u>.</li>
+<li><b>Tempo composto</b> = <b>TER/HAVER + particípio</b> (<i>tinha trazido, havia trazido</i>).</li>
+<li><b>Voz passiva analítica</b> = <b>SER/ESTAR + particípio</b>.</li>
+</ul>
+<h3>Classificação quanto à flexão</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Tipo</th><th>Característica</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>Regulares</b></td><td>conjugação previsível</td><td>cantar</td></tr>
+<tr><td><b>Irregulares</b></td><td>pequenas mudanças no radical</td><td>ver → vejo · pedir → peço · trazer → trago</td></tr>
+<tr><td><b>Anômalos</b></td><td>mudanças <u>intensas</u> no radical</td><td><b>ser</b>: sou, era, fui · <b>ir</b>: vou, ia, fui</td></tr>
+<tr><td><b>Defectivos</b></td><td>não têm todas as pessoas/formas</td><td>florir, abolir, reaver</td></tr>
+<tr><td><b>Abundantes</b></td><td>duas ou mais formas corretas (em geral no particípio)</td><td>pagado/<b>pago</b> · aceitado/<b>aceito</b> · imprimido/<b>impresso</b></td></tr>
+<tr><td><b>Pronominais</b></td><td>o pronome é parte do verbo</td><td>suicidar-se</td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete</b><b>Irregular</b> = pequena mudança · <b>Anômalo</b> = “outro verbo” (ser, ir) · <b>Defectivo</b> = “defeito”: falta forma · <b>Abundante</b> = “sobra” forma.</div>
+<div class="tx-box atencao"><b>Atenção</b>Verbo terminado em <b>-SSE</b> (cantasse, fizesse) → <b>pretérito imperfeito do subjuntivo</b>. · “Os <u>milhares</u>” está correto: <b>masculino</b>.</div>
+<h3>Flexões: modo, tempo, número, pessoa</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Modo</th><th>Ideia</th><th>Tempos</th></tr></thead><tbody>
+<tr><td><b>Indicativo</b></td><td>certeza</td><td>Presente · Pretérito (perfeito, imperfeito, mais-que-perfeito) · Futuro (do presente, do pretérito)</td></tr>
+<tr><td><b>Subjuntivo</b></td><td>dúvida</td><td>Presente · Pretérito imperfeito · Futuro</td></tr>
+<tr><td><b>Imperativo</b></td><td>ordem / sugestão</td><td>Afirmativo · Negativo</td></tr></tbody></table></div>
+<div class="tx-cards c3">
+<div class="tx-card"><b>Presente</b><p>o que acontece / pode acontecer</p></div>
+<div class="tx-card"><b>Pretérito</b><p>o que aconteceu / talvez tivesse acontecido</p></div>
+<div class="tx-card"><b>Futuro</b><p>o que acontecerá / poderá acontecer</p></div></div>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Pessoa</th><th>Quem é</th><th>Pronomes</th></tr></thead><tbody>
+<tr><td><b>1ª</b></td><td>quem fala (emissor)</td><td>eu, nós</td></tr>
+<tr><td><b>2ª</b></td><td>com quem se fala (receptor)</td><td>tu, vós</td></tr>
+<tr><td><b>3ª</b></td><td>de quem / do que se fala (assunto)</td><td>ele/ela, eles/elas</td></tr></tbody></table></div>
+<p><b>Número:</b> singular = 1 · plural = mais de 1.</p>
+<h3>Treino de análise</h3>
+<div class="tx-ex">Trabalharemos pelo futuro do país. → <b>1ª pessoa do plural, futuro do presente do indicativo.</b></div>
+<div class="tx-ex">Talvez tu estudes pouco! → <b>2ª pessoa do singular, presente do subjuntivo</b> (“talvez” = dúvida).</div>
+<div class="tx-ex">Eles mantiveram esse cenário intacto. → <b>3ª pessoa do plural, pretérito perfeito do indicativo.</b></div>
+<div class="tx-ex">Abençoa, Senhor, as famílias. → <b>2ª pessoa do singular, imperativo afirmativo.</b></div>
+<div class="tx-box compl"><b>Complemento</b>Outras formas corretas: pode-se usar tanto <b>“ter que”</b> quanto <b>“ter de”</b>. E a forma certa do tempo composto é <i>tinha trazido / havia trazido</i> (nunca “tinha trago”).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Quem cuida da concordância na locução verbal? E do sentido?</summary><div>Concordância: <b>auxiliar</b>. Sentido: <b>verbo principal</b>.</div></details>
+<details class="tx-q"><summary>Diferença entre verbo irregular e anômalo?</summary><div>Irregular: pequenas mudanças no radical (ver→vejo). Anômalo: mudanças intensas — <b>ser</b> e <b>ir</b>.</div></details>
+<details class="tx-q"><summary>“Pago” e “pagado”: que tipo de verbo?</summary><div>Abundante (duplo particípio).</div></details>
+<details class="tx-q"><summary>“Se eu fizesse” — qual tempo e modo?</summary><div>Pretérito imperfeito do subjuntivo (-SSE).</div></details>
+`});
+
+LP.push({id:"vozes",g:"Verbos",ic:"🔄",t:"Vozes verbais e funções do “SE”",d:"Ativa, passiva (analítica e sintética), reflexiva; P.A. × I.I.S.",pg:"5, 6, 30",h:`
+<div class="tx-cards c3">
+<div class="tx-card k1"><b>ATIVA</b><p>o sujeito <u>pratica</u> a ação (todo o resto).</p></div>
+<div class="tx-card k2"><b>PASSIVA</b><p>o sujeito <u>sofre</u> a ação. Só existe se há <b>objeto direto</b>.</p></div>
+<div class="tx-card k3"><b>REFLEXIVA</b><p>o sujeito <u>pratica e sofre</u> (S + verbo + pronome reflexivo).</p></div></div>
+<h3>Passar para a passiva = “apassivar”</h3>
+<p><b>Apassivar</b> é transformar o <span class="c3">objeto direto</span> em <span class="c1">sujeito paciente</span>.</p>
+<div class="tx-ex big"><b>Ativa:</b> <span class="c1">Os juízes</span><sub>S (agente)</sub> <span class="c2">inocentaram</span><sub>VTD</sub> <span class="c3">aquele réu</span><sub>O.D. (paciente)</sub></div>
+<div class="tx-ex big"><b>Passiva analítica:</b> <span class="c3">Aquele réu</span><sub>S. paciente</sub> <span class="c2">foi inocentado</span><sub>LV: ser + particípio</sub> <span class="c4">pelos juízes</span><sub>agente da passiva</sub></div>
+<div class="tx-ex big"><b>Passiva sintética:</b> <span class="c2">Inocentou</span>-<b>se</b><sub>P.A.</sub> <span class="c3">aquele réu</span><sub>S. paciente</sub></div>
+<ul>
+<li><b>Foi inocentado</b> = locução verbal (V.Aux “foi” de <i>ser</i> + V.P. “inocentado”, particípio).</li>
+<li><b>Pelos juízes</b> <u>não é sujeito</u> — está preposicionado (é agente da passiva).</li>
+<li>O verbo da sintética concorda com o <b>sujeito paciente</b>: “Inocentaram-se <u>aqueles réus</u>”.</li></ul>
+<table class="tx-t"><thead><tr><th>Passiva</th><th>Fórmula</th></tr></thead><tbody>
+<tr><td><b>Analítica</b> (V.P.A.)</td><td>S. paciente + <b>LV (ser + particípio)</b> + (agente da passiva)</td></tr>
+<tr><td><b>Sintética</b> (V.P.S.)</td><td><b>Verbo + SE</b> (P.A.) + S. paciente</td></tr></tbody></table>
+<h3>Funções do “SE”</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Função</th><th>Como reconhecer</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><b>Pronome reflexivo</b> (O.D. ou O.I.)</td><td>“a si mesmo(a)”</td><td>A garota <u>se</u> maquiava = maquiava <i>a si mesma</i> (O.D.)<br>A atleta <u>se</u> impõe um ritmo = impõe <i>a si mesma</i> (O.I.; VTDI)</td></tr>
+<tr><td><b>Partícula apassivadora</b> (P.A.)</td><td>verbo com <b>O.D.</b> → dá para apassivar; há S. paciente com que o verbo concorda</td><td>Inocentou-se aquele réu.</td></tr>
+<tr><td><b>Índice de indeterminação do sujeito</b> (I.I.S.)</td><td>verbo <b>sem O.D.</b> (VTI, VI, VL) → <u>não dá para apassivar</u>; verbo <b>sempre no singular</b></td><td>Necessita-<u>se</u> de auxiliares.<br>Correu-<u>se</u> durante as férias.</td></tr></tbody></table></div>
+<div class="tx-ex">O pedreiro <sub>S</sub> necessita <sub>VTI</sub> <i>de auxiliares</i> <sub>O.I.</sub> → não há objeto direto ⇒ não existe passiva.<br>Por isso: <b>Necessita-se de auxiliares</b> (-se = I.I.S., verbo no singular, sem sujeito).</div>
+<div class="tx-box dica"><b>Macete do “SE”</b>Troque pela passiva analítica. Se <b>der</b> (“Aquele réu foi inocentado”) → <b>P.A.</b>. Se <b>não der</b> (verbo sem O.D.) → <b>I.I.S.</b>. Se significar “a si mesmo” → <b>reflexivo</b>.</div>
+<div class="tx-box compl"><b>Complemento</b>O mesmo “I.I.S.” aparece com verbo de ligação: “Vive-se feliz aqui” (VL + I.I.S.). A regra é a mesma: sem objeto direto, o verbo fica no singular.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Quando existe voz passiva?</summary><div>Só quando há <b>objeto direto</b> na ativa.</div></details>
+<details class="tx-q"><summary>“Vendem-se casas” e “Precisa-se de casas”: o “se” é igual?</summary><div>Não. “Vendem-se casas” → <b>P.A.</b> (vender = VTD; casas = S. paciente; verbo no plural). “Precisa-se de casas” → <b>I.I.S.</b> (VTI; singular).</div></details>
+<details class="tx-q"><summary>“Pelos juízes” é sujeito?</summary><div>Não: está preposicionado → <b>agente da passiva</b>.</div></details>
+`});
+LP.push({id:"sujeito",g:"Sintaxe do período simples",ic:"👤",t:"Sujeito",d:"Núcleo, tipos, oração sem sujeito, sujeito oracional",pg:"36, 37, 38, 39",h:`
+<h3>O que é</h3>
+<p>Termo com o qual o <b>verbo concorda</b> (pergunta: <i>Quem? / O quê?</i> + verbo). Estrutura: <span class="c1">S</span> + <span class="c2">V</span> + <span class="c3">C</span> + <span class="c4">A.Adv.</span></p>
+<ul>
+<li>Todo sujeito tem <b>núcleo</b> = substantivo(s) <u>sem preposição</u>. Se o sujeito for oracional, o núcleo é um <b>verbo</b>.</li>
+<li>O sujeito é <b>não preposicionado</b> (não é iniciado por preposição).</li>
+<li><b>Não se separa sujeito de verbo por vírgula</b> (não há “uma” vírgula isolada).</li>
+<li>O verbo concorda sempre com o(s) <b>núcleo(s)</b>.</li></ul>
+<div class="tx-ex"><span class="c1">O <u>aumento</u> dos preços dos combustíveis</span> <span class="c2">assusta</span> os brasileiros. → núcleo <b>aumento</b> (singular) ⇒ sujeito simples, verbo no singular.</div>
+<div class="tx-ex">Nas cidades do interior, <span class="c2">vivem</span> em paz <span class="c1">os <u>homens</u> e as <u>mulheres</u></span>. → 2 núcleos ⇒ sujeito composto, verbo no plural (“em” é preposição, logo “nas cidades” não é sujeito).</div>
+<div class="tx-ex"><span class="c2">Cabe</span> às autoridades <span class="c1">a <u>aprovação</u> dos projetos</span>. → simples, singular.</div>
+<div class="tx-ex"><span class="c2">Cabe</span> às autoridades <span class="c1"><u>aprovar</u> os projetos</span>. → sujeito <b>oracional</b>: núcleo é um verbo ⇒ verbo no singular.</div>
+<h3>Tipos de sujeito</h3>
+<div class="tx-tree">
+<div class="tx-node"><b>EXPRESSO</b> (aparece na oração)<ul><li><b>Simples</b> → 1 núcleo</li><li><b>Composto</b> → mais de 1 núcleo</li></ul></div>
+<div class="tx-node"><b>NÃO EXPRESSO</b><ul>
+<li><b>Elíptico / desinencial / oculto</b> → identificado pelo texto ou pela terminação verbal: verbo na 1ª ou 2ª pessoa (eu, tu, nós, vós) ou na 3ª com referente textual.</li>
+<li><b>Indeterminado</b> → <u>não</u> se identifica: verbo na 3ª pl. <b>sem referente</b> · 3ª sing. + <b>-SE</b> · infinitivo impessoal.</li></ul></div>
+<div class="tx-node"><b>SEM SUJEITO</b> (orações sem sujeito)<ul><li>verbos impessoais — ver abaixo</li></ul></div></div>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Frase</th><th>Sujeito</th></tr></thead><tbody>
+<tr><td>Tu mentes tão bem.</td><td><b>simples, expresso</b> (tu)</td></tr>
+<tr><td>Mentes tão bem.</td><td><b>elíptico</b> (tu → 2ª p.s.)</td></tr>
+<tr><td>Estamos chocados com esse crime.</td><td><b>elíptico</b> (nós → 1ª p.pl.)</td></tr>
+<tr><td>Eles disseram palavras de amor.</td><td><b>simples</b></td></tr>
+<tr><td>Disseram palavras de amor.</td><td><b>indeterminado</b> (3ª p.pl. sem referente)</td></tr>
+<tr><td>Ouvi os poetas. Diziam palavras de amor.</td><td><b>elíptico</b> (“eles” = os poetas, citados antes)</td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete</b>3ª pessoa do plural: pergunte <i>“já foi dito quem é?”</i>. Se <b>sim</b> → elíptico. Se <b>não</b> → indeterminado.</div>
+<h3>Orações sem sujeito (verbos impessoais)</h3>
+<p>O verbo impessoal não admite sujeito e fica <b>só no singular</b>.</p>
+<div class="tx-cards c3">
+<div class="tx-card"><b>① Fenômenos da natureza</b><p>chover, nevar, amanhecer, trovejar…</p></div>
+<div class="tx-card"><b>② HAVER</b><p>= existir, ocorrer, acontecer; tempo transcorrido</p></div>
+<div class="tx-card"><b>③ FAZER</b><p>tempo transcorrido; percepção climática</p></div></div>
+<div class="tx-ex"><b>Havia</b> plantas na varanda. (“plantas” = O.D.; ✗ <i>Haviam</i>)</div>
+<div class="tx-ex"><b>Houve</b> acidentes durante o feriado. (✗ <i>Tiveram</i>)</div>
+<div class="tx-ex"><b>Há</b> oito meses eles esperam a criança. · <b>Faz</b> oito meses que eles esperam a criança. · <b>Faz</b> frio na Holanda.</div>
+<div class="tx-ex"><b>Deve haver</b> plantas na varanda. → toda a <b>locução</b> é impessoal quando o <u>verbo principal é haver</u>. (✗ <i>Devem haver</i>) — o principal prevalece sobre o auxiliar.</div>
+<div class="tx-box atencao"><b>Atenção</b>O verbo <b>TER</b> no sentido de existência, ocorrência, acontecimento ou tempo transcorrido é <b>coloquial</b> (“Tem plantas na varanda”) — gramaticalmente inadequado na norma culta.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Disseram palavras de amor” — sujeito?</summary><div>Indeterminado (3ª pessoa do plural sem referente).</div></details>
+<details class="tx-q"><summary>Qual a diferença entre “Cabe às autoridades a aprovação” e “Cabe às autoridades aprovar”?</summary><div>Na 1ª o sujeito é o substantivo <i>aprovação</i>; na 2ª é <b>oracional</b> (“aprovar os projetos”). Ambas: verbo no singular.</div></details>
+<details class="tx-q"><summary>“Devem haver problemas” está certo?</summary><div>Não: <i>Deve haver problemas</i> — locução com “haver” principal é impessoal.</div></details>
+<details class="tx-q"><summary>Elenque os três verbos/grupos impessoais.</summary><div>Fenômenos da natureza, <b>haver</b> e <b>fazer</b> (tempo/clima).</div></details>
+`});
+
+LP.push({id:"predicado",g:"Sintaxe do período simples",ic:"🎯",t:"Predicado e predicação verbal",d:"VTD, VTI, VTDI, VI, VL; predicativos; tipos de predicado",pg:"17, 18, 20",h:`
+<p class="lead">Regra central: <b>o verbo não nasce transitivo — ele SE TORNA transitivo.</b> Quem define a transitividade é o <u>complemento</u> presente na frase. <b>Adjunto adverbial NÃO é complemento verbal.</b></p>
+<h3>Verbos por significado</h3>
+<div class="tx-cards c3">
+<div class="tx-card"><b>Ação</b><p>todo o resto</p></div>
+<div class="tx-card"><b>Estado</b><p>ser, estar, parecer, ficar, continuar, permanecer, andar, viver, tornar-se…</p></div>
+<div class="tx-card"><b>Fenômeno da natureza</b><p>chover, nevar, amanhecer, trovejar…</p></div></div>
+<h3>Os 5 casos (exemplo-guia: “ensinar”)</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>#</th><th>Frase</th><th>Verbo</th><th>Pergunta de teste</th></tr></thead><tbody>
+<tr><td>①</td><td>A professora <b>ensinou</b> <span class="c3">importantes lições</span>.</td><td><b>VTD</b> + O.D. (sem preposição)</td><td>ensinou <u>algo</u></td></tr>
+<tr><td>②</td><td>A professora <b>ensinou</b> <span class="c4">às crianças</span>.</td><td><b>VTI</b> + O.I. (com preposição)</td><td>ensinou <u>a alguém</u></td></tr>
+<tr><td>③</td><td>A professora <b>ensinou</b> <span class="c3">importantes lições</span> <span class="c4">às crianças</span>.</td><td><b>VTDI</b> = O.D. + O.I.</td><td>algo <u>e</u> a alguém</td></tr>
+<tr><td>④</td><td>…ensinou lições às crianças <i>nesta manhã</i>.</td><td><b>VTDI</b>; “nesta manhã” = adj. adverbial de tempo</td><td>circunstância não conta!</td></tr>
+<tr><td>⑤</td><td>A professora <b>ensinou</b> <i>nesta manhã</i>.</td><td><b>VI</b></td><td>Algo? a alguém? <b>NÃO HÁ!</b></td></tr></tbody></table></div>
+<h3>Verbo de ligação × intransitivo</h3>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>VL — liga</b><p>É <u>sempre</u> seguido de <b>predicativo do sujeito</b> e só é verbo de <b>estado</b>. <u>Não é complemento.</u></p></div>
+<div class="tx-card k2"><b>VI — nem transita, nem liga</b><p>Pode ser verbo de ação, estado ou natureza. <u>Não são só verbos de “sentido completo”</u> que são intransitivos.</p></div></div>
+<div class="tx-ex">Os diretores <b>permaneceram</b> <span class="c3">calados</span> durante a reunião. → <b>VL</b> + P.Suj. (“calados” = adjetivo) + A.Adv.</div>
+<div class="tx-ex">Os diretores <b>permaneceram</b> na sala durante a reunião. → <b>VI</b> + A.Adv. + A.Adv. (permanecer = “ficar em um lugar”).</div>
+<div class="tx-ex">A verdade <b>é</b> <span class="c3">a nossa arma de combate</span>. · Eles <b>são</b> <span class="c3">11 jogadores</span>. · A casa <b>é</b> <span class="c3">minha</span>. → VL + predicativo do sujeito.</div>
+<p>Na linguagem do resumo: <i>“Vou [ao banheiro]”</i> → <b>VI</b> + A.Adv. de lugar (verbos de movimento: ir, vir, chegar, partir…).</p>
+<h3>Tipos de predicado</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Predicado</th><th>Formado por</th></tr></thead><tbody>
+<tr><td><b>VERBAL</b></td><td>VTD + O.D · VTI + O.I · VTDI + O.D + O.I · VI — <u>sem</u> predicativo. (Só isso!)</td></tr>
+<tr><td><b>NOMINAL</b></td><td><b>VL + predicativo do sujeito</b></td></tr>
+<tr><td><b>VERBO-NOMINAL</b></td><td>verbo (VTD/VTI/VTDI/VI) + <b>predicativo</b> (do sujeito <u>ou</u> do objeto)</td></tr></tbody></table></div>
+<h3>Predicativo do objeto</h3>
+<p>É uma característica que o <b>sujeito atribui ao objeto</b> (um adjetivo que o sujeito “dá” ao objeto) ⇒ predicado verbo-nominal.</p>
+<div class="tx-ex">A juíza <b>encontrou</b> <span class="c3">o réu culpado</span>. → “culpado” <u>acompanha o nome</u> (restringe o réu; já estava culpado) → predicado verbal.</div>
+<div class="tx-ex">A juíza <b>considerou</b> <span class="c3">o réu</span> <span class="c4">culpado</span>. → VTD + O.D. + <b>predicativo do objeto</b> ⇒ <b>verbo-nominal</b>.</div>
+<div class="tx-ex">Ele <b>chamou</b> <span class="c3">o pai</span> <span class="c4">de amigo</span>. → predicativo do objeto. · Ele chamou o pai <i>durante a madrugada</i> → só adjunto adverbial.</div>
+<div class="tx-box dica"><b>Macete</b>Dá para tirar o termo sem destruir o sentido do verbo? Se for adjunto adverbial, sim. Se for complemento, o verbo “fica incompleto”. E para predicativo, pergunte: <i>o sujeito/objeto <u>é</u> assim?</i></div>
+<div class="tx-box nota"><b>Do seu resumo</b>O 1º exemplo (“encontrou o réu culpado”) está marcado como predicado verbal, em contraste com o 2º (verbo-nominal). Foi lido assim a partir da sua letra.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Como se define a transitividade de um verbo?</summary><div>Pelo <b>complemento</b> que ele recebe na frase, não pelo verbo isolado.</div></details>
+<details class="tx-q"><summary>Predicado nominal tem qual verbo?</summary><div><b>Verbo de ligação</b> + predicativo do sujeito.</div></details>
+<details class="tx-q"><summary>Adjunto adverbial muda a transitividade?</summary><div>Não. Só complementos (O.D./O.I.) contam.</div></details>
+<details class="tx-q"><summary>“Ela ficou doente” e “Ela ficou em casa”: VL ou VI?</summary><div>1ª: <b>VL</b> (+ predicativo). 2ª: <b>VI</b> (+ A.Adv. de lugar).</div></details>
+`});
+
+LP.push({id:"nome",g:"Sintaxe do período simples",ic:"🏷️",t:"Termos ligados ao nome",d:"Adjunto adnominal × complemento nominal; POA nessas funções",pg:"9, 19",h:`
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th></th><th>ADJUNTO ADNOMINAL (A.Adn.)</th><th>COMPLEMENTO NOMINAL (C.N.)</th></tr></thead><tbody>
+<tr><td><b>Preposição</b></td><td>pode ou não ser preposicionado</td><td><b>sempre</b> preposicionado</td></tr>
+<tr><td><b>Liga-se a</b></td><td>substantivos <b>concretos ou abstratos</b></td><td>substantivos <b>abstratos</b>, adjetivos ou advérbios</td></tr>
+<tr><td><b>Sentido</b></td><td><b>agente</b> (ativo): quem faz</td><td><b>paciente</b> (passivo): quem sofre</td></tr></tbody></table></div>
+<h3>Substantivo abstrato (depende de elementos humanos)</h3>
+<ol><li>Expressa <b>sentimentos</b>: amor, ódio, raiva, fé.</li><li>Liga-se a <b>sensações</b>: frio, calor, fome, sede.</li><li><b>Derivado de verbo</b>: adoção (adotar), pedido (pedir), consumo (consumir), atendimento.</li><li><b>Estados humanos</b>: vida, morte.</li></ol>
+<h3>Os três exemplos-modelo</h3>
+<div class="tx-ex"><b>A confiança</b> <span class="c4">em novas atitudes</span> → <b>C.N.</b> (as atitudes são <u>confiadas</u> = paciente).</div>
+<div class="tx-ex"><b>A mudança</b> <span class="c3">de Maina</span> → <b>A.Adn.</b> (agente: Maina <u>muda</u>).</div>
+<div class="tx-ex"><b>O consumo</b> <span class="c4">de leite</span> → <b>C.N.</b> (o leite é <u>consumido</u> = paciente).</div>
+<div class="tx-box dica"><b>Macete</b>Transforme o substantivo abstrato em verbo e pergunte: o termo <b>faz</b> a ação (→ <b>A.Adn.</b>) ou <b>recebe</b> a ação (→ <b>C.N.</b>)?</div>
+<h3>O pronome oblíquo átono (POA) nessas funções</h3>
+<div class="tx-box atencao"><b>Adjunto adnominal (sempre com ideia de posse)</b>
+<br>Levaram-<u>me</u> a mala = a <u>minha</u> mala · Cheirei-<u>te</u> os cabelos = os <u>teus</u> cabelos · A fila do banco <u>nos</u> tirou a paciência = a <u>nossa</u> paciência · Aquela garota <u>lhe</u> veio ao pensamento = ao <u>seu</u> pensamento</div>
+<div class="tx-box atencao"><b>Complemento nominal</b>
+<br>Suas atitudes sempre <u>me</u> foram agradáveis = agradáveis <u>a mim</u> · A falta de fé não <u>lhe</u> é favorável = favorável <u>a ele</u> (o pronome completa o <u>adjetivo</u>).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Qual termo é sempre preposicionado?</summary><div>O <b>complemento nominal</b>.</div></details>
+<details class="tx-q"><summary>“O amor de mãe” e “O amor à pátria”: qual é A.Adn. e qual é C.N.?</summary><div>“de mãe” = <b>A.Adn.</b> (a mãe ama: agente). “à pátria” = <b>C.N.</b> (a pátria é amada: paciente).</div></details>
+<details class="tx-q"><summary>“Levaram-me a mala”: função do “me”?</summary><div>Adjunto adnominal (posse = a <i>minha</i> mala).</div></details>
+`});
+
+LP.push({id:"composto",g:"Período composto",ic:"🧬",t:"Período composto: coordenação e subordinação",d:"Visão geral e orações coordenadas",pg:"11, 14",h:`
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>COORDENAÇÃO</b><p><u>Não há dependência sintática</u>, só interação semântica (de sentido). Orações introduzidas por <b>conjunções coordenativas</b>.</p><ul><li><b>Assindética</b> = sem conectivo</li><li><b>Sindética</b> = com conectivo</li></ul></div>
+<div class="tx-card k2"><b>SUBORDINAÇÃO</b><p>Há <b>dependência sintática</b>: oração principal (O.P.) + oração subordinada.</p><ul><li><b>Substantivas</b></li><li><b>Adjetivas</b></li><li><b>Adverbiais</b></li></ul></div></div>
+<div class="tx-box atencao"><b>Atenção</b>O verbo que possui <b>sujeito oracional</b> só pode ficar no <b>singular</b>.</div>
+<h3>A oração subordinada exerce função de termo da oração</h3>
+<p>Uma oração subordinada faz o papel que um termo simples faria. Veja o mesmo conteúdo em três versões:</p>
+<div class="tx-ex">Um jornal <span class="c1">que é de Brasília</span> informou, no início da tarde, o falecimento do ator.<br>→ <b>O.S. Adjetiva Restritiva</b> = <b>adjunto adnominal oracional</b> (equivale a “de Brasília”).</div>
+<div class="tx-ex">Um jornal de Brasília informou, <span class="c4">quando entardeceu</span>, o falecimento do ator.<br>→ <b>O.S. Adverbial Temporal</b> = <b>adjunto adverbial oracional</b> (equivale a “no início da tarde”).</div>
+<div class="tx-ex">Um jornal de Brasília informou, no início da tarde, <span class="c3">que o ator faleceu</span>.<br>→ <b>O.S. Substantiva Objetiva Direta</b> = <b>objeto direto oracional</b> (equivale a “o falecimento do ator”).</div>
+<div class="tx-box dica"><b>Macete</b>Adjetiva → faz papel de <b>adjunto adnominal</b>. Adverbial → <b>adjunto adverbial</b>. Substantiva → <b>termos do substantivo</b> (sujeito, objeto, predicativo, complemento nominal, aposto).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Coordenação tem dependência sintática?</summary><div>Não — só semântica.</div></details>
+<details class="tx-q"><summary>Sindética × assindética?</summary><div>Sindética: com conectivo (conjunção). Assindética: sem.</div></details>
+<details class="tx-q"><summary>As três classes de oração subordinada?</summary><div>Substantiva, adjetiva e adverbial.</div></details>
+`});
+
+LP.push({id:"adjetivas",g:"Período composto",ic:"🔎",t:"Orações subordinadas adjetivas",d:"Explicativas × restritivas; pronomes relativos; cujo",pg:"12",h:`
+<p>Funcionam como <b>adjunto adnominal oracional</b> e são introduzidas por <b>pronomes relativos</b>: <b>QUE</b>, <b>QUAL</b> (o qual, a qual, os quais, as quais), <b>ONDE</b>, <b>CUJO</b>.</p>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>EXPLICATIVA</b><p><u>Com pontuação</u> ( , — ( ) ). Só acrescenta informação.</p><p class="ex">Jesus<b>,</b> que foi um grande profeta<b>,</b> anunciou a paz.</p></div>
+<div class="tx-card k2"><b>RESTRITIVA</b><p><u>Sem pontuação</u>. Delimita o termo: só vale para <i>parte</i> do grupo.</p><p class="ex">Os servidores que recebem bem trabalham satisfeitos.</p></div></div>
+<div class="tx-box nota"><b>Do seu resumo</b>A conexão gramatical não muda, mas <b>o sentido, sim</b>. Com vírgula: <i>todos</i> os servidores recebem bem. Sem vírgula: <i>só os que</i> recebem bem.</div>
+<h3>Teste do pronome relativo</h3>
+<p>Troque o “que” por <b>“o qual”</b> (ou “os quais”): se der certo, é <b>pronome relativo</b>. Aparece com ele a “retomada” do antecedente.</p>
+<div class="tx-ex">Jesus, <u>que</u> foi um grande profeta… → <i>o qual</i> foi um grande profeta ✓ (P.R.)</div>
+<div class="tx-ex">Os servidores <u>que</u> recebem bem… → <i>os quais</i> recebem bem ✓ (P.R.)</div>
+<div class="tx-box dica"><b>Macete: “que” antes de quê?</b>Se <u>antes do “que” há verbo</u> → normalmente é <b>conjunção integrante</b> (oração substantiva). Se há <u>nome (substantivo)</u> → <b>pronome relativo</b> (oração adjetiva).</div>
+<h3>CUJO — três propriedades</h3>
+<ul><li>Retoma o <b>antecedente</b> (e concorda com o que vem depois);</li><li>Indica <b>posse</b>;</li><li><b>Não é seguido de artigo</b> e <b>não possui substituto</b>.</li></ul>
+<div class="tx-ex">O autor <u>cujo livro</u> li… (✓) · O autor <u>cujo o livro</u> li… (✗)</div>
+<p><b>Elemento expletivo</b> = partícula de realce (palavra que reforça, mas pode ser retirada).</p>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Qual das duas leva vírgula: explicativa ou restritiva?</summary><div>Explicativa. Restritiva: sem pontuação.</div></details>
+<details class="tx-q"><summary>Como confirmar que “que” é pronome relativo?</summary><div>Substituindo por “o qual” (e variações).</div></details>
+<details class="tx-q"><summary>“Cujo” aceita artigo depois?</summary><div>Não.</div></details>
+`});
+
+LP.push({id:"substantivas",g:"Período composto",ic:"🔤",t:"Orações subordinadas substantivas",d:"Subjetiva, predicativa, objetivas, completiva nominal, apositiva; teste do ISSO",pg:"13",h:`
+<p>Exercem função de <b>termo do substantivo</b>. Quando desenvolvidas, são introduzidas pelas <b>conjunções integrantes QUE e SE</b>.</p>
+<h3>Mapa</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Oração</th><th>Função equivalente</th><th>Preposição?</th></tr></thead><tbody>
+<tr><td><b>Subjetiva</b></td><td>Sujeito</td><td></td></tr>
+<tr><td><b>Predicativa</b></td><td>Predicativo (do sujeito)</td><td></td></tr>
+<tr><td><b>Objetiva direta</b></td><td>O.D.</td><td>sem</td></tr>
+<tr><td><b>Objetiva indireta</b></td><td>O.I.</td><td rowspan="2"><b>com</b> preposição (“preposicionadas”)</td></tr>
+<tr><td><b>Completiva nominal</b></td><td>Complemento nominal</td></tr>
+<tr><td><b>Apositiva</b></td><td>Aposto <small>(pontuação obrigatória)</small></td><td></td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Teste do ISSO</b>Substitua a oração subordinada por <b>“ISSO”</b>. Depois classifique o “isso” como termo da oração principal.</div>
+<h3>Os seis modelos</h3>
+<div class="tx-ex"><b>É necessário</b> <span class="c1">que o governo adote medidas emergenciais</span>.<br>→ <b>Isso</b> é necessário. “Isso” = <span class="c1">sujeito</span> de <i>é</i> (VL), “necessário” = predicativo ⇒ <b>O.S. Subst. SUBJETIVA</b>. (A oração <u>não tem determinante</u> antes: o “é necessário” fica sem sujeito.)</div>
+<div class="tx-ex"><b>O ideal é</b> <span class="c3">que o governo adote medidas emergenciais</span>.<br>→ O ideal é <b>isso</b> (o sujeito “o ideal” existe; “isso” é predicativo) ⇒ <b>O.S. Subst. PREDICATIVA</b>.</div>
+<div class="tx-ex">Os docentes entendem <span class="c3">que os pais devem ser convocados</span>. → entendem <b>isso</b> ⇒ <b>OBJETIVA DIRETA</b>.</div>
+<div class="tx-ex">Não sabemos <span class="c3">se o porto será hoje</span>. → (sujeito elíptico) sabemos <b>isso</b> ⇒ <b>OBJETIVA DIRETA</b> (com “se”).</div>
+<div class="tx-ex">Preciso <i>(de)</i> <span class="c4">que você trabalhe com seriedade</span>. → preciso <b>disso</b> ⇒ <b>OBJETIVA INDIRETA</b> (a preposição “de” é pedida pelo verbo).</div>
+<div class="tx-ex">Meus pais estavam certos <i>de</i> <span class="c4">que eu venceria</span>. → certos <b>disso</b> ⇒ <b>COMPLETIVA NOMINAL</b> (completa o <u>adjetivo</u> “certos”).</div>
+<div class="tx-box atencao"><b>Como distinguir O.I. de C.N.</b>As duas têm preposição. Se a preposição é pedida por um <b>verbo</b> → <b>objetiva indireta</b>. Se é pedida por um <b>nome</b> (substantivo, adjetivo ou advérbio) → <b>completiva nominal</b>.</div>
+<div class="tx-box compl"><b>Complemento</b>Exemplo de apositiva (não consta no resumo): “Só quero uma coisa<b>:</b> <u>que você volte</u>.” — a oração explica/especifica “uma coisa” (aposto), por isso vem com <b>dois-pontos/vírgula</b>.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Que conjunções introduzem as substantivas desenvolvidas?</summary><div>As integrantes <b>que</b> e <b>se</b>.</div></details>
+<details class="tx-q"><summary>Teste para classificar uma substantiva?</summary><div>Trocar a oração por <b>ISSO</b> e identificar a função do “isso”.</div></details>
+<details class="tx-q"><summary>“Tenho medo de que ele fale” — qual oração?</summary><div><b>Completiva nominal</b> (completa o substantivo “medo”).</div></details>
+<details class="tx-q"><summary>“Duvido de que ele venha” — qual oração?</summary><div><b>Objetiva indireta</b> (preposição pedida pelo verbo “duvidar”).</div></details>
+`});
+
+LP.push({id:"reduzidas",g:"Período composto",ic:"✂️",t:"Orações reduzidas e locução verbal",d:"Como distinguir 2 verbos = 1 sentido × 2 sentidos",pg:"29",h:`
+<h3>Oração reduzida = dois requisitos</h3>
+<ol><li><b>Não</b> possui conjunção nem pronome relativo;</li><li>verbo em <b>forma nominal</b>: infinitivo (-AR, -ER, -IR), particípio (-ADO, -IDO) ou gerúndio (-NDO).</li></ol>
+<h3>Locução verbal ou oração reduzida?</h3>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>Locução verbal</b><p>2 verbos = <b>1 sentido</b> ⇒ <u>período simples</u> (1 oração).</p></div>
+<div class="tx-card k2"><b>Oração reduzida</b><p>2 verbos = <b>2 sentidos</b> ⇒ <u>período composto</u>.</p></div></div>
+<div class="tx-ex"><b>Locuções (períodos simples):</b><br>Eles <u>não vão sair</u> cedo. · Ela <u>está trabalhando</u> na feira. · A situação <u>foi discutida</u> hoje. · <u>Deixei de comer</u> alimentos com glúten.</div>
+<div class="tx-ex"><b>Orações reduzidas:</b><br>O cristão às vezes finge | <span class="c3">cumprir os mandamentos</span>. → finge <b>isso</b> ⇒ <b>O.S.S.O.D.R.I.</b> (substantiva objetiva direta reduzida de infinitivo)<br>Ele deseja | <span class="c3">retomar os estudos</span>. → deseja <b>isso</b> ⇒ <b>O.S.S.O.D.R.I.</b><br>Acredito | <span class="c3">estar certo</span>. → acredito <b>nisso</b>/<b>isso</b>: objetiva (direta/indireta conforme a regência).</div>
+<div class="tx-box dica"><b>Macete</b>Teste do ISSO: se dá para trocar o 2º verbo (e o que o acompanha) por “isso”, ele tem <b>sentido próprio</b> ⇒ <b>oração reduzida</b>. Se não, é parte de uma locução.</div>
+<div class="tx-box nota"><b>Do seu resumo</b>No último exemplo, a letra do tipo de objeto (D/I) ficou ambígua; por isso apresentei as duas leituras. “Acredito” é VTI/VTD conforme o uso (acreditar <u>em</u> algo / acreditar <u>algo</u>).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Deixei de comer glúten” tem quantas orações?</summary><div>Uma — <b>locução verbal</b> (deixar de + infinitivo = 1 sentido).</div></details>
+<details class="tx-q"><summary>O que significa O.S.S.O.D.R.I.?</summary><div>Oração Subordinada Substantiva Objetiva Direta Reduzida de Infinitivo.</div></details>
+`});
+LP.push({id:"concordancia",g:"Concordância e colocação",ic:"🤝",t:"Concordância verbal",d:"Sujeito composto, verbo SER, expressões partitivas, percentuais, “mais de um”",pg:"4, 25, 26, 27",h:`
+<p class="lead">Regra-base: o verbo concorda com o <b>núcleo</b> do sujeito (ver <i>Sujeito</i>).</p>
+<h3>1. Sujeito composto</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Situação</th><th>Regra</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td>Composto <b>anteposto</b> (e)</td><td>plural</td><td>O homem e a mulher <b>batalham</b> por melhores.</td></tr>
+<tr><td>Composto <b>posposto</b></td><td>facultativo (plural ou concorda com o mais próximo)</td><td><b>Batalham / Batalha</b> por melhores o homem e a mulher.</td></tr>
+<tr><td>Núcleos <b>sinônimos</b></td><td>singular também aceito</td><td>O medo e o temor não <b>pode / podem</b> vencer.</td></tr>
+<tr><td>Ligado por <b>OU</b></td><td>singular = <u>exclusão</u> (só uma) · plural = <u>inclusão</u> (as duas podem)</td><td>Ana ou Joana <b>casará / casarão</b> nesta manhã.</td></tr>
+<tr><td>OU + circunstância que mostra que só uma faz</td><td>só singular</td><td>Ana ou Joana <b>casará</b> com Alex.</td></tr></tbody></table></div>
+<h3>2. Verbo SER</h3>
+<p>Em certos casos o verbo <b>ser</b> se acomoda à flexão do <b>predicativo</b>, não do sujeito:</p>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Caso</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><b>a)</b> sujeito = isto, isso, aquilo, tudo, ninguém, nenhum, ou coletivo como “o resto”, “o mais”</td><td>Tudo <b>eram</b> alegrias e cantos. · Tudo na vida <b>é / são</b> flores. <small>(facultativo)</small></td></tr>
+<tr><td><b>b)</b> sujeito = interrogativos <b>quem, que, o que</b></td><td>O que <b>são</b> comédias? · Quem <b>eram</b> os convidados? · Não sei quem <b>são</b> os vencedores.</td></tr>
+<tr><td><b>c)</b> “ser” = “ser constituído por”</td><td>As provisões <b>eram</b> alguns quilos de arroz.</td></tr>
+<tr><td><b>d)</b> <b>impessoal</b>: horas, datas, distâncias</td><td><b>São</b> dez horas? · Hoje <b>são</b> 15 de agosto. · Da estação à fazenda <b>são</b> três léguas. · <b>São</b> cinco horas da tarde. · <b>É</b> meio-dia. · Hoje <b>são</b> quatorze / <b>é</b> dia quatorze de maio.</td></tr>
+<tr><td><b>e)</b> <b>é muito, é pouco, é bom, é demais, é mais de, é tanto</b> + sujeito plural de preço, medida ou quantidade → verbo fica no <b>singular</b></td><td>Dez reais <b>é</b> pouco. · Dois mil reais <b>é</b> muito para um jovem. · Um é pouco, dois <b>é</b> bom, três <b>é</b> demais.</td></tr></tbody></table></div>
+<div class="tx-box nota"><b>Do seu resumo</b>Alguns exemplos de “O problema é/são os…” e “Tudo é miséria, tudo são…” estavam parcialmente ilegíveis na sua letra; mantive só os que consegui confirmar.</div>
+<h3>3. Expressões partitivas e coletivos</h3>
+<p>Uma parte de, a metade de, uma porção de, a maioria de… e coletivos específicos (um bando de, um grupo de, uma multidão de…) + plural → concordância <b>facultativa</b> (com o coletivo ou com o plural que o segue).</p>
+<div class="tx-ex">Uma parte dos candidatos <b>reclamou / reclamaram</b> da estrutura da sala.<br>A maioria da sociedade <b>torce / torcem</b> por nossos atletas.<br>Um bando de leões <b>viajou / viajaram</b> para o Japão.</div>
+<h3>4. Percentuais e fracionários — facultativo</h3>
+<div class="tx-ex">20% de todo o montante <b>será doado / serão doados</b> àquela creche.<br>1/4 dos médicos <b>está / estão</b> em greve. (observe o numerador)<br>2/3 do povo brasileiro <b>reclamam / reclama</b> da política monetária.</div>
+<p><b>Com artigo determinante</b> concorda com ele: “<u>Os</u> 20% <b>serão</b> doados”.</p>
+<h3>5. Quantidade aproximada e “mais de um”</h3>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td><b>Cerca de</b> / quantidades aproximadas</td><td>não subordinam → concorda com o <u>núcleo</u> (<b>obrigatória</b>): Cerca de 50 pessoas <b>foram</b>.</td></tr>
+<tr><td><b>Mais de um</b> + singular</td><td>singular: Mais de um deputado <b>será</b> candidato à reeleição.</td></tr>
+<tr><td>Mais de um + expressão de <b>reciprocidade</b></td><td>plural: Mais de um trem <b>se chocaram</b> no acidente.</td></tr>
+<tr><td>Mais de um <b>milhão</b> de + plural</td><td>facultativo: Mais de um milhão de crianças <b>vive / vivem</b> em situação precária.</td></tr></tbody></table></div>
+<h3>6. Palavras no plural (nomes próprios)</h3>
+<p>Observe o <b>artigo</b>: <b>Os</b> Estados Unidos <b>pautam</b> a economia mundial · Minas Gerais <b>integra</b> a região Sudeste (sem artigo → singular).</p>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Ana ou Joana casará” × “casarão”: qual a diferença de sentido?</summary><div>Singular → exclusão (só uma casa). Plural → inclusão (as duas podem casar).</div></details>
+<details class="tx-q"><summary>“Hoje são 15 de agosto” — por que plural?</summary><div>Verbo ser impessoal com data: concorda com o <b>número</b> (15).</div></details>
+<details class="tx-q"><summary>“Cerca de 50 pessoas ___ (foi/foram)”?</summary><div><b>Foram</b> — obrigatório (concorda com o núcleo “pessoas”).</div></details>
+<details class="tx-q"><summary>“Dez reais é pouco”: por que singular?</summary><div>Verbo ser com <i>é pouco/muito/demais</i> e sujeito de preço/quantidade → singular.</div></details>
+`});
+
+LP.push({id:"colocacao",g:"Concordância e colocação",ic:"📍",t:"Pronomes oblíquos átonos e colocação",d:"Próclise, ênclise, mesóclise, locuções verbais, fatores de atração",pg:"7, 8, 10",h:`
+<h3>Os POA e suas funções</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Pronomes</th><th>Pessoa</th><th>Função</th></tr></thead><tbody>
+<tr><td><b>me, te, nos, vos</b></td><td>1ª e 2ª p.</td><td>O.D. <u>ou</u> O.I.</td></tr>
+<tr><td><b>o, a, os, as</b></td><td>3ª p.</td><td>O.D.</td></tr>
+<tr><td><b>lhe, lhes</b></td><td>3ª p.</td><td>O.I.</td></tr></tbody></table></div>
+<p><b>Adaptação fonética:</b> verbo terminado em <b>R, S ou Z</b> → <b>lo, la, los, las</b> (encontrá-<u>los</u>) · sons <b>nasais</b> → <b>no, na, nos, nas</b> (dão-<u>no</u>) · demais → <b>o, a, os, as</b>.</p>
+<h3>Esquema geral</h3>
+<div class="tx-flow"><div class="tx-step k2"><b>PRÓCLISE</b><small>pronome antes do verbo</small></div><div class="tx-arrow">←</div><div class="tx-step"><b>VERBO</b></div><div class="tx-arrow">→</div><div class="tx-step k1"><b>ÊNCLISE</b><small>regra geral · depois do verbo</small></div></div>
+<div class="tx-step k3 wide"><b>MESÓCLISE</b><small>pronome no meio, com verbos no <u>futuro</u> (cantar-<u>me</u>-á)</small></div>
+<p>A <b>ênclise é a regra geral</b>, <u>exceto</u>:</p>
+<ol><li>quando houver <b>fator de atração antes do verbo</b> → <b>próclise</b>;</li><li>quando o verbo estiver no <b>futuro</b> → <b>mesóclise</b> (sem fator de atração);</li><li>com <b>particípio</b>: nunca ênclise no particípio.</li></ol>
+<h3>Princípios</h3>
+<div class="tx-box atencao"><b>1º — Não se usa POA no início de frase nem após pontuação.</b> (Observação do resumo: <i>intercalação</i> — expressões intercaladas, entre vírgulas, não “quebram” a regra de modo automático.)</div>
+<div class="tx-box dica"><b>2º — Casos facultativos</b><ul>
+<li><b>Verbo no infinitivo</b>: Chegou a hora de <u>te</u> contar / contar<u>-te</u> um segredo.</li>
+<li><b>Sujeito explícito</b> em oração não subordinada: Eu <u>te</u> amo! / Eu amo<u>-te</u>!</li>
+<li><b>Conjunções coordenativas</b>: A notícia era boa, mas <u>me</u> deixou triste / deixou<u>-me</u> triste.</li></ul></div>
+<p class="note">Oração <b>subordinada</b> é ambiente de <b>próclise</b>.</p>
+<h3>Fatores de atração (F.A.)</h3>
+<div class="tx-cards c3">
+<div class="tx-card"><b>1</b><p>Palavras <b>negativas</b> (não, nunca, jamais, nada…)</p></div>
+<div class="tx-card"><b>2</b><p><b>Advérbios</b> (já, ainda, sempre, talvez…)</p></div>
+<div class="tx-card"><b>3</b><p>Pronomes <b>interrogativos, relativos ou indefinidos</b></p></div>
+<div class="tx-card"><b>4</b><p><b>Conjunção subordinativa</b> (que, se, quando…)</p></div>
+<div class="tx-card"><b>5</b><p><b>Exclamativas ou optativas</b> (desejo)</p></div>
+<div class="tx-card"><b>6</b><p><b>Em + gerúndio</b></p></div></div>
+<div class="tx-box dica"><b>Mais cobrados:</b> <b>1. NÃO · 2. ADVÉRBIOS · 3. QUE</b>. “Mesmo que haja F.A. num verbo no <b>infinitivo</b>, a colocação é <u>facultativa</u>.”</div>
+<h3>Locuções verbais (V.Aux + V.P.)</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>V.Aux +</th><th>Pronome pode ficar…</th></tr></thead><tbody>
+<tr><td><b>Infinitivo</b></td><td><b>PODE</b> junto ao auxiliar <u>ou</u> ao principal</td></tr>
+<tr><td><b>Gerúndio</b></td><td><b>PODE</b> junto ao auxiliar <u>ou</u> ao principal</td></tr>
+<tr><td><b>Particípio</b></td><td><b>NÃO</b> junto ao particípio (✗ ênclise); só junto ao auxiliar</td></tr></tbody></table></div>
+<p><i>Exceto se houver F.A.</i> antes da locução: aí o pronome <u>não pode</u> ficar enclítico ao auxiliar (✗ “não vou-o encontrar”); fica <b>antes do auxiliar</b> (“não <u>o</u> vou encontrar”) ou, com infinitivo/gerúndio, <b>depois do principal</b> (“não vou encontrá-lo”).</p>
+<div class="tx-ex"><b>Eu não vou encontrar novos caminhos.</b> → Eu <u>não os vou</u> encontrar. ✓ · Eu não vou encontrá-<u>los</u>. ✓</div>
+<div class="tx-ex"><b>Já estou construindo uma nova casa.</b> → Já <u>a estou</u> construindo. ✓ · Já estou construindo-<u>a</u>. ✓</div>
+<div class="tx-ex"><b>Ele tinha imprimido o documento.</b> → Ele <u>o tinha</u> imprimido ✓ · Ele tinha<u>-o</u> imprimido ✓ · <s>Ele tinha imprimido-o</s> ✗ <small>(particípio não aceita ênclise)</small></div>
+<div class="tx-ex"><b>Ele nunca tinha imprimido o documento.</b> → Ele <u>nunca o tinha</u> imprimido. (F.A. “nunca” → próclise ao auxiliar.)</div>
+<div class="tx-box nota"><b>Do seu resumo</b>A anotação “Exceto se houver F.A.” junto ao diagrama foi lida assim; segue a regra tradicional (com F.A., o pronome não fica depois do auxiliar).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Disse-me que não ___ vê” — qual é correto: “o” antes ou depois?</summary><div>“Disse-me que não <b>o</b> vê”: o “não” (e o “que”) é fator de atração ⇒ próclise.</div></details>
+<details class="tx-q"><summary>Pode-se usar ênclise com particípio?</summary><div>Não. “Tinha imprimido-o” ✗.</div></details>
+<details class="tx-q"><summary>Quais verbos admitem mesóclise?</summary><div>Os do <b>futuro</b> (do presente e do pretérito), se não houver fator de atração.</div></details>
+<details class="tx-q"><summary>Os 3 fatores de atração mais cobrados?</summary><div>NÃO, advérbios e QUE.</div></details>
+`});
+
+LP.push({id:"pontuacao",g:"Pontuação e crase",ic:"✒️",t:"Pontuação",d:"Sinais, vírgula no período simples e composto, ordem direta",pg:"21, 22, 23, 24",h:`
+<h3>Para que serve cada sinal</h3>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td><b>. ? !</b></td><td>encerram o período</td></tr>
+<tr><td><b>, — ( ) :</b></td><td>sintaxe / semântica (o <b>:</b> introduz explicação ou citação)</td></tr>
+<tr><td><b>;</b></td><td>clareza — enumerações, orações coordenadas</td></tr>
+<tr><td><b>“ ”</b></td><td>realce, conotação, estrangeirismos, discurso direto</td></tr>
+<tr><td><b>…</b></td><td>estilística; pode encerrar período</td></tr></tbody></table></div>
+<p><b>Dica:</b> é facultativa a vírgula antes de “etc.”.</p>
+<h3>Dois critérios da vírgula</h3>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>SINTÁTICO</b><p>correção gramatical (ordem direta).</p></div>
+<div class="tx-card k2"><b>SEMÂNTICO</b><p>sentido: <b>explicar</b> → com pontuação (, — ( ) :) “o que vem depois explica o que vem antes”; <b>restringir</b> → sem pontuação.</p></div></div>
+<h3>Período simples — critério sintático</h3>
+<p class="big"><span class="c1">S</span> <small>∅</small> <span class="c2">V</span> <small>∅</small> <span class="c3">C</span> <small>(,)</small> <span class="c4">A.Adv.</span></p>
+<p><small>∅ = sem vírgula · (,) = facultativa</small></p>
+<ul><li>A gramática <b>não permite</b> vírgula entre sujeito e verbo, nem separar verbo e complemento.</li>
+<li>Admite vírgula entre o <b>complemento</b> e o <b>adjunto adverbial</b> (facultativa): As empresas confessaram os crimes<b>(,)</b> à tarde.</li></ul>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Termo</th><th>Em ordem direta</th><th>Deslocado</th></tr></thead><tbody>
+<tr><td><b>Sujeito</b></td><td>∅</td><td><b>Proibida</b></td></tr>
+<tr><td><b>O.D. / O.I.</b></td><td>∅</td><td><b>Facultativa</b></td></tr>
+<tr><td><b>Predicativo do sujeito</b></td><td>proibida</td><td><b>Obrigatória</b> (no predicado verbo-nominal)</td></tr>
+<tr><td><b>Adjunto adverbial</b></td><td>facultativa</td><td>curto (até 2 palavras): <b>facultativa</b> · longo (3 ou +): <b>obrigatória</b></td></tr>
+<tr><td><b>A.Adn. / C.N.</b></td><td colspan="2"><b>Proibida</b></td></tr>
+<tr><td><b>Vocativo</b></td><td colspan="2"><b>Obrigatória</b></td></tr></tbody></table></div>
+<div class="tx-ex"><b>Sujeito deslocado (P):</b> Confessaram os crimes as empresas de construção civil à tarde. (sem vírgulas)</div>
+<div class="tx-ex"><b>O.D. deslocado (F):</b> Os crimes<b>(,)</b> as empresas de construção civil confessaram à tarde.</div>
+<div class="tx-ex"><b>Predicativo:</b> As crianças contavam animadas as canções do Joaquinho. (sem vírgula) → <b>Animadas,</b> as crianças contavam as canções. (obrigatória)</div>
+<div class="tx-ex"><b>A.Adv. curto (F):</b> À noite<b>(,)</b> as empresas confessaram os crimes. · <b>longo (O):</b> Durante o julgamento<b>,</b> as empresas confessaram os crimes.</div>
+<div class="tx-ex"><b>Vocativo (O):</b> Neymar<b>,</b> dê o hexa ao Brasil!</div>
+<div class="tx-box atencao"><b>Atenção</b>O tamanho do adjunto adverbial <u>só importa quando ele está deslocado</u> (fora da ordem direta).</div>
+<div class="tx-box nota"><b>Elipse × zeugma</b>Elipse = omissão de um termo. Zeugma = omissão de um termo <u>já citado antes</u>. Hipérbato = inversão marcada por vírgula (“Ao cinema, fui com minha irmã”).</div>
+<h3>Período composto</h3>
+<h4>Subordinadas</h4>
+<ul>
+<li><b>Substantivas</b> (subjetiva, predicativa, O.D., O.I., C.N.): mesmas regras do período simples (sem vírgula, em ordem direta). <b>Apositiva</b> → pontuação <b>obrigatória</b>.</li>
+<li><b>Adjetivas</b>: explicativa → com pontuação · restritiva → sem.</li></ul>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Adverbiais</th><th>Vírgula</th></tr></thead><tbody>
+<tr><td><b>Concessivas, condicionais e conformativas</b></td><td><b>Obrigatória</b></td></tr>
+<tr><td><b>Consecutivas e comparativas</b></td><td><b>Proibida</b></td></tr>
+<tr><td><b>Causais, finais, proporcionais, temporais</b></td><td>obrigatória <u>só se a oração estiver deslocada</u>; na posição canônica (depois da principal) é <b>facultativa</b></td></tr></tbody></table></div>
+<h4>Coordenadas</h4>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td><b>Aditivas</b></td><td>sujeitos <u>diferentes</u> → vírgula <b>obrigatória</b> · <u>mesmo</u> sujeito → <b>proibida</b></td></tr>
+<tr><td><b>Adversativas</b></td><td>sempre separadas por pontuação</td></tr>
+<tr><td><b>Alternativas</b></td><td>2 conjunções (<i>ou… ou</i>) → obrigatória · 1 conjunção → facultativa</td></tr>
+<tr><td><b>Explicativas</b></td><td>obrigatória</td></tr></tbody></table></div>
+<div class="tx-box compl"><b>Complemento</b>As regras de adverbiais acima são as ensinadas em cursos preparatórios (as do seu resumo). Gramáticos e manuais de redação variam: alguns recomendam vírgula para qualquer adverbial longa deslocada, e aceitam vírgula também nas orações curtas depois da principal. Em prova, siga o <b>critério da banca</b>; use o quadro como padrão.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>O sujeito deslocado aceita vírgula?</summary><div>Não — <b>proibida</b>.</div></details>
+<details class="tx-q"><summary>Quando o adjunto adverbial é “curto” e quando é “longo”?</summary><div>Curto: até 2 palavras (facultativa). Longo: 3 ou mais (obrigatória). Só vale <u>deslocado</u>.</div></details>
+<details class="tx-q"><summary>Vocativo: vírgula é obrigatória, facultativa ou proibida?</summary><div>Obrigatória.</div></details>
+<details class="tx-q"><summary>Aditiva com mesmo sujeito: vírgula?</summary><div>Proibida (“Ele chegou e saiu”).</div></details>
+`});
+
+LP.push({id:"crase",g:"Pontuação e crase",ic:"🌗",t:"Crase",d:"Teste do artigo, casos obrigatórios, facultativos, topônimos, horas, paralelismo",pg:"46, 47, 48",h:`
+<p class="lead"><b>Crase = preposição “a” + artigo “a(s)”</b> (ou pronome a-/aquele). Verificar se o <b>artigo</b> é <u>proibido</u>, <u>obrigatório</u> ou <u>facultativo</u>.</p>
+<h3>Dois passos</h3>
+<ol><li>O termo anterior <b>exige preposição “a”</b>?</li><li>O termo seguinte <b>aceita artigo “a”</b> (é feminino e determinado)?</li></ol>
+<div class="tx-box dica"><b>Teste do “volto DA / volto DE”</b>Troque “ir” por “voltar” (que pede “de”): se der <b>“da”</b> → tem artigo → <b>crase</b> (“vou à Bahia” ↔ volto <u>da</u> Bahia). Se der só <b>“de”</b> → sem artigo → <b>sem crase</b> (“vou a Londres” ↔ volto <u>de</u> Londres).</div>
+<h3>Topônimos (nomes de lugar)</h3>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td>I</td><td>Ele vai <b>a</b> Brasília → volta <b>de</b> Brasília</td><td>sem artigo → <b>sem crase</b></td></tr>
+<tr><td>II</td><td>Ele vai <b>à</b> Bahia → volta <b>da</b> Bahia</td><td>com artigo → <b>crase</b></td></tr>
+<tr><td>III</td><td>Ele vai <b>a</b> Londres → volta <b>de</b> Londres</td><td>sem artigo → <b>sem crase</b></td></tr></tbody></table></div>
+<p><b>Exceção:</b> se vier <b>especificado</b>, ganha artigo ⇒ crase: “Ele vai <b>à</b> Brasília <u>de João Victor</u>.”</p>
+<h3>“Casa” e “Terra”</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th></th><th>Sem crase</th><th>Com crase</th></tr></thead><tbody>
+<tr><td><b>Casa</b></td><td>geral: Fui <b>a</b> casa relembrar minha infância.</td><td>específica: Fui <b>à</b> casa da minha avó…</td></tr>
+<tr><td><b>Terra</b> (planeta)</td><td>—</td><td>admite artigo “a”: O E.T. voltou <b>à</b> Terra. (se o verbo pedir “a”)</td></tr>
+<tr><td><b>terra</b> (chão firme)</td><td>Os marinheiros voltaram <b>a</b> terra ontem.</td><td>especificada: Maria voltou <b>à</b> terra dos pais.</td></tr></tbody></table></div>
+<h3>Casos obrigatórios</h3>
+<ol><li><b>Locuções adverbiais</b> de núcleo feminino: às vezes, às pressas, à noite, à tarde, à vontade, à direita.</li>
+<li><b>Locuções adjetivas</b> de núcleo feminino: à toa, à queima-roupa, à vista.</li>
+<li><b>Locuções conjuntivas</b> de núcleo feminino: à medida que, à proporção que.</li></ol>
+<div class="tx-box atencao"><b>“A distância”</b>Empregada de forma <b>geral</b> → sem crase (“Ensina a distância”). <b>Especificada</b> → crase (“à distância de 100 metros”).</div>
+<h3>Horas</h3>
+<p>Locução que indica hora: crase <b>obrigatória</b>: Ele me ligou <b>às</b> 20h. · Eu acordo <b>às</b> cinco horas. · Todos tinham dormido <b>àquela</b> hora (a + aquela).</p>
+<p><b>Exceção:</b> se a palavra “hora(s)” vier precedida de <b>outra preposição</b> que não seja “a”: Ela me liga <u>desde</u> <b>as</b> 18h. (sem crase)</p>
+<h3>Casos facultativos</h3>
+<ol><li>Antes de <b>pronomes possessivos femininos no singular</b> (minha, tua, sua, nossa…).</li><li>Após a preposição <b>até</b> (“até <u>à</u>/<u>a</u> escola”).</li><li>Antes de <b>nomes próprios femininos</b> (“Entreguei <u>à</u>/<u>a</u> Maria”).</li></ol>
+<p class="note">Se o possessivo <b>substitui</b> um substantivo (“Refiro-me <u>à</u> sua e não <u>à</u> minha”), a crase é obrigatória, segundo o seu resumo.</p>
+<h3>Paralelismo sintático</h3>
+<p>Dê tratamento <b>igual</b> a termos coordenados ou correlatos.</p>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>A loja funciona…</th><th>Precisa…</th></tr></thead><tbody>
+<tr><td>✓ <b>de</b> 8h <b>a</b> 18h <small>(prep./prep.)</small></td><td>✓ <b>de</b> roupas, sapatos e joias <small>(um “de” vale para todos)</small></td></tr>
+<tr><td>✓ <b>das</b> 8h <b>às</b> 18h <small>(prep.+art./prep.+art.)</small></td><td>✓ <b>de</b> roupas, <b>de</b> sapatos e <b>de</b> joias</td></tr>
+<tr><td>✗ de 8h às 18h</td><td>✓ <b>das</b> roupas, <b>dos</b> sapatos e <b>das</b> joias</td></tr>
+<tr><td>✗ das 8h a 18h</td><td>✗ das roupas, sapatos e joias <small>(artigo NÃO se distribui)</small></td></tr>
+<tr><td></td><td>✗ de roupas, dos sapatos e joias</td></tr></tbody></table></div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Vou ___ pé” — crase?</summary><div>Sem crase: “a pé” (masculino).</div></details>
+<details class="tx-q"><summary>“Ele chegou ___ 8h” — como fica?</summary><div><b>às</b> 8h (locução de hora → crase obrigatória).</div></details>
+<details class="tx-q"><summary>“Fui ___ Bahia” e “Fui ___ Londres”?</summary><div>“Fui <b>à</b> Bahia” (volto da Bahia). “Fui <b>a</b> Londres” (volto de Londres).</div></details>
+<details class="tx-q"><summary>Três casos facultativos?</summary><div>Possessivo feminino singular · depois de “até” · nome próprio feminino.</div></details>
+`});
+LP.push({id:"acentuacao",g:"Ortografia e palavras",ic:"´",t:"Acentuação gráfica",d:"Tonicidade, regras 1-2-3, monossílabos, ditongos abertos, hiato, vogais dobradas",pg:"15, 55, 56, 57",h:`
+<h3>1. Tonicidade — onde está a sílaba forte?</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Tipo</th><th>Sílaba tônica</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>Oxítona</b></td><td>a <u>última</u></td><td>Para-<b>TI</b> · Pa-<b>RÁ</b> · Ba-<b>Ú</b></td></tr>
+<tr><td><b>Paroxítona</b></td><td>a <u>penúltima</u></td><td><b>ME</b>-sa · <b>LÁ</b>-pis</td></tr>
+<tr><td><b>Proparoxítona</b></td><td>a <u>antepenúltima</u></td><td>lu-<b>NÁ</b>-ti-ca</td></tr></tbody></table></div>
+<p class="note">Sílaba tônica = forte · átona = fraca. O til (~) <b>não é acento</b> (é sinal de nasalização).</p>
+<h3>2. Três regras de ouro</h3>
+<div class="tx-cards c3">
+<div class="tx-card k1"><b>REGRA 1 — Proparoxítonas</b><p>Menor grupo. <b>TODAS são acentuadas.</b></p><p class="ex">exército, Fátima, lunática</p></div>
+<div class="tx-card k2"><b>REGRA 2 — Oxítonas</b><p>Grupo intermediário. Acentuam-se as terminadas em <b>A, E, O, EM(S)</b>.</p><p class="ex">vatapá, cafés, jiló, armazém</p></div>
+<div class="tx-card k3"><b>REGRA 3 — Paroxítonas</b><p>Maior grupo. <b>NÃO</b> se acentuam as terminadas em A, E, O, EM(S)/ENS.</p><p class="ex">cadeira, parede, quadro, item</p></div></div>
+<div class="tx-box dica"><b>Macete</b>Quanto mais para o início da palavra, mais “chamativa” a tônica: <b>proparoxítona</b> sempre acentua; <b>oxítona</b> acentua com A/E/O/EM; <b>paroxítona</b> acentua com <u>o que sobrou</u> (as terminações que <u>não</u> são A/E/O/EM).</div>
+<h3>3. Paroxítonas que acentuam</h3>
+<p>Paroxítonas <b>não terminadas</b> em A, E, O, EM(S) levam acento: <b>caráter, bônus, responsável, tórax, bíceps</b>. Também as <b>terminadas em ditongo</b> (mesmo sendo vogais finais): <b>bactéria</b> (bac-<b>té</b>-ria), <b>série</b> (<b>sé</b>-rie), <b>necessário</b> (ne-ces-<b>sá</b>-rio).</p>
+<p><b>Cuidado, paroxítonas terminadas em ditongo!</b> “-ria, -rio, -ie, -io” contam como ditongo ⇒ acentuam.</p>
+<p><b>Hífen, pólen:</b> paroxítonas terminadas em <b>-n</b> acentuam; no plural, <b>perdem</b> o acento (<b>hifens, polens</b>), porque passam a terminar em <b>-ens</b> (regra 3).</p>
+<h3>4. Monossílabos e ditongos abertos</h3>
+<ul>
+<li><b>Monossílabos tônicos</b> terminados em <b>a, e, o</b> (e plural): <b>chá, fé, só, pás, mês</b>.</li>
+<li><b>Ditongos abertos</b> <b>éu, éi, ói</b> em posição <u>tônica</u> (oxítonas/monossílabas): <b>chapéu, pastéis, corrói</b>.</li>
+<li><b>Ideia, boia</b> (paroxítonas com ditongo aberto <i>ei/oi</i>): <u>perdem</u> o acento após o Acordo Ortográfico.</li></ul>
+<h3>5. Hiato</h3>
+<p>Hiato = duas vogais que se <b>separam</b> em sílabas diferentes: <b>pa-ís</b>, <b>sa-ú-de</b>.</p>
+<ul>
+<li>Acentuam-se o <b>I</b> e o <b>U</b> tônicos quando são a <b>2ª vogal do hiato</b> (sozinhos ou com “s”): país, saúde, baú, juízes.</li>
+<li><b>REGRA DO HIATO (exceção):</b> <u>não</u> se acentuam o i e o u se, depois deles, vêm <b>L, M, N, R, Z</b> na mesma sílaba ou <b>NH</b>: <b>juiz, ruim, rainha, constituinte</b> (mas <b>juízes</b>: o “z” passa para outra sílaba).</li>
+<li><b>Hiato após ditongo</b>, em paroxítona, <u>não</u> se acentua: <b>feiura</b>, baiuca.</li></ul>
+<div class="tx-box compl"><b>Correção</b>No seu resumo a lista de letras do hiato aparecia como M, N, NH, R, Z. Conferindo (Manual de Comunicação do Senado e outras fontes), a lista completa é <b>L, M, N, R, Z + NH</b> (ex.: <i>Raul, paul</i>). O “juízes”: acentua porque o Z fica na sílaba seguinte (<i>ju-í-zes</i>).</div>
+<h3>6. Vogais dobradas</h3>
+<p>Perdem o acento: <b>voo, leem, enjoo</b> (antes: vôo, lêem, enjôo).</p>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Item”, “jiló”, “armazém”, “útil”: oxítona, paroxítona ou proparoxítona?</summary><div>item (paroxítona, -em: sem acento) · jiló (oxítona em -o: acento) · armazém (oxítona em -em: acento) · útil (paroxítona em -l: acento).</div></details>
+<details class="tx-q"><summary>Por que “juiz” não leva acento, mas “juízes” leva?</summary><div>Em “juiz” o i é seguido de Z na mesma sílaba (regra do hiato). Em “juízes” o z vai para a sílaba seguinte.</div></details>
+<details class="tx-q"><summary>“Bactéria”, “série”: por quê?</summary><div>Paroxítonas terminadas em <b>ditongo</b>.</div></details>
+<details class="tx-q"><summary>Plural de “hífen”?</summary><div><b>Hifens</b> (sem acento).</div></details>
+`});
+
+LP.push({id:"hifen",g:"Ortografia e palavras",ic:"➖",t:"Emprego do hífen",d:"Compostos, prefixos, mal × bem, pátrios, preposição, exceções",pg:"54, 55",h:`
+<h3>Quando <u>não</u> se usa hífen</h3>
+<div class="tx-cards c2">
+<div class="tx-card"><b>Perderam a noção de composição</b><p>girassol, mandachuva, pontapé, paraquedas</p></div>
+<div class="tx-card"><b>Têm preposição</b><p>água de coco, dia a dia, calcanhar de Aquiles, pão de ló, corpo a corpo, mão de obra</p></div></div>
+<div class="tx-box atencao"><b>Exceções (mantêm hífen)</b> água-de-colônia, <b>cor-de-rosa</b>, mais-que-perfeito, pé-de-meia, gota-d’água — e <b>nomes de espécies</b> animais ou vegetais: dente-de-leão, cravo-da-índia, gato-do-mato.</div>
+<div class="tx-box dica"><b>Macete</b>Preposição no meio = <u>sem hífen</u>. A lista de exceções é curta: decore <b>cor-de-rosa, pé-de-meia, mais-que-perfeito, água-de-colônia</b> + espécies.</div>
+<p><b>Sempre dispensam o hífen:</b> quase crime, quase rede, não cumprimento, não engajado (advérbio de negação/“quase” + nome, não formam composto com hífen).</p>
+<h3>MAL × BEM</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th></th><th>Quando leva hífen</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>MAL</b></td><td>próxima palavra começa por <b>vogal, H ou L</b></td><td>mal-estar, mal-humorado · (sem hífen: malcheiroso, malformação, malcriado, malfeito)</td></tr>
+<tr><td><b>BEM</b></td><td>em regra, <b>sempre</b> (como prefixo)</td><td>bem-aventurado, bem-estar, bem-vindo, bem-casado, bem-nascido</td></tr></tbody></table></div>
+<div class="tx-box compl"><b>Correção / complemento</b>Seu resumo listava letras para o BEM. Segundo o Manual de Comunicação do Senado, <b>bem como prefixo exige hífen sempre</b> (bem-estar, bem-querer), com exceções aglutinadas: <b>benfeito, benfeitor, benquisto</b> (e as do seu resumo: <b>benfazejo, bendizer</b>). Como <b>advérbio</b>, “bem” e “mal” ficam <u>separados</u> (“bem feito”, “mal passado”). O “mal-limpo” da sua anotação não foi confirmado; use os exemplos acima.</div>
+<h3>Prefixos que SEMPRE exigem hífen</h3>
+<p class="chips big"><i>ex-</i><i>sem-</i><i>além-</i><i>aquém-</i><i>recém-</i><i>pós-</i><i>pré-</i><i>pró-</i><i>vice-</i></p>
+<div class="tx-box compl"><b>Complemento</b><b>Pós, pré, pró</b> levam hífen quando <u>tônicos</u> e com sentido próprio (pós-graduação, pré-sal, pró-labore); as formas átonas <b>pos, pre, pro</b> são coladas (<i>prever, prometer</i>). <b>Sem</b> leva hífen nos compostos (sem-terra, sem-teto). <b>Ex</b> e <b>vice</b>: sempre (ex-presidente, vice-reitor).</div>
+<h3>Prefixos em geral</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Situação</th><th>Hífen?</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td>Prefixo termina em <b>vogal</b> + palavra começa com a <b>mesma vogal</b></td><td><b>SIM</b></td><td>anti-inflamatório, micro-ondas</td></tr>
+<tr><td>Prefixo termina em <b>consoante</b> + palavra começa com a <b>mesma consoante</b></td><td><b>SIM</b></td><td>inter-regional, sub-bibliotecário</td></tr>
+<tr><td>Prefixo + palavra iniciada por <b>H</b></td><td><b>SIM</b></td><td>super-homem, anti-histamínico <small>(sub-humano ou subumano)</small></td></tr></tbody></table></div>
+<div class="tx-box atencao"><b>Atenção</b>Exceções clássicas: <b>co-, re-, pre-, pro-</b> unem-se sem hífen mesmo antes de “o”/“e” (coordenar, reeleição, preexistir). E antes de <b>r</b> ou <b>s</b>, prefixo terminado em vogal <u>dobra</u> a letra (antirracional, ultrassom).</div>
+<h3>Compostos com hífen</h3>
+<ul>
+<li><b>Adjetivos pátrios</b>: norte-americano, sul-americano.</li>
+<li>Compostos com <b>sílaba tônica própria</b> em cada elemento, <b>unidade de significado</b> e <b>ausência de conectivo</b>: sexta-feira, mesa-redonda, beija-flor.</li></ul>
+<div class="tx-box nota"><b>Do seu resumo</b>Há ao menos três exemplos de compostos que não consegui ler com segurança (o 1º e o último da lista); fiquei apenas com os legíveis.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Mal humorado” ou “mal-humorado”?</summary><div><b>Mal-humorado</b> — mal + H.</div></details>
+<details class="tx-q"><summary>“Dia a dia”: hífen?</summary><div>Sem hífen: tem preposição.</div></details>
+<details class="tx-q"><summary>“Cor de rosa” ou “cor-de-rosa”?</summary><div><b>Cor-de-rosa</b> — exceção à regra da preposição (substantivo e adjetivo).</div></details>
+<details class="tx-q"><summary>Antiinflamatório?</summary><div>✗ <b>Anti-inflamatório</b> (i + i).</div></details>
+`});
+
+LP.push({id:"fonologia",g:"Ortografia e palavras",ic:"🔊",t:"Fonologia: encontros e dígrafos",d:"Vogais, semivogais, ditongos, hiato, dígrafos, dífono, encontro consonantal",pg:"51, 58",h:`
+<h3>Vogais e semivogais</h3>
+<p><b>A, E, I, O, U</b> = vogais. <b>I e U</b> viram <b>semivogal</b> quando <u>átonos</u> e juntos de uma vogal (UruguAI: o “i” é semivogal).</p>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>Ditongo DECRESCENTE</b><p>vogal → semivogal (V → SV). A semivogal vem <u>depois</u> da vogal.</p><p class="ex">imóv<b>ei</b>s, pai, au-la</p></div>
+<div class="tx-card k2"><b>Ditongo CRESCENTE</b><p>semivogal → vogal (SV → V). A semivogal vem <u>antes</u>.</p><p class="ex">s<b>ér</b>-ie, quan-do, á-gua</p></div></div>
+<h3>Dígrafo × encontro consonantal × dífono</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Conceito</th><th>Regra</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>Dígrafo</b></td><td><b>2 letras → 1 som</b> (dupla de letras com fonema único)</td><td>gu<b>e</b>rra, <b>ch</b>amego, ba<b>nh</b>o</td></tr>
+<tr><td><b>Encontro consonantal</b></td><td><b>2 consoantes → 2 sons</b> (o som de cada letra permanece)</td><td>p<b>r</b>ato, <b>bl</b>usa</td></tr>
+<tr><td><b>Dífono</b></td><td><b>1 letra → 2 sons</b> (o X = /ks/)</td><td>ne<b>x</b>o, tá<b>x</b>i, tó<b>x</b>ico</td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete</b><b>Di</b>-grafo: duas letras, um som. <b>Dí</b>-fono: uma letra, dois sons. Encontro: duas letras, dois sons.</div>
+<h3>Dígrafos consonantais e vocálicos</h3>
+<p><b>Consonantais</b> (começam com consoante): CH chamego · LH filho · NH banho · SC nascença · SÇ nasça · XC exceção · RR correta · SS passo · QU quitar · GU guitarra.</p>
+<p><b>Vocálicos / nasais</b> (começam com vogal): AM/AN campo, cantina · EM/EN temporal, vento · IM/IN [limpo], incenso · OM/ON omelete, ondular · UM/UN jejum, untar. Nos exemplos “can-tam” e “em-presa”, o <b>“an”</b> e o <b>“em”</b> são dígrafos vocálicos (nasalização).</p>
+<div class="tx-box atencao"><b>Atenção</b>A letra <b>H</b> no início de palavra <u>não é fonema</u>.</div>
+<div class="tx-box compl"><b>Correção</b>No seu resumo, “CANTA” estava como exemplo de encontro consonantal; porém, em <i>canta</i> o “n” apenas nasaliza a vogal (é um dígrafo vocálico <i>an</i>), não é encontro consonantal. Use <b>prato, blusa, atleta</b>. Os exemplos de LH, SS, IM/IN e XS completei com palavras usuais (filho, passo, limpo, exsudar).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Guerra”: o “gu” é encontro consonantal ou dígrafo?</summary><div><b>Dígrafo</b> (2 letras, 1 som).</div></details>
+<details class="tx-q"><summary>“Táxi” tem dígrafo?</summary><div>Não: o X é um <b>dífono</b> (/ks/).</div></details>
+<details class="tx-q"><summary>“Série”: ditongo crescente ou decrescente?</summary><div><b>Crescente</b> (semivogal “i” antes da vogal “e”).</div></details>
+`});
+
+LP.push({id:"formacao",g:"Ortografia e palavras",ic:"🧪",t:"Formação de palavras",d:"Derivação (própria e imprópria), composição, hibridismo… regressiva e parassintética",pg:"49, 50",h:`
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>COMPOSIÇÃO</b><p>junta <b>duas palavras diferentes</b>.</p></div>
+<div class="tx-card k2"><b>DERIVAÇÃO</b><p>parte de <b>uma</b> palavra e acrescenta ou altera elementos.</p></div></div>
+<h3>Composição</h3>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td><b>Justaposição</b></td><td>as palavras <u>não sofrem alteração</u></td><td>paraquedas, sexta-feira, guarda-roupa</td></tr>
+<tr><td><b>Aglutinação</b></td><td>há <u>alteração</u> nas palavras (perde fonema/sílaba)</td><td>sudoeste, lobisomem, alvinegro</td></tr></tbody></table></div>
+<h3>Derivação</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Tipo</th><th>Como é</th><th>Exemplos</th></tr></thead><tbody>
+<tr><td><b>Prefixal</b></td><td>prefixo + radical</td><td>inimigo → <b>arqui</b>-inimigo · escola → <b>auto</b>escola · ter → <b>man</b>ter · conceito → <b>pre</b>conceito</td></tr>
+<tr><td><b>Sufixal</b></td><td>radical + sufixo</td><td>cabeça → cabeç<b>ada</b> · chicote → chicot<b>ear</b> · simples → simples<b>mente</b> · adiar → adia<b>mento</b></td></tr>
+<tr><td><b>Prefixal + sufixal</b></td><td>tem prefixo e sufixo, mas cada um pode sair sozinho (a palavra ainda existe sem um deles)</td><td>sexual → <b>homo</b>sexual<b>idade</b> · feliz → <b>in</b>feliz<b>mente</b> · honesto → <b>des</b>honest<b>idade</b></td></tr>
+<tr><td><b>Parassintética</b></td><td>precisa dos <b>dois afixos de uma vez</b>; sem um deles a palavra não existe</td><td>triste → <b>en</b>triste<b>cer</b> (não existe “entriste” nem “tristecer”) · mudo → <b>e</b>mud<b>ecer</b> · alma → <b>des</b>alm<b>ado</b></td></tr>
+<tr><td><b>Regressiva</b></td><td>muda a classe da palavra <u>com alteração na escrita</u> (perde o final: verbo → substantivo)</td><td>aumentar → o aumento · consumir → o consumo · respeitar → o respeito · resgatar → o resgate</td></tr>
+<tr><td><b>Imprópria</b> (conversão / substantivação)</td><td>muda a classe <u>sem alterar a escrita</u>, quando se acrescenta um determinante</td><td>viver → <b>o</b> viver é uma arte · <b>um</b> porém · <b>um</b> se · o estudo do <b>quê</b></td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete para parassintética</b>Tire o prefixo: a palavra continua existindo? E tire o sufixo? Se, ao tirar <u>qualquer um</u>, a palavra deixa de existir ⇒ <b>parassintética</b>.</div>
+<div class="tx-box atencao"><b>Regressiva × imprópria</b>Regressiva: a palavra <u>muda na escrita</u> (consumir→consumo). Imprópria: <u>a escrita é a mesma</u> (viver→o viver).</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Entristecer” — derivação?</summary><div>Parassintética (en- + triste + -ecer, de uma vez).</div></details>
+<details class="tx-q"><summary>“Sudoeste” é justaposição ou aglutinação?</summary><div>Aglutinação (sul + oeste, com perda de fonemas).</div></details>
+<details class="tx-q"><summary>“O consumo” de “consumir”?</summary><div>Derivação regressiva.</div></details>
+<details class="tx-q"><summary>“Um porém”?</summary><div>Derivação imprópria (conjunção → substantivo).</div></details>
+`});
+LP.push({id:"tipologia",g:"Texto e linguagem",ic:"📚",t:"Tipos e gêneros textuais; discurso",d:"Narração, descrição, dissertação, injunção; conto × crônica; discurso direto/indireto",pg:"28, 34, 35, 41, 42",h:`
+<p class="lead"><b>Tipo</b> = a “estrutura” do texto (como ele é construído). <b>Gênero</b> = o texto concreto do dia a dia (receita, notícia, carta…). Um gênero pode misturar tipos.</p>
+<div class="tx-scroll"><table class="tx-t tx-wide"><thead><tr><th>Tipo</th><th>Objetivo</th><th>Marcas</th><th>Gêneros</th></tr></thead><tbody>
+<tr><td><b>NARRAÇÃO</b></td><td>contar uma história real e/ou fictícia</td><td>ações, personagens, tempo, espaço, enredo/trama, narrador (1ª ou 3ª pessoa), <b>antes e depois</b>; verbos de ação no <b>pretérito</b></td><td>conto, crônica, romance, novela, notícia, biografia/autobiografia, charge, piada</td></tr>
+<tr><td><b>DESCRIÇÃO</b></td><td>caracterizar situações, objetos, ambientes, pessoas</td><td>pormenorização <b>estática</b>, “pausa no tempo”; verbos de ligação, predicativos, <b>adjetivação</b>. <b>Objetiva</b> = foco no objeto · <b>Subjetiva</b> = foco no sujeito</td><td>cardápio, relato descritivo, reportagem</td></tr>
+<tr><td><b>DISSERTAÇÃO EXPOSITIVA</b></td><td>veicular informação nova; discutir um tema <u>sem defesa de tese</u></td><td>postulados, abstrações; linguagem impessoal, universal</td><td>texto didático, palestra, reportagem</td></tr>
+<tr><td><b>DISSERTAÇÃO ARGUMENTATIVA</b></td><td>convencer, defender uma opinião (tese)</td><td>debate, argumentação direcionada; presente do indicativo com tom de “fato”; 3ª pessoa; tópico frasal → ampliação → conclusão da ideia-núcleo</td><td>carta aberta, tese, artigo científico</td></tr>
+<tr><td><b>INJUNTIVO</b></td><td>instruir; ensina procedimento; regras</td><td>verbos no <b>imperativo</b>, infinitivos impessoais, modais de dever/obrigação</td><td>manual de instrução, receita, lei, regulamento, tutorial, propaganda</td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete</b><b>Narração = movimento</b> (a história “anda”). <b>Descrição = imagem estática</b> (a cena “para”).</div>
+<h3>Romance × conto × fábula × crônica</h3>
+<div class="tx-cards c2">
+<div class="tx-card"><b>Romance</b><p>narrativa <u>longa</u>, vários personagens em diversos núcleos, mais eventos ao longo de um período maior.</p></div>
+<div class="tx-card"><b>Fábula</b><p>narrativa curta com <u>animais</u> que assumem características humanas. <b>Sempre há moral</b>.</p></div>
+<div class="tx-card"><b>Conto</b><p>narrativa curta, <b>ficcional</b>: personagens, tempo, espaço e enredo. Não coloca elementos enigmáticos a desvendar.</p></div>
+<div class="tx-card"><b>Crônica</b><p>narra a realidade/cotidiano em tom mais crítico, irônico e humorístico; sem a fantasia do conto.</p></div></div>
+<div class="tx-box compl"><b>Correção</b>No seu resumo (p. 34) o conto aparece como “narrativa curta que não envolve fatos do cotidiano”. Conferindo, quem <b>parte de fatos do cotidiano</b> é a <b>crônica</b>; o conto é uma narrativa curta <b>ficcional</b> (que pode ou não tratar do cotidiano). Sua outra anotação (p. 28) já separa corretamente: <i>crônica</i> = realidade, tom crítico/irônico/humorístico; <i>conto</i> = ficcional.</div>
+<h3>Tipos de discurso</h3>
+<div class="tx-scroll"><table class="tx-t"><tbody>
+<tr><td><b>DIRETO</b></td><td>diálogo; marcado pelo <b>travessão</b></td></tr>
+<tr><td><b>INDIRETO</b></td><td>o narrador descreve a fala do personagem; marcado por verbos <i>dicendi</i> (disse, afirmou, perguntou…)</td></tr>
+<tr><td><b>INDIRETO LIVRE</b></td><td>falas do personagem inseridas <u>dentro do discurso do narrador</u> (sem travessão e sem verbo dicendi)</td></tr></tbody></table></div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Que tipo de verbos aparecem na narração? E na injunção?</summary><div>Narração: pretérito, verbos de ação. Injunção: imperativo, infinitivos impessoais, verbos de obrigação.</div></details>
+<details class="tx-q"><summary>Dissertação expositiva × argumentativa?</summary><div>Expositiva: informa <b>sem tese</b>. Argumentativa: <b>defende tese</b> para convencer.</div></details>
+<details class="tx-q"><summary>Como se marca o discurso direto?</summary><div>Com travessão.</div></details>
+<details class="tx-q"><summary>Gênero ≠ tipo?</summary><div>Tipo = estrutura (narrar, descrever…). Gênero = o texto concreto (receita, carta, notícia).</div></details>
+`});
+
+LP.push({id:"funcoes",g:"Texto e linguagem",ic:"📡",t:"Funções da linguagem e variação linguística",d:"As seis funções e o foco de cada uma; variações geográfica, histórica e social",pg:"43, 52",h:`
+<p class="lead">Cada função destaca <b>um elemento da comunicação</b>: emissor, receptor, canal, mensagem, código ou contexto (referente).</p>
+<div class="tx-scroll"><table class="tx-t tx-wide"><thead><tr><th>Função</th><th>Foco</th><th>Onde aparece</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><b>EMOTIVA</b> (expressiva)</td><td><b>emissor</b></td><td>depoimentos, relatos de trajetória, 1ª pessoa, exclamações</td><td>“Estou tão feliz!”</td></tr>
+<tr><td><b>CONATIVA</b> (apelativa)</td><td><b>receptor</b></td><td>propagandas — o produto tenta convencer o receptor; verbos no imperativo, vocativo</td><td>“Compre agora!”</td></tr>
+<tr><td><b>FÁTICA</b></td><td><b>canal</b></td><td>saudações; abrir/manter/testar o contato</td><td>“Oi, olá, como vai?” · “Alô?”</td></tr>
+<tr><td><b>REFERENCIAL</b></td><td><b>referente / contexto</b></td><td>textos informativos (notícia), 3ª pessoa, linguagem objetiva</td><td>“A reunião será às 9h.”</td></tr>
+<tr><td><b>POÉTICA</b></td><td><b>mensagem</b> (a forma)</td><td>deixa o texto mais bonito; é onde estão as figuras de linguagem</td><td>“Amor é fogo que arde sem se ver”</td></tr>
+<tr><td><b>METALINGUÍSTICA</b></td><td><b>código</b></td><td>a língua falando da própria língua (dicionário, gramática, poema sobre o poema)</td><td>“‘Casa’ é um substantivo.”</td></tr></tbody></table></div>
+<div class="tx-box compl"><b>Correção</b>No seu resumo, a função <b>referencial</b> estava com “foco na mensagem”. Conferindo em fontes de Português: o foco da referencial é o <b>referente (o contexto/assunto de que se fala)</b>. O foco na <b>mensagem</b> é da função <b>poética</b>. Já o foco do <b>canal</b> é da <b>fática</b>.</div>
+<div class="tx-box dica"><b>Macete</b><b>E</b>missor → <b>E</b>motiva · <b>R</b>eceptor → <b>C</b>onativa (“c”hamar) · <b>C</b>anal → <b>F</b>ática (<i>“fala aí?”</i>) · <b>C</b>ódigo → <b>M</b>etalinguística · <b>M</b>ensagem → <b>P</b>oética · <b>R</b>eferente → <b>R</b>eferencial.</div>
+<h3>Variação linguística</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Variação</th><th>Palavra-chave</th><th>Explicação</th></tr></thead><tbody>
+<tr><td><b>Geográfica / diatópica</b></td><td>lugar</td><td>decorre da cultura, tradições e hábitos de cada região</td></tr>
+<tr><td><b>Histórica / diacrônica</b></td><td>tempo</td><td>mudanças pela passagem do tempo</td></tr>
+<tr><td><b>Social / diastrática</b></td><td>grupo</td><td>nichos culturais de grupos sociais específicos</td></tr></tbody></table></div>
+<p class="note"><b>Linguagem:</b> denotativo = referencial = literal. <b>Oralidade</b> → registro coloquial.</p>
+<div class="tx-box compl"><b>Complemento</b>Além das três acima, a <b>variação situacional (diafásica)</b> depende do grau de formalidade da situação.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>Foco da função fática?</summary><div>O <b>canal</b> (checar se o contato existe: “Alô?”, “Oi, tudo bem?”).</div></details>
+<details class="tx-q"><summary>Propaganda: qual função predomina?</summary><div><b>Conativa</b> (apelativa) — foco no receptor.</div></details>
+<details class="tx-q"><summary>“Variação diacrônica” = ?</summary><div>Variação no <b>tempo</b> (histórica).</div></details>
+`});
+
+LP.push({id:"figuras",g:"Texto e linguagem",ic:"🎭",t:"Figuras de linguagem e vícios de linguagem",d:"Comparação, metáfora, metonímia, antítese… e barbarismo, solecismo, pleonasmo…",pg:"28, 44, 45",h:`
+<h3>Figuras de linguagem</h3>
+<div class="tx-scroll"><table class="tx-t tx-wide"><thead><tr><th>Figura</th><th>O que é</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><b>Comparação</b></td><td>usa <b>conectivo</b> comparativo (como, tal qual…)</td><td>Ele tem estudado <u>como</u> um condenado.</td></tr>
+<tr><td><b>Metáfora</b></td><td>comparação <b>implícita</b> (sem conectivo)</td><td>Maria é uma flor. <small>(= é <i>como</i> uma flor)</small></td></tr>
+<tr><td><b>Metonímia</b></td><td>troca de um termo por outro de <b>relação próxima</b>: autor pela obra, marca pelo produto, parte pelo todo…</td><td>Eu li <u>Machado de Assis</u>. · Passei no <u>Bombril</u>.</td></tr>
+<tr><td><b>Antítese</b></td><td>palavras/ideias <b>opostas</b></td><td>O amor e o ódio andam lado a lado. · alto × baixo, tudo × nada</td></tr>
+<tr><td><b>Paradoxo</b></td><td>ideias contraditórias que, apesar disso, <b>fazem sentido</b> (contradição aparente)</td><td>É ferida que dói e não se sente.</td></tr>
+<tr><td><b>Prosopopeia</b> (personificação)</td><td>características <b>humanas</b> a seres inanimados</td><td>A caneta falou ao lápis.</td></tr>
+<tr><td><b>Hipérbole</b></td><td><b>exagero</b> intencional</td><td>A professora está morrendo de cansada.</td></tr>
+<tr><td><b>Ironia</b></td><td>diz o contrário do que pensa — normalmente para dar humor</td><td>O menino era muito estudioso: sua maior nota foi cinco.</td></tr>
+<tr><td><b>Catacrese</b></td><td>metáfora <b>cristalizada</b> pelo uso cotidiano (falta palavra própria)</td><td>Os <u>braços</u> da cadeira são dourados.</td></tr>
+<tr><td><b>Perífrase</b> / antonomásia</td><td>um nome é substituído por <b>expressão</b> que salienta qualidade ou fato notável (circunlóquio)</td><td>Fui pedida em casamento na <u>cidade luz</u> (= Paris).</td></tr>
+<tr><td><b>Sinestesia</b></td><td><b>mistura de sentidos</b> (tato, olfato, paladar, visão, audição)</td><td>Eu prefiro cores mais <u>quentes</u>. · Palavras <u>doces</u>.</td></tr>
+<tr><td><b>Anáfora</b></td><td><b>repetição</b> de palavras para dar ênfase</td><td>“Tantas lutas, tantas perdas, tantas dores.”</td></tr>
+<tr><td><b>Aliteração</b></td><td><b>repetição de consoantes</b> com intenção expressiva</td><td>“O rato roeu a roupa do rei de Roma”</td></tr>
+<tr><td><b>Hipérbato</b></td><td>inversão da ordem direta, que pode ser marcada com vírgula</td><td>Ao cinema, fui com minha irmã.</td></tr>
+<tr><td><b>Anacoluto</b></td><td>ruptura da estrutura lógica da frase</td><td><i>Eu, a vida me ensinou muito.</i></td></tr></tbody></table></div>
+<div class="tx-box compl"><b>Correções e esclarecimentos</b><ul>
+<li><b>Paradoxo</b>: no resumo estava “contrário, mas sem lógica”. O paradoxo é uma contradição <u>aparente</u> que encerra uma verdade; não é “sem lógica”.</li>
+<li><b>Metonímia</b>: a lista tradicional é <i>marca pelo produto</i>, <i>autor pela obra</i>, <i>parte pelo todo</i>… (o resumo dizia “produto pela marca” e “obra pelo autor”, o inverso).</li>
+<li><b>Metáfora</b>: o exemplo “Rosa é uma flor” não ilustra bem (é afirmação literal); usei “Maria é uma flor”.</li>
+<li><b>Sinestesia</b>: a lista de sentidos é tato, olfato, paladar, <u>visão e audição</u> (não “emoção”).</li>
+<li>As frases de exemplo de anáfora, aliteração e anacoluto foram acrescentadas por mim.</li></ul></div>
+<h3>Vícios de linguagem</h3>
+<p class="note"><b>Lexical</b> → problema na palavra · <b>Estrutural</b> → problema na estrutura.</p>
+<div class="tx-scroll"><table class="tx-t tx-wide"><thead><tr><th>Vício</th><th>O que é</th><th>Exemplo</th></tr></thead><tbody>
+<tr><td><b>Ambiguidade</b></td><td>frase com <b>dois sentidos</b> possíveis</td><td>O rapaz bateu na velha com a bengala. <small>(quem tinha a bengala?)</small></td></tr>
+<tr><td><b>Barbarismo</b></td><td>forma vocabular <b>contrária à norma culta</b> (grafia, pronúncia, flexão)</td><td>Rúbrica ✗ → <b>rubrica</b> ✓</td></tr>
+<tr><td><b>Cacofonia</b></td><td>junção de sons que formam palavra <b>desagradável</b> ao ouvido</td><td>“Vou-me já” → vou-mê-já (“vou mijá”)</td></tr>
+<tr><td><b>Pleonasmo</b> (vicioso)</td><td><b>redundância</b> de termos</td><td>Ela viu tudo com seus <u>próprios olhos</u>. · subir <u>para cima</u></td></tr>
+<tr><td><b>Solecismo</b></td><td>erro de <b>sintaxe</b>: concordância, regência, colocação</td><td>Haviam plantas na varanda.</td></tr>
+<tr><td><b>Queísmo</b></td><td><b>omissão da preposição</b> antes da conjunção integrante “que”</td><td>Gostaríamos (<b>de</b>) que ele fosse nosso parceiro.</td></tr></tbody></table></div>
+<div class="tx-box dica"><b>Macete</b><b>Barbarismo</b> = erro na <i>palavra</i> · <b>Solecismo</b> = erro na <i>sintaxe</i> · <b>Cacofonia</b> = som feio · <b>Pleonasmo</b> = sobra · <b>Ambiguidade</b> = duplo sentido · <b>Queísmo</b> = esqueceu a preposição antes do “que”.</div>
+<div class="tx-box nota"><b>Do seu resumo</b>A ordem “lexical → palavra / estrutural → estrutura” aparecia em notas laterais; entenda: barbarismo (e semelhantes) é <b>lexical</b>; solecismo e ambiguidade são <b>estruturais</b>.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Amor é fogo que arde sem se ver”: figura?</summary><div>Metáfora (amor = fogo) e, no verso como um todo, <b>paradoxo</b> (arde sem se ver).</div></details>
+<details class="tx-q"><summary>“Entrar para dentro”: qual vício?</summary><div>Pleonasmo vicioso.</div></details>
+<details class="tx-q"><summary>“Preciso que você venha” → vício?</summary><div>Queísmo: o certo é “Preciso <b>de</b> que você venha”.</div></details>
+<details class="tx-q"><summary>Comparação × metáfora?</summary><div>Comparação tem conectivo (“como”); metáfora não.</div></details>
+`});
+
+LP.push({id:"palavras",g:"Texto e linguagem",ic:"📖",t:"Emprego de palavras e redação oficial",d:"Homonímia, paronímia, ambiguidade, onde/aonde, também, siglas, fechos",pg:"1, 15, 16, 28",h:`
+<h3>Homonímia × paronímia</h3>
+<div class="tx-cards c2">
+<div class="tx-card k1"><b>Homonímia</b><p>mesma <b>pronúncia</b> ou mesma <b>grafia</b>, mas sentidos diferentes.</p><ul><li><b>Homógrafas</b>: mesma grafia (podem ou não coincidir na pronúncia); distinguem-se pelo contexto.</li><li><b>Homófonas</b>: grafias diferentes, mesma pronúncia: <i>acento / assento</i>, <i>cozer / coser</i>.</li></ul></div>
+<div class="tx-card k2"><b>Paronímia</b><p>palavras <b>semelhantes</b> na grafia ou pronúncia, com sentidos distintos.</p><p class="ex">descrição / discrição</p></div></div>
+<h3>Pares que caem muito</h3>
+<div class="tx-scroll"><table class="tx-t"><thead><tr><th>Par</th><th>Diferença</th></tr></thead><tbody>
+<tr><td><b>Eminente</b> / <b>Iminente</b></td><td>eminente = alto, elevado, sublime · iminente = que está <u>prestes a acontecer</u></td></tr>
+<tr><td><b>Flagrante</b> / <b>Fragrante</b></td><td>flagrante (ex.: flagrante delito) = evidente, no ato · fragrante = que tem <u>fragrância</u>/perfume</td></tr>
+<tr><td><b>Onde</b> / <b>Aonde</b></td><td>onde = <b>posição/localização</b> (“Onde você está?”) · aonde = <b>destino</b> (“Aonde você vai?”)</td></tr>
+<tr><td><b>Também</b></td><td>advérbio / palavra denotativa de <b>inclusão</b></td></tr>
+<tr><td><b>Ávido</b></td><td>quem está ávido, está ávido <b>DE</b> alguma coisa (“ávido de poder”)</td></tr>
+<tr><td><b>Aterrissar / aterrizar</b></td><td>ambos corretos; mesma semântica</td></tr>
+<tr><td><b>Ter que / ter de</b></td><td>as duas formas são corretas</td></tr></tbody></table></div>
+<div class="tx-box compl"><b>Complemento</b>No seu resumo havia “Ao invés de / Em vez de” riscado. Lembrete útil: <b>ao invés de</b> = ao <u>contrário</u> de (“Ao invés de subir, desceu”); <b>em vez de</b> = no <u>lugar</u> de (serve para os dois casos).</div>
+<h3>Ambiguidade (e como corrigir)</h3>
+<div class="tx-ex"><b>✗ Ambíguo:</b> O ministro comunicou a seu secretariado que <u>ele</u> seria exonerado. (quem? o ministro ou o secretariado?)</div>
+<div class="tx-ex"><b>✓ Claro:</b> O ministro comunicou a <u>própria exoneração</u> a seu secretariado.</div>
+<div class="tx-ex"><b>✓ Claro:</b> O ministro comunicou a seu secretariado a exoneração <u>deste</u>. (“deste” retoma o <b>último</b> elemento citado.)</div>
+<h3>Siglas</h3>
+<ul>
+<li><b>Até 3 letras</b> → obrigatoriamente <b>MAIÚSCULAS</b> (CPF, ONU).</li>
+<li><b>4 letras ou mais</b> → maiúsculas <u>quando cada letra é pronunciada separadamente</u>: <b>FGTS</b> (Fundo de Garantia do Tempo de Serviço).</li>
+<li>Quando a sigla <b>forma uma palavra</b> (lê-se como palavra) → só a <b>inicial</b> maiúscula: <b>Sesc</b> (Serviço Social do Comércio), <b>Senac</b>, Unesco.</li></ul>
+<div class="tx-box compl"><b>Correção</b>No seu resumo: “Senac – Serviço Nacional de Comércio”. O nome oficial é <b>Serviço Nacional de Aprendizagem Comercial</b> (o Manual de Comunicação do Senado grafa “…de Aprendizagem do Comércio”); “Aprendizagem” faz parte do nome.</div>
+<h3>Redação oficial: fechos</h3>
+<ul>
+<li><b>Respeitosamente</b> → para autoridades <b>superiores</b>, inclusive o Presidente da República.</li>
+<li><b>Atenciosamente</b> → para autoridades de <b>mesma hierarquia ou inferior</b>.</li></ul>
+<div class="tx-box nota"><b>Do seu resumo</b>Anotação: “Att.” é inadequada em documentos oficiais e e-mails; e, segundo a ABL, a abreviação de <i>Atenciosamente</i> seria “At.te”. Essa parte da abreviação não consegui confirmar em fonte oficial — vale conferir antes de usar em prova.</div>
+<h3>Fixe</h3>
+<details class="tx-q"><summary>“Onde” × “aonde”?</summary><div>Onde = lugar em que se está. Aonde = lugar para o qual se vai.</div></details>
+<details class="tx-q"><summary>“Perigo ___ (eminente/iminente)” — qual?</summary><div><b>Iminente</b> (prestes a acontecer).</div></details>
+<details class="tx-q"><summary>Como escrever a sigla “Serviço Social do Comércio”?</summary><div><b>Sesc</b> (forma palavra, 4 letras → só a inicial maiúscula).</div></details>
+<details class="tx-q"><summary>Fecho para o Presidente da República?</summary><div><b>Respeitosamente</b>.</div></details>
+`});
+
+/* ===== Aba Teoria ===== */
+(function(){
+var TEORIA=[{id:"lp",nome:"Língua Portuguesa",ic:"📘",as:LP}];
+var ST={mat:"lp",open:null,q:""};
+function $t(i){return document.getElementById(i)}
+function lsG(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function feitos(){try{return JSON.parse(lsG("jv_t_done","{}"))||{}}catch(e){return {}}}
+function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mat(){for(var i=0;i<TEORIA.length;i++)if(TEORIA[i].id===ST.mat)return TEORIA[i];return TEORIA[0]}
+TEORIA.forEach(function(m){m.as.forEach(function(a){var d=document.createElement("div");d.innerHTML=a.h;a._txt=norm(a.t+" "+a.d+" "+d.textContent)})});
+function desenhaMats(){
+  var h="";TEORIA.forEach(function(m){h+='<button type="button" class="t-mat'+(m.id===ST.mat?' on':'')+'" data-m="'+m.id+'">'+m.ic+' '+esc(m.nome)+'</button>'});
+  h+='<button type="button" class="t-mat soon" disabled title="Outras matérias entram aqui">＋ Em breve</button>';
+  $t("tMats").innerHTML=h;
+}
+function desenhaHome(){
+  var m=mat(),f=feitos(),q=norm(ST.q.trim()),n=0,tot=m.as.length,h="",grp=null,achou=0;
+  m.as.forEach(function(a){if(f[a.id])n++});
+  $t("tProg").textContent=n+" de "+tot+" assuntos estudados";
+  $t("tBarI").style.width=(tot?Math.round(100*n/tot):0)+"%";
+  var termos=q?q.split(/\s+/).filter(Boolean):[];
+  m.as.forEach(function(a){
+    var ok=true,hits=0;
+    if(termos.length){termos.forEach(function(t){var i=a._txt.indexOf(t);if(i<0)ok=false;else{var c=0,p=-1;while((p=a._txt.indexOf(t,p+1))>=0&&c<99)c++;hits+=c}})}
+    if(!ok)return;achou++;
+    if(a.g!==grp){if(grp!==null)h+='</div>';grp=a.g;h+='<div class="t-grp">'+esc(grp)+'</div><div class="t-grid">'}
+    h+='<button type="button" class="t-card'+(f[a.id]?' done':'')+'" data-a="'+a.id+'"><span class="ic" aria-hidden="true">'+a.ic+'</span><b>'+esc(a.t)+'</b><small>'+esc(a.d)+'</small>'+(termos.length?'<span class="hit">'+hits+' ocorrência'+(hits>1?'s':'')+'</span>':'')+'<span class="ok" aria-label="estudado">✓</span></button>';
+  });
+  if(grp!==null)h+='</div>';
+  if(!achou)h='<div class="t-empty">Nenhum assunto encontrado para “'+esc(ST.q)+'”.</div>';
+  $t("tList").innerHTML=h;
+}
+function marca(raiz,termos){
+  if(!termos.length)return;
+  var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,null),ns=[],n;
+  while((n=w.nextNode()))ns.push(n);
+  ns.forEach(function(nd){
+    var t=nd.nodeValue,nt=norm(t);if(nt.length!==t.length)return; // só se a normalização manteve o tamanho
+    var ranges=[];termos.forEach(function(x){var p=-1;while((p=nt.indexOf(x,p+1))>=0)ranges.push([p,p+x.length])});
+    if(!ranges.length)return;ranges.sort(function(a,b){return a[0]-b[0]});
+    var fr=document.createDocumentFragment(),pos=0;
+    ranges.forEach(function(r){if(r[0]<pos)return;if(r[0]>pos)fr.appendChild(document.createTextNode(t.slice(pos,r[0])));var k=document.createElement("mark");k.className="tmk";k.textContent=t.slice(r[0],r[1]);fr.appendChild(k);pos=r[1]});
+    if(pos<t.length)fr.appendChild(document.createTextNode(t.slice(pos)));
+    nd.parentNode.replaceChild(fr,nd);
+  });
+}
+function abre(id,semRolar){
+  var m=mat(),i=-1;m.as.forEach(function(a,k){if(a.id===id)i=k});if(i<0)return;
+  var a=m.as[i],f=feitos(),prev=m.as[i-1],next=m.as[i+1];
+  ST.open=id;lsS("jv_t_open",id);lsS("jv_t_mat",m.id);
+  var det=function(){return '<div class="t-nav"><button type="button" data-go="home">← Assuntos</button><span class="sp"></span><button type="button" data-done="'+a.id+'" class="'+(f[a.id]?'done':'')+'">'+(f[a.id]?'✓ Estudado':'Marcar como estudado')+'</button></div>'};
+  $t("tRead").innerHTML=det()+'<article class="t-art"><header><div class="kick">'+esc(m.nome)+' · '+esc(a.g)+'</div><h2>'+a.ic+' '+esc(a.t)+'</h2><div class="pgs">'+(a.pg==="todas"?"Todas as páginas do resumo":"Resumo manuscrito, págs. "+esc(a.pg))+'</div></header>'+a.h+'</article>'+
+   '<div class="t-foot"><button type="button" '+(prev?'data-a="'+prev.id+'"':'disabled')+'>← '+(prev?esc(prev.t):'')+'</button><button type="button" '+(next?'data-a="'+next.id+'"':'disabled')+'>'+(next?esc(next.t):'')+' →</button></div>';
+  $t("tHome").hidden=true;$t("tRead").hidden=false;
+  var tm=norm(ST.q.trim()).split(/\s+/).filter(Boolean);marca($t("tRead").querySelector(".t-art"),tm);
+  if(!semRolar){try{window.scrollTo(0,0)}catch(e){}}
+}
+function home(){ST.open=null;lsS("jv_t_open","");$t("tRead").hidden=true;$t("tHome").hidden=false;desenhaHome()}
+window.tDesenha=function(){
+  if(!$t("tMats").firstChild)desenhaMats();
+  var o=lsG("jv_t_open","");
+  if(!$t("tRead").firstChild&&o&&mat().as.some(function(a){return a.id===o}))abre(o,true);
+  else if(!ST.open)desenhaHome();
+};
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("#viewT");if(!t)return;
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.a){abre(b.dataset.a);return}
+  if(b.dataset.go==="home"){home();return}
+  if(b.dataset.done){var f=feitos();if(f[b.dataset.done])delete f[b.dataset.done];else f[b.dataset.done]=1;lsS("jv_t_done",JSON.stringify(f));abre(b.dataset.done,true);return}
+  if(b.dataset.m){ST.mat=b.dataset.m;desenhaMats();home()}
+});
+var qi=$t("tq");if(qi)qi.addEventListener("input",function(){ST.q=this.value;if(!$t("tRead").hidden)home();else desenhaHome()});
+})();
+try{if(!$t("viewT").hidden)window.tDesenha()}catch(e){}
+
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body></html>
