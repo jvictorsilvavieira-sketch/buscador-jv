@@ -17,7 +17,15 @@ try { anterior = JSON.parse(fs.readFileSync('leis.json', 'utf8')); } catch {}
 const antes = Object.fromEntries((anterior.leis || []).map(l => [l.id, l]));
 const DIA = 864e5;
 
-async function baixar(url) {
+// o texto da lei pode trazer "Art.&nbsp;1o" ou tags entre "Art." e o número; por isso a checagem ignora entidades e tags
+const TEM_ARTIGO = /Art(?:\.|\s|&#?\w+;|<[^>]*>)*\d/i;
+
+function variantes(url) {   // se um endereço falhar, tenta as variações (com/sem www, http/https)
+  const v = [url, url.replace('https://www.', 'https://'), url.replace(/^https:/, 'http:')];
+  return [...new Set(v)];
+}
+
+async function baixarUma(url) {
   for (let t = 1; t <= 3; t++) {
     try {
       const r = await fetch(url, {
@@ -26,13 +34,22 @@ async function baixar(url) {
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const h = lzTxt(await r.arrayBuffer());
-      if (h.length < 3000 || !/Art\.?\s*1/.test(h)) throw new Error('página sem texto de lei');
+      if (h.length < 3000) throw new Error('página muito curta (' + h.length + ' caracteres)');
+      if (!TEM_ARTIGO.test(h)) throw new Error('página sem texto de lei (' + h.length + ' caracteres)');
       return h;
     } catch (e) {
       if (t === 3) throw e;
       await new Promise(ok => setTimeout(ok, 4000 * t));
     }
   }
+}
+
+async function baixar(url) {
+  let ultimo;
+  for (const u of variantes(url)) {
+    try { return await baixarUma(u); } catch (e) { ultimo = e; }
+  }
+  throw ultimo;
 }
 
 const saida = [];
