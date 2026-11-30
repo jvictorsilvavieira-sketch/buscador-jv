@@ -270,12 +270,55 @@ details.tx-q>div{padding:2px 14px 12px;border-top:1px dashed var(--line);margin-
 @media(max-width:600px){.t-art{font-size:16px;border-radius:14px;padding:18px 14px 24px}.t-grid{grid-template-columns:1fr}.tx-t{font-size:14px}.tab{padding:11px 14px}}
 @media print{.tabs,.t-nav,.t-foot,.hero{display:none}.t-art{box-shadow:none;border:0}}
 
+
+/* ===== Login ===== */
+.auth{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.auth[hidden]{display:none}
+body.auth-on{overflow:hidden}
+.auth-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 24px 22px;box-shadow:var(--shadow)}
+.auth-brand{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.auth-brand b{display:block;font:700 15px "Public Sans",sans-serif;letter-spacing:.14em}
+.auth-brand small{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.auth-brand .mono{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 18px Literata,Georgia,serif}
+.auth-card h2{font:600 26px/1.15 Literata,Georgia,serif;margin:6px 0 4px}
+.auth-d{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+.auth-card label{display:block;font-weight:600;font-size:13.5px;margin:10px 0 0}
+.auth-card label[hidden]{display:none}
+.auth-card input{display:block;width:100%;margin-top:5px;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.auth-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.auth-msg{min-height:20px;margin:10px 0 4px;font-size:14px}
+.auth-msg.bad{color:#c0392b}.auth-msg.ok{color:var(--ok)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .auth-msg.bad{color:#ff8f7e}}
+.auth-go{width:100%;padding:13px 16px;font-size:16px;font-weight:700;border-radius:12px}
+.auth-links{display:flex;flex-direction:column;gap:2px;margin-top:10px;align-items:center}
+.auth-links .link{border:0;background:none;color:var(--accent-2);text-decoration:underline;padding:8px;font-size:14px;box-shadow:none}
+.auth-links .link[hidden]{display:none}
+.hero{position:relative}
+.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.acct[hidden]{display:none}
+.acct #acctMail{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .acct-st{opacity:.9}
+.acct .acct-st.bad{font-weight:700}
+.acct button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;padding:4px 14px;font-size:13px}
+
 </style>
 </head>
 <body class="pen">
+<div id="auth" class="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
+  <div class="auth-card">
+    <div class="auth-brand"><span class="mono" aria-hidden="true">JV</span><div><b>BUSCADOR JV</b><small>Plataforma de estudos</small></div></div>
+    <h2 id="authT">Entrar</h2><p id="authD" class="auth-d"></p>
+    <label>E-mail<input id="authEm" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
+    <label>Senha<input id="authPw" type="password" autocomplete="current-password" minlength="6"></label>
+    <label hidden>Repita a senha<input id="authPw2" type="password" autocomplete="new-password" minlength="6"></label>
+    <p id="authMsg" class="auth-msg" role="alert"></p>
+    <button id="authGo" type="button" class="primary auth-go">Entrar</button>
+    <div class="auth-links"><button id="authSw" type="button" class="link">Não tem conta? Criar conta</button><button id="authRec" type="button" class="link">Esqueci a senha</button><button id="authSkip" type="button" class="link" hidden>Continuar sem conta</button></div>
+  </div>
+</div>
 <div class="wrap">
   <div class="hero"><div class="brand"><span class="mono" aria-hidden="true">JV</span><div><h1>BUSCADOR JV</h1><div class="kicker">Plataforma de estudos</div></div></div>
-  <p class="sub">Súmulas e Informativos organizados por ramo e tema, com seus resumos e o acompanhamento do seu estudo. Os dados ficam salvos neste navegador.</p></div>
+  <p class="sub">Súmulas e Informativos organizados por ramo e tema, com seus resumos e o acompanhamento do seu estudo. Suas marcações ficam salvas na sua conta, em qualquer aparelho.</p><div id="acct" class="acct" hidden><span id="acctMail"></span><span id="acctSt" class="acct-st"></span><button type="button" id="acctOut">Sair</button></div></div>
 
   <div class="tabs" role="tablist"><button class="tab on" id="tabJ" role="tab" aria-selected="true">Jurisprudência</button><button class="tab" id="tabL" role="tab" aria-selected="false">Lei Seca</button><button class="tab" id="tabT" role="tab" aria-selected="false">Teoria</button></div>
   <div id="viewJ">
@@ -31440,6 +31483,139 @@ $("pack").onclick=function(){alert(loadPack());refreshFilters();render()};
 loadDB(function(){try{var pj=document.getElementById("packjson");if(pj&&!localStorage.getItem(KEY+":packjson1")){var arr=JSON.parse(pj.textContent),idx={};db.forEach(function(j){idx[j.tribunal+"|"+j.numero]=1});arr.forEach(function(x){if(!idx[x.tribunal+"|"+x.numero]){db.push(x);idx[x.tribunal+"|"+x.numero]=1}});save();localStorage.setItem(KEY+":packjson1","1")}}catch(e){}
 var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{var _t=localStorage.getItem("jv_tab");if(_t==="L"||_t==="T")showTab(_t)}catch(e){}
 if(lzRepo()){(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();return lzRobo(false)}).then(function(ok){if(ok){LZ.jx=null;lzSave();if(!$("viewL").hidden){lzDesenha();lzStatus("")}}}).catch(function(){})}});
+/* ===== Contas e sincronização (Supabase) ===== */
+var SB_URL="https://kafvyzpopyzppzdbeuhh.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthZnZ5enBvcHl6cHB6ZGJldWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjE1NjAsImV4cCI6MjExMTYzNzU2MH0.GJs0ZKIyUsZI0tD5Ag-maLZs4al077htVEp5vYgD_UI",SB_OBRIG=true;
+var SBS={s:null,busy:false,last:0,msg:"",mode:"in"};
+function sbLS(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function sbLW(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function sbReq(path,o){o=o||{};var h={apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+(o.tok||SB_KEY)};if(o.h)for(var x in o.h)h[x]=o.h[x];
+ return fetch(SB_URL+path,{method:o.m||"GET",headers:h,body:o.b!==undefined?JSON.stringify(o.b):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){var e=new Error((j&&(j.msg||j.error_description||j.message||j.error))||("HTTP "+r.status));e.status=r.status;throw e}return j})})}
+function sbSess(j){return{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600)),uid:j.user.id,email:j.user.email}}
+function sbSaveS(s){SBS.s=s;sbLW("sb_session",s)}
+function sbTok(){var s=SBS.s;if(!s)return Promise.reject(new Error("sem sessão"));
+ if(s.expires_at-90>Date.now()/1000)return Promise.resolve(s.access_token);
+ return sbReq("/auth/v1/token?grant_type=refresh_token",{m:"POST",b:{refresh_token:s.refresh_token}}).then(function(j){sbSaveS(sbSess(j));return SBS.s.access_token}).catch(function(e){if(e.status>=400&&e.status<500){sbSaveS(null);sbAuthShow("in","Sua sessão expirou. Entre de novo.")}throw e})}
+function sbErr(e){var m=String(e&&e.message||e);
+ if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
+ if(/already registered|already been registered/i.test(m))return"Este e-mail já tem conta. Use “Entrar”.";
+ if(/at least \d+ char/i.test(m))return"A senha precisa ter pelo menos 6 caracteres.";
+ if(/not confirmed/i.test(m))return"Confirme o e-mail (veja sua caixa de entrada) antes de entrar.";
+ if(/rate limit|too many|seconds/i.test(m))return"Muitas tentativas. Aguarde um pouco e tente de novo.";
+ if(/valid email|invalid.*email|email.*invalid/i.test(m))return"E-mail inválido.";
+ if(/Failed to fetch|NetworkError|Load failed/i.test(m))return"Sem conexão com a internet.";
+ if(/same password|different from the old/i.test(m))return"A nova senha precisa ser diferente da atual.";
+ return m}
+/* ---- dados do usuário ---- */
+var SB_KEYS=["julgados","leis_marcas","marcas_txt","teoria_done"];
+function sbH(x){var s=JSON.stringify(x===undefined?null:x),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+":"+h}
+function sbObjEmpty(o){return!o||(typeof o==="object"&&!Object.keys(o).length)}
+function sbJBuild(){var o={},m=[],ids={},known=sbLS("sb_known",{}),del=sbLS("sb_del",[]),nk={};
+ db.forEach(function(j){ids[j.id]=1;if(/^j/.test(j.id)){m.push(j);nk[j.id]=1}else if(j.status!=="novo"||j.fav||(j.nota!==""&&j.nota!=null)){o[j.id]=[j.status,j.fav?1:0,j.nota||""];nk[j.id]=1}});
+ var ds={};del.forEach(function(i){if(!ids[i])ds[i]=1});for(var i in known)if(!ids[i])ds[i]=1;
+ var d=Object.keys(ds).sort();sbLW("sb_known",nk);sbLW("sb_del",d);return{o:o,m:m,d:d}}
+function sbJApply(v){v=v||{};var o=v.o||{},m=v.m||[],d=v.d||[],ds={};d.forEach(function(i){ds[i]=1});
+ db=db.filter(function(j){return!ds[j.id]});
+ db.forEach(function(j){if(/^j/.test(j.id))return;var r=o[j.id];if(r){j.status=r[0];j.fav=!!r[1];j.nota=r[2]}else if(!/^s\d$/.test(j.id)){j.status="novo";j.fav=false;j.nota=""}});
+ m.forEach(function(x){var k=-1;db.forEach(function(j,i){if(j.id===x.id)k=i});if(k<0)db.push(x);else db[k]=x});
+ save();try{refreshFilters();render()}catch(e){}sbJBuild()}
+function sbLocal(k){
+ if(k==="julgados")return Promise.resolve(sbJBuild());
+ if(k==="teoria_done")return Promise.resolve(sbLS("jv_t_done",{})||{});
+ return idbGet(k).catch(function(){return null}).then(function(v){return v||{}})}
+function sbApply(k,v){
+ if(k==="julgados"){sbJApply(v);return Promise.resolve()}
+ if(k==="teoria_done"){sbLW("jv_t_done",v||{});if(window.tRefresh)window.tRefresh();return Promise.resolve()}
+ var relo=function(){try{if(LZ.laws&&!$("viewL").hidden)lzDesenha()}catch(e){}};
+ if(k==="leis_marcas"){LZ.marcas=v||{};return idbSet(k,LZ.marcas).catch(function(){}).then(relo)}
+ if(k==="marcas_txt"){JVH.d=v||{};return idbSet(k,JVH.d).catch(function(){}).then(relo)}}
+function sbMerge(k,a,b){a=a||{};b=b||{};
+ if(k==="julgados"){var o=Object.assign({},a.o,b.o),mm={},d={};(a.m||[]).concat(b.m||[]).forEach(function(x){mm[x.id]=x});(a.d||[]).concat(b.d||[]).forEach(function(x){d[x]=1});
+  return{o:o,m:Object.keys(mm).map(function(i){return mm[i]}),d:Object.keys(d).sort()}}
+ if(k==="leis_marcas"){var r=Object.assign({},a);for(var x in b)r[x]=Object.assign({},a[x],b[x]);return r}
+ return Object.assign({},a,b)}
+function sbEmpty(k,v){return k==="julgados"?(!v||(sbObjEmpty(v.o)&&!(v.m||[]).length&&!(v.d||[]).length)):sbObjEmpty(v)}
+function sbMeta(){return sbLS("sb_meta:"+SBS.s.uid,{})}
+function sbDirty(){if(!SBS.s)return Promise.resolve(false);var mt=sbMeta();
+ return Promise.all(SB_KEYS.map(function(k){return sbLocal(k).then(function(v){return sbH(v)!==(mt[k]&&mt[k].h)&&!(sbEmpty(k,v)&&!mt[k])})})).then(function(a){return a.some(Boolean)})}
+function sbStatus(t,cls){SBS.msg=t;var e=$("acctSt");if(e){e.textContent=t;e.className="acct-st "+(cls||"")}}
+async function sbSync(){
+ if(!SBS.s||SBS.busy||!db.length)return;SBS.busy=true;sbStatus("Sincronizando…");
+ try{
+  var tok=await sbTok(),uid=SBS.s.uid,mt=sbMeta();
+  var rows=await sbReq("/rest/v1/user_data?select=k,v,updated_at&user_id=eq."+uid,{tok:tok}),rem={};
+  rows.forEach(function(r){rem[r.k]={v:r.v,t:Date.parse(r.updated_at)}});
+  var up=[];
+  for(var i=0;i<SB_KEYS.length;i++){var k=SB_KEYS[i],loc=await sbLocal(k),lh=sbH(loc),m=mt[k],r=rem[k];
+   if(!r){if(!sbEmpty(k,loc))up.push([k,loc]);continue}
+   if(!m){var mg=sbMerge(k,loc,r.v);
+     if(sbH(mg)!==lh){await sbApply(k,mg);mg=await sbLocal(k)}
+     if(sbH(mg)!==sbH(r.v))up.push([k,mg]);else mt[k]={h:sbH(mg),t:r.t};continue}
+   if(r.t>m.t){
+     if(lh===m.h){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t}}
+     else up.push([k,loc]);
+   }else if(lh!==m.h)up.push([k,loc])}
+  for(var j=0;j<up.length;j++){var kk=up[j][0],vv=up[j][1];
+   var res=await sbReq("/rest/v1/user_data?on_conflict=user_id,k",{m:"POST",tok:tok,h:{Prefer:"resolution=merge-duplicates,return=representation"},b:[{user_id:uid,k:kk,v:vv}]});
+   mt[kk]={h:sbH(vv),t:Date.parse(res&&res[0]&&res[0].updated_at)||Date.now()}}
+  sbLW("sb_meta:"+uid,mt);SBS.last=Date.now();
+  sbStatus("✓ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");
+ }catch(e){sbStatus(navigator.onLine===false||/fetch|Network|Load failed/i.test(String(e.message))?"Sem conexão — salvo neste aparelho":"Erro ao sincronizar: "+sbErr(e),"bad")}
+ SBS.busy=false}
+function sbTick(){if(!SBS.s||SBS.busy||document.hidden||!db.length)return;
+ sbDirty().then(function(d){if(d||Date.now()-SBS.last>60000)sbSync()}).catch(function(){})}
+/* ---- telas ---- */
+function sbAcct(){var a=$("acct");if(!a)return;a.hidden=!SBS.s;if(SBS.s)$("acctMail").textContent=SBS.s.email}
+function sbAuthShow(mode,msg){SBS.mode=mode;var el=$("auth");el.hidden=false;document.body.classList.add("auth-on");
+ var T={in:["Entrar","Entre com seu e-mail e senha.","Entrar"],up:["Criar conta","Cada pessoa tem a sua conta. Suas marcações ficam salvas nela.","Criar conta"],rec:["Recuperar senha","Enviaremos um link para você criar uma nova senha.","Enviar link"],nw:["Nova senha","Escolha a sua nova senha.","Salvar senha"]}[mode];
+ $("authT").textContent=T[0];$("authD").textContent=T[1];$("authGo").textContent=T[2];
+ $("authPw").parentNode.hidden=(mode==="rec");$("authPw2").parentNode.hidden=!(mode==="up"||mode==="nw");$("authEm").parentNode.hidden=(mode==="nw");
+ $("authPw").autocomplete=(mode==="in")?"current-password":"new-password";
+ $("authSw").hidden=(mode==="nw");$("authRec").hidden=(mode!=="in");
+ $("authSw").textContent=mode==="in"?"Não tem conta? Criar conta":"Voltar para Entrar";
+ $("authSkip").hidden=SB_OBRIG;
+ $("authMsg").textContent=msg||"";$("authMsg").className="auth-msg"}
+function sbAuthHide(){$("auth").hidden=true;document.body.classList.remove("auth-on")}
+function sbMsg(t,ok){var m=$("authMsg");m.textContent=t;m.className="auth-msg "+(ok?"ok":"bad")}
+function sbEntrou(j){var s=sbSess(j),ult=sbLS("sb_last_uid",null);
+ if(ult&&ult!==s.uid)sbWipe();
+ sbLW("sb_last_uid",s.uid);sbSaveS(s);sbAuthHide();sbAcct();$("authPw").value=$("authPw2").value="";
+ setTimeout(sbSync,200)}
+function sbSubmit(){var mode=SBS.mode,em=$("authEm").value.trim(),pw=$("authPw").value,pw2=$("authPw2").value,go=$("authGo");
+ if(mode!=="nw"&&!/^\S+@\S+\.\S+$/.test(em))return sbMsg("Digite um e-mail válido.");
+ if(mode!=="rec"&&pw.length<6)return sbMsg("A senha precisa ter pelo menos 6 caracteres.");
+ if((mode==="up"||mode==="nw")&&pw!==pw2)return sbMsg("As duas senhas não são iguais.");
+ go.disabled=true;sbMsg("Aguarde…",true);var p;
+ if(mode==="in")p=sbReq("/auth/v1/token?grant_type=password",{m:"POST",b:{email:em,password:pw}}).then(sbEntrou);
+ else if(mode==="up")p=sbReq("/auth/v1/signup",{m:"POST",b:{email:em,password:pw}}).then(function(j){if(j&&j.access_token)sbEntrou(j);else sbMsg("Conta criada! Abra o e-mail que enviamos, confirme e depois use “Entrar”.",true)});
+ else if(mode==="rec")p=sbReq("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{m:"POST",b:{email:em}}).then(function(){sbMsg("Se o e-mail tiver conta, o link foi enviado. Veja também o spam.",true)});
+ else p=sbReq("/auth/v1/user",{m:"PUT",tok:SBS.rec.access_token,b:{password:pw}}).then(function(j){var s=SBS.rec;SBS.rec=null;sbEntrou({access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at,user:{id:j.id,email:j.email}})});
+ p.catch(function(e){sbMsg(sbErr(e))}).then(function(){go.disabled=false})}
+function sbWipe(){db=db.filter(function(j){return!/^j/.test(j.id)});sbJApply({o:{},m:[],d:[]});
+ LZ.marcas={};idbSet("leis_marcas",{}).catch(function(){});try{JVH.d={}}catch(e){}idbSet("marcas_txt",{}).catch(function(){});
+ ["jv_t_done","sb_known","sb_del"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}})}
+async function sbOut(){
+ if(SBS.s){try{await sbSync()}catch(e){}
+  if(await sbDirty()&&!confirm("Há alterações que ainda não foram enviadas (sem conexão?). Se sair agora elas serão perdidas. Sair mesmo assim?"))return;
+  try{localStorage.removeItem("sb_meta:"+SBS.s.uid)}catch(e){}}
+ sbWipe();sbSaveS(null);sbLW("sb_last_uid",null);await new Promise(function(r){setTimeout(r,800)});location.reload()}
+function sbInit(){
+ $("authSw").onclick=function(){sbAuthShow(SBS.mode==="in"?"up":"in")};
+ $("authRec").onclick=function(){sbAuthShow("rec")};
+ $("authGo").onclick=sbSubmit;$("auth").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();sbSubmit()}});
+ $("authSkip").onclick=sbAuthHide;$("acctOut").onclick=sbOut;
+ var h=location.hash||"";
+ if(/type=recovery/.test(h)&&/access_token=/.test(h)){var q={};h.slice(1).split("&").forEach(function(x){var i=x.indexOf("=");q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))});
+  SBS.rec={access_token:q.access_token,refresh_token:q.refresh_token,expires_at:+q.expires_at||Math.floor(Date.now()/1000)+3600};
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}sbAuthShow("nw");return}
+ SBS.s=sbLS("sb_session",null);
+ if(SBS.s){sbAcct();setTimeout(sbSync,2500)}else if(SB_OBRIG)sbAuthShow("in");else sbAcct();
+ setInterval(sbTick,6000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)sbTick()});
+ addEventListener("online",function(){sbSync()});
+ window.__sb={sync:sbSync,dirty:sbDirty,state:function(){return SBS}}}
+sbInit();
+
 })();
 </script>
 <script>
@@ -32302,6 +32478,7 @@ window.tDesenha=function(){
   if(!$t("tRead").firstChild&&o&&mat().as.some(function(a){return a.id===o}))abre(o,true);
   else if(!ST.open)desenhaHome();
 };
+window.tRefresh=function(){if(ST.open&&!$t("tRead").hidden)abre(ST.open,true);else desenhaHome()};
 document.addEventListener("click",function(e){
   var t=e.target.closest&&e.target.closest("#viewT");if(!t)return;
   var b=e.target.closest("button");if(!b)return;
