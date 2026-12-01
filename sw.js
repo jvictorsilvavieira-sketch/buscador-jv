@@ -1,6 +1,6 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
 const V = 'bjv-v16';
-const SHELL = ['./', 'index.html', 'app.html', 'img/plataforma.png', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
+const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
