@@ -723,6 +723,27 @@ a.auth-go{display:block;text-align:center;text-decoration:none;background:var(--
 @media (min-width:1560px){#viewT.t-reading.fold-n #tRead{display:block}#viewT.t-reading.fold-n #tRead>.t-notes{position:static;margin:18px 0}#viewT.t-reading.fold-n #tRead>.t-rel{margin:14px 0 0}}
 #viewT[hidden]{display:none!important}
 
+/* Ficha do artigo */
+.fi{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin:14px 0 4px}
+.fi .fi-h{font-family:Sora,Inter,sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#3F6B0A;margin-bottom:10px}
+.fi-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fi-tabs button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.fi-tabs button small{opacity:.7;margin-left:3px}
+.fi-tabs button.on{background:#C6F432;color:#0B0F14;border-color:#C6F432}
+.fi-e{font-size:14px;opacity:.75;line-height:1.5;margin:4px 0}
+.fi-j .jx-h{display:none}
+.ef{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;vertical-align:middle;background:#FDE7B8;color:#7A4B00}
+.ef-naorecep,.ef-inconst{background:#FAD4D4;color:#8A1C1C}.ef-conforme{background:#D8E6FB;color:#17408B}.ef-superado{background:#E4E4E4;color:#444}
+.fq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.fq-m{font-size:12px;opacity:.7;margin-bottom:6px}.fq-q{font-size:15px;line-height:1.5;margin-bottom:8px}
+.fq-o{display:flex;flex-direction:column;gap:6px}
+.fo{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.4;cursor:pointer}
+.fo:hover:not(:disabled){border-color:#C6F432}.fo.ok{background:#DDF5A5;border-color:#7FB012;color:#16300A}.fo.no{background:#FAD4D4;border-color:#C34;color:#5A0F0F}
+.fq-r{margin-top:8px;font-size:13px;font-weight:700}.fq-r.ok{color:#3F6B0A}.fq-r.no{color:#A02020}
+.fi-more{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:600;cursor:pointer}
+.fn{border-left:3px solid #C6F432;padding:6px 0 6px 12px;margin:0 0 12px}.fn-t{font-size:13px;opacity:.7;font-style:italic}.fn-n{font-size:15px;margin:4px 0;line-height:1.45}
+.fn-go{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+
 </style>
 </head>
 <script>(function(){var a=0;try{if(/[?&]admin=1/.test(location.search))localStorage.setItem("jv_admin","1");if(/[?&]admin=0/.test(location.search))localStorage.removeItem("jv_admin");a=localStorage.getItem("jv_admin")==="1"}catch(e){}if(!a){var st=document.createElement("style");st.textContent="#pack,#oficial,#lImp,#lExp,#lAtual{display:none!important}";document.head.appendChild(st)}})()</script>
@@ -829,6 +850,7 @@ a.auth-go{display:block;text-align:center;text-decoration:none;background:var(--
       <div><label for="ramo">Ramo do direito</label><input id="ramo" list="ramos" placeholder="Ex.: Direito Penal"></div>
       <div><label for="topico">Tópico / tema</label><input id="topico" placeholder="Ex.: Execução penal"></div><div><label for="orgao">Órgão / relator</label><input id="orgao" placeholder="Ex.: Plenário, Min. Fulano"></div>
       <div class="full"><label for="tese">Tese ou ementa (texto oficial)</label><textarea id="tese" rows="4" required=""></textarea></div>
+      <div class="full"><label for="efeito">Efeito sobre o artigo (opcional)</label><select id="efeito"><option value="">Sem etiqueta</option><option value="naorecep">Não recepcionado</option><option value="inconst">Declarado inconstitucional</option><option value="conforme">Interpretação conforme</option><option value="superado">Superado / cancelado</option></select></div>
       <div class="full"><label for="nota">Seu resumo ou comentário</label><textarea id="nota" rows="3"></textarea></div>
       <div class="full"><label for="tags">Tags (separadas por vírgula)</label><input id="tags" placeholder="algemas, prisão, nulidade"></div>
       <div class="full"><label for="url">Link da fonte oficial</label><input id="url" type="url" placeholder="https://"></div>
@@ -927,7 +949,7 @@ var editing=null;
 function openForm(j){editing=j||null;$("dlgT").textContent=j?"Editar julgado":"Novo julgado";
  var f=j||{tribunal:"STF",tipo:"Súmula",numero:"",data:"",ramo:"",orgao:"",tese:"",nota:"",tags:[],url:""};
  $("tribunal").value=f.tribunal;$("tipo").value=f.tipo;$("numero").value=f.numero;$("data").value=f.data||"";$("ramo").value=f.ramo||"";$("topico").value=f.topico||"";$("orgao").value=f.orgao||"";
- $("tese").value=f.tese;$("nota").value=f.nota||"";$("tags").value=(f.tags||[]).join(", ");$("url").value=f.url||"";$("dlg").showModal()}
+ $("tese").value=f.tese;$("nota").value=f.nota||"";$("efeito").value=f.efeito||"";$("tags").value=(f.tags||[]).join(", ");$("url").value=f.url||"";$("dlg").showModal()}
 $("tribunal").innerHTML=TRIBS.map(function(t){return "<option>"+t+"</option>"}).join("");
 $("tipo").innerHTML=TIPOS.map(function(t){return "<option>"+t+"</option>"}).join("");
 fill($("fStatus"),"Todas as situações",[]);
@@ -935,7 +957,7 @@ $("fStatus").innerHTML='<option value="">Todas as situações</option><option va
 $("novo").onclick=function(){openForm()};
 $("cancel").onclick=function(){$("dlg").close()};
 $("frm").onsubmit=function(){
- var d={tribunal:$("tribunal").value,tipo:$("tipo").value,numero:$("numero").value.trim()||"Sem número",data:$("data").value,ramo:$("ramo").value.trim(),topico:$("topico").value.trim(),orgao:$("orgao").value.trim(),tese:$("tese").value.trim(),nota:$("nota").value.trim(),
+ var d={tribunal:$("tribunal").value,tipo:$("tipo").value,numero:$("numero").value.trim()||"Sem número",data:$("data").value,ramo:$("ramo").value.trim(),topico:$("topico").value.trim(),orgao:$("orgao").value.trim(),tese:$("tese").value.trim(),nota:$("nota").value.trim(),efeito:$("efeito").value,
   tags:$("tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),url:$("url").value.trim()};
  if(editing){Object.assign(editing,d)}else{d.id="j"+Date.now();d.status="novo";d.fav=false;d.criado=Date.now();db.push(d)}
  save();refreshFilters();render()};
@@ -1333,7 +1355,7 @@ function lzDesenha(){var L=LZ.laws;if(!L)return;
  if(lzLib())return;
  $("lLista").innerHTML=L.map(function(l){var rec=l.mudou&&Date.now()-l.mudou.quando<30*DIA,ic=l.erro&&!l.items?"!":rec?"●":l.items?"✓":"…";return '<button class="tnode'+(l.id===LZ.cur?" on":"")+'" data-id="'+l.id+'"><b style="color:'+(rec?"var(--accent)":"inherit")+'">'+ic+"</b> "+esc(l.nome)+'<br><small style="opacity:.75">'+esc(l.num||"")+"</small></button>"}).join("");
  var law=L.filter(function(l){return l.id===LZ.cur})[0];if(!law)return;
- $("lTexto").style.setProperty("--lf",LZ.fs+"px");var jx=lzIndice(),jl=jx[LZ.cur]||{};
+ $("lTexto").style.setProperty("--lf",LZ.fs+"px");var jx=lzIndice(),jl=jx[LZ.cur]||{},qxm=lzQIdx(LZ.cur),nmap=lzNotasMapa();
  var q=($("lq").value||"").trim(),terms=[],m,rg=/"([^"]+)"|(\S+)/g;while((m=rg.exec(q)))terms.push(norm(m[1]||m[2]));
  var re=terms.length?new RegExp(terms.map(lzAcc).join("|"),"gi"):null,its=[];
  (law.items||[]).forEach(function(it){it=lzFix(it);var p=its[its.length-1];if(it.k==="h"&&p&&p.k==="h"&&p.t.indexOf(" — ")<0&&!/^(PARTE|LIVRO|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)/i.test(it.t))its[its.length-1]=Object.assign({},p,{t:p.t+" — "+it.t});else its.push(it)});
@@ -1359,7 +1381,7 @@ function lzDesenha(){var L=LZ.laws;if(!L)return;
    if(i.k==="a"){var a=/^(Art\.?\s*[\d.]+\s*[º°o]?(?:-[A-Z]{1,2}(?![A-Za-zÀ-ÿ]))?\.?(?:\s*-(?=\s))?)\s*([\s\S]*)$/i.exec(t);h=a?'<b class="n">'+esc(a[1])+"</b> "+lzLinha(a[2],re,ids):lzLinha(t,re,ids);cl="a1"}
    else{var e=/^(§\s*\d+\s*[º°o]?|Par[áa]grafo [úu]nico\.?|[IVXLC]+\s*[-–—]|[a-z]\)|\d+\s*[-–—.)])\s*([\s\S]*)$/.exec(t),r=lzLinha(e?e[2]:t,re,ids);h=(e?'<b class="en">'+esc(e[1])+"</b> ":"")+r;if(!r&&!e)h="";cl="p"+(i.l||0)+(/^\(Revogad/.test(t)?" rv":"")}
    return h?'<div class="'+cl+'"'+(b.n?' data-hk="L:'+law.id+':'+b.n+':'+xi+'"':"")+'>'+h+(place[xi]?jvBtn(b.n,place[xi]):"")+"</div>":""}).join("");
-  html+='<div class="ar'+(mk.e?" est":"")+(mk.i?" imp":"")+(nj?" hasj":"")+'"'+(b.n?' id="'+b.n+'"':"")+">"+(b.n?'<div class="tools"><button data-m="e" title="Marcar como estudado">✓</button><button data-m="i" title="Marcar como importante">★</button>'+(nj?'<button data-m="j" title="Ver jurisprudência deste artigo ('+nj+')">⚖<small>'+nj+'</small></button>':"")+'</div>':"")+body+"</div>"});
+  html+='<div class="ar'+(mk.e?" est":"")+(mk.i?" imp":"")+(nj?" hasj":"")+'"'+(b.n?' id="'+b.n+'"':"")+">"+(b.n?'<div class="tools"><button data-m="e" title="Marcar como estudado">✓</button><button data-m="i" title="Marcar como importante">★</button>'+(nj?'<button data-m="j" title="Ver jurisprudência deste artigo ('+nj+')">⚖<small>'+nj+'</small></button>':"")+'<button data-m="f" title="Ficha do artigo: jurisprudência, questões e suas notas">▤'+((nj+(qxm[b.n]||[]).length+(nmap[b.n]||0))?"<small>"+(nj+(qxm[b.n]||[]).length+(nmap[b.n]||0))+"</small>":"")+'</button></div>':"")+body+"</div>"});
  $("lTexto").innerHTML=(busca?'<p class="count">'+hit+" dispositivo(s) encontrado(s)</p>":"")+'<div class="lei" lang="pt-BR">'+(html||'<div class="empty">Nada encontrado.</div>')+"</div>";lzLigar()}
 var LAREAS=[["Penal e Processo Penal",["mp","aa","ed","je","ch","to","dr","cp","cpp","lep"]],["Constitucional e Administrativo",["cf","sp","lia","lpa","lai","ppp","mrosc","pju"]],["Civil e Processo Civil",["cc","cpc","cdc","eca","lrf","acp"]],["Trabalho e Tributário",["clt","ctn"]],["Direitos Humanos",["cadh","dudh"]]];
 function lzArea(id){for(var i=0;i<LAREAS.length;i++)if(LAREAS[i][1].indexOf(id)>=0)return LAREAS[i][0];return "Outras leis"}
@@ -1389,8 +1411,13 @@ function lzLigar(){var p=$("lPura");if(p)p.onchange=function(){LZ.pura=p.checked
  var d=$("lDel");if(d)d.onclick=function(){if(confirm("Remover esta lei da lista?")){LZ.laws=LZ.laws.filter(function(l){return l.id!==LZ.cur});LZ.cur=LZ.laws[0].id;LZ.lib=true;lzSave();lzDesenha()}}}
 function lzClique(e){if(jvCliqueJ(e))return;var a=e.target.closest("a[data-k]");if(a){e.preventDefault();lzIr(a.dataset.k);return}
  var v=e.target.closest("a[data-v]");if(v){e.preventDefault();var jj=(LZ.jmap||{})[v.dataset.v];if(jj){showTab("J");$("q").value='"'+String(jj.numero).replace(/"/g,"")+'"';$("q").dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo({top:0,behavior:"smooth"})}return}
+ var ft=e.target.closest("button[data-ft]");if(ft){var fi=ft.closest(".fi");fi.dataset.t=ft.dataset.ft;fi.querySelectorAll(".fi-tabs button").forEach(function(x){x.classList.toggle("on",x===ft)});fi.querySelector(".fi-b").innerHTML=lzFichaBody(fi.dataset.a,ft.dataset.ft);return}
+ var fo=e.target.closest("button.fo");if(fo){var bx=fo.closest(".fq-o");if(bx.dataset.done)return;bx.dataset.done=1;var qq=QB[+fo.dataset.q],gk=+qq.g;[].forEach.call(bx.children,function(x,k){x.disabled=true;if(k===gk)x.classList.add("ok");else if(x===fo)x.classList.add("no")});bx.insertAdjacentHTML("afterend",'<div class="fq-r '+(+fo.dataset.o===gk?"ok":"no")+'">'+(+fo.dataset.o===gk?"Você acertou.":"Gabarito: letra "+"ABCDE".charAt(gk)+".")+"</div>");return}
+ var fm=e.target.closest("button[data-fm]");if(fm){var fi2=fm.closest(".fi");fi2.querySelector(".fi-b").innerHTML=lzFQ(fi2.dataset.a,true);return}
+ var fg=e.target.closest("button.fn-go");if(fg){var rw=document.querySelector('[data-hk="'+fg.dataset.fk+'"]'),sp=rw&&rw.querySelector('span.hl[data-i="'+fg.dataset.fi+'"]');if(sp){sp.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){sp.click()},450)}return}
  var b=e.target.closest("button[data-m]");if(!b)return;var ar=b.closest(".ar");if(!ar||!ar.id)return;
- if(b.dataset.m==="j"){var ex=ar.querySelector(".jx");if(ex){ex.remove();b.classList.remove("on");return}ar.insertAdjacentHTML("beforeend",lzPainelG(ar.id));b.classList.add("on");return}
+
+ if(b.dataset.m==="j"||b.dataset.m==="f"){var ex=ar.querySelector(".fi"),tb=b.dataset.m==="j"?"j":"";if(ex&&(!tb||ex.dataset.t===tb)){ex.remove();ar.querySelectorAll(".tools button.on").forEach(function(x){x.classList.remove("on")});return}if(ex)ex.remove();ar.querySelectorAll(".tools button.on").forEach(function(x){x.classList.remove("on")});ar.insertAdjacentHTML("beforeend",lzFichaH(ar.id,tb));b.classList.add("on");return}
  var mc=LZ.marcas[LZ.cur]=LZ.marcas[LZ.cur]||{},k=mc[ar.id]=mc[ar.id]||{},f=b.dataset.m;k[f]=k[f]?0:1;if(!k.e&&!k.i)delete mc[ar.id];ar.classList.toggle(f==="e"?"est":"imp",!!k[f]);idbSet("leis_marcas",LZ.marcas).catch(function(){});lzProgAtual()}
 $("lTexto").addEventListener("click",lzClique);$("lCab").addEventListener("click",lzClique);
 var NICK={mp:/Maria da Penha/i,aa:/Abuso de Autoridade/i,ed:/Desarmamento/i,je:/Juizados? Especiais?(?! Federa| da Fazenda)/i,ch:/Crimes? Hediondos?/i,to:/Lei de Tortura/i,dr:/Lei de Drogas|Antidrogas|Lei de T[óo]xicos/i,cp:/C[óo]digo Penal(?! Militar)|\bCP\b/i,cpp:/C[óo]digo de Processo Penal(?! Militar)|\bCPP\b/i,cf:/Constitui[çc][ãa]o Federal|Constitui[çc][ãa]o da Rep|\bCF\b|\bCRFB\b/i,cc:/C[óo]digo Civil|\bCC\b/,cpc:/C[óo]digo de Processo Civil|\bCPC\b/,clt:/Consolida[çc][ãa]o das Leis do Trabalho|\bCLT\b/,ctn:/C[óo]digo Tribut[áa]rio Nacional|\bCTN\b/,lep:/Execu[çc][ãa]o Penal|\bLEP\b/,cdc:/Defesa do Consumidor|\bCDC\b/,eca:/Estatuto da Crian[çc]a|\bECA\b/,lia:/Improbidade/i,sp:/Regime Jur[ií]dico dos Servidores/i,lrf:/Recupera[çc][ãa]o Judicial e Fal[êe]ncia|\bLREF\b|\bLRF\b/};
@@ -1646,11 +1673,27 @@ function jvLine(i,st){var t=i.t,m;
  return null}
 function jvUn(art,keys){var d=((LZ.jd||{})[LZ.cur]||{})[art]||{},u=[];keys.forEach(function(k){(d[k]||[]).forEach(function(x){if(u.indexOf(x)<0)u.push(x)})});return u}
 function jvBtn(art,keys){var n=jvUn(art,keys).length;return '<button type="button" class="jbtn" data-jk="'+esc(keys.join(","))+'" title="Jurisprudência deste dispositivo">⚖ '+n+"</button>"}
+var JV_EF={naorecep:"Não recepcionado",inconst:"Inconstitucional",conforme:"Interpretação conforme",superado:"Superado"};
 function lzRows(ids){var rows=ids.map(function(i){return LZ.jmap[i]}).filter(Boolean).sort(function(a,b){return (b.data||"").localeCompare(a.data||"")});
- return rows.map(function(j){var d=j.data?j.data.split("-").reverse().join("/"):"";return '<div class="jx-i"><div class="jx-m"><span class="tg">'+esc(j.tribunal)+"</span> "+esc(j.numero)+'</div><div class="jx-s">'+esc([j.tipo,j.orgao,d].filter(Boolean).join(" · "))+"</div>"+(j.tema?'<div class="jx-t">'+esc(j.tema)+"</div>":"")+'<details><summary>Ver tese</summary><p>'+esc(j.tese||"")+'</p></details><a href="#" data-v="'+esc(j.id)+'">Abrir no buscador →</a>'+(j.url?' · <a href="'+esc(j.url)+'" target="_blank" rel="noopener">fonte oficial ↗</a>':"")+"</div>"}).join("")}
+ return rows.map(function(j){var d=j.data?j.data.split("-").reverse().join("/"):"";return '<div class="jx-i"><div class="jx-m"><span class="tg">'+esc(j.tribunal)+"</span> "+esc(j.numero)+(j.efeito&&JV_EF[j.efeito]?' <span class="ef ef-'+j.efeito+'">'+JV_EF[j.efeito]+"</span>":"")+'</div><div class="jx-s">'+esc([j.tipo,j.orgao,d].filter(Boolean).join(" · "))+"</div>"+(j.tema?'<div class="jx-t">'+esc(j.tema)+"</div>":"")+'<details><summary>Ver tese</summary><p>'+esc(j.tese||"")+'</p></details><a href="#" data-v="'+esc(j.id)+'">Abrir no buscador →</a>'+(j.url?' · <a href="'+esc(j.url)+'" target="_blank" rel="noopener">fonte oficial ↗</a>':"")+"</div>"}).join("")}
 function lzPainelG(art,keys){var d=((LZ.jd||{})[LZ.cur]||{})[art]||{},ks=(keys||Object.keys(d)).filter(function(k){return d[k]}).sort(jvOrd),n=jvUn(art,ks).length;
  return '<div class="jx"><div class="jx-h">⚖ Jurisprudência vinculada <small>('+n+")</small></div>"+ks.map(function(k){return '<div class="jx-g">'+esc(jvLab(k))+" <small>("+d[k].length+")</small></div>"+lzRows(d[k])}).join("")+"</div>"}
 function lzPainel(ids){return '<div class="jx"><div class="jx-h">⚖ Jurisprudência <small>('+ids.length+")</small></div>"+lzRows(ids)+"</div>"}
+/* ===== Ficha do artigo: jurisprudência + questões + notas ===== */
+function lzQIdx(id){LZ.qx=LZ.qx||{};if(LZ.qx[id])return LZ.qx[id];var l=(LZ.laws||[]).filter(function(x){return x.id===id})[0],ix={};LZ.qx[id]=ix;if(!l||typeof QB==="undefined")return ix;
+ var nm=/(\d{1,2})\.(\d{3})/.exec(l.num||""),rx=[];if(NICK[id])rx.push(NICK[id].source);if(nm)rx.push("(?:Lei|Decreto)[^\\d]{0,12}"+nm[1]+"\\.?"+nm[2]);if(!rx.length)return ix;var lr=new RegExp(rx.join("|"),"i");
+ QB.forEach(function(q,qi){var tx=q.q+" "+q.o.join(" "),m,re=/\bart(?:igos?|s?\.)\s*(\d+)\s*[º°o]?(?:-([A-Z]))?([^;]{0,80})/gi,seen={};while((m=re.exec(tx))){if(!lr.test(m[3]))continue;var k="art-"+m[1]+(m[2]?"-"+m[2].toUpperCase():"");if(seen[k])continue;seen[k]=1;(ix[k]=ix[k]||[]).push(qi)}});return ix}
+function lzNotasDe(art){var out=[],pre="L:"+LZ.cur+":"+art+":";if(typeof JVH==="undefined")return out;Object.keys(JVH.d||{}).forEach(function(k){if(k.indexOf(pre)!==0)return;(JVH.d[k]||[]).forEach(function(r,i){if(r.n)out.push({k:k,i:i,t:r.t,n:r.n,c:r.c})})});return out}
+function lzNotasMapa(){var m={},pre="L:"+LZ.cur+":";if(typeof JVH==="undefined")return m;Object.keys(JVH.d||{}).forEach(function(k){if(k.indexOf(pre)!==0)return;var a=k.split(":")[2],n=(JVH.d[k]||[]).filter(function(r){return r.n}).length;if(n)m[a]=(m[a]||0)+n});return m}
+function lzFQ(art,all){var ids=(lzQIdx(LZ.cur)[art]||[]),lim=all?ids.length:6;if(!ids.length)return '<p class="fi-e">Ainda não há questões do seu banco que citem este artigo. O vínculo é feito pelas questões que mencionam “art. N” junto com o nome da lei.</p>';
+ return ids.slice(0,lim).map(function(qi){var q=QB[qi];return '<div class="fq"><div class="fq-m">'+esc([q.b,q.y,q.c].filter(Boolean).join(" · "))+'</div><div class="fq-q">'+esc(q.q)+'</div><div class="fq-o">'+q.o.map(function(o,k){return '<button type="button" class="fo" data-q="'+qi+'" data-o="'+k+'"><b>'+"ABCDE".charAt(k)+")</b> "+esc(o)+"</button>"}).join("")+"</div></div>"}).join("")+(ids.length>lim?'<button type="button" class="fi-more" data-fm="1">Mostrar mais ('+(ids.length-lim)+")</button>":"")}
+function lzFN(art){var ns=lzNotasDe(art);if(!ns.length)return '<p class="fi-e">Você ainda não escreveu observações neste artigo. Selecione um trecho do texto e toque em <b>📝 Observação</b>.</p>';
+ return ns.map(function(n){return '<div class="fn"><div class="fn-t">“'+esc(n.t.length>140?n.t.slice(0,140)+"…":n.t)+'”</div><div class="fn-n">'+esc(n.n)+'</div><button type="button" class="fn-go" data-fk="'+esc(n.k)+'" data-fi="'+n.i+'">Ver no texto</button></div>'}).join("")}
+function lzFichaBody(art,tab){if(tab==="q")return lzFQ(art);if(tab==="n")return lzFN(art);return (((LZ.jd||{})[LZ.cur]||{})[art])?lzPainelG(art).replace('<div class="jx"><div class="jx-h">','<div class="fi-j"><div class="jx-h">'):'<p class="fi-e">Nenhuma jurisprudência vinculada a este artigo no seu buscador.</p>'}
+function lzFichaH(art,tab){var nj=jvUn(art,Object.keys((((LZ.jd||{})[LZ.cur]||{})[art])||{})).length,nq=(lzQIdx(LZ.cur)[art]||[]).length,nn=lzNotasDe(art).length;
+ if(!tab)tab=nj?"j":nq?"q":nn?"n":"j";
+ var tb=[["j","⚖ Jurisprudência",nj],["q","❓ Questões",nq],["n","📝 Minhas notas",nn]];
+ return '<div class="jx fi" data-t="'+tab+'" data-a="'+esc(art)+'"><div class="fi-h">Ficha do artigo</div><div class="fi-tabs">'+tb.map(function(t){return '<button type="button" data-ft="'+t[0]+'" class="'+(t[0]===tab?"on":"")+'">'+t[1]+" <small>"+t[2]+"</small></button>"}).join("")+'</div><div class="fi-b">'+lzFichaBody(art,tab)+"</div></div>"}
 function jvCliqueJ(e){var jb=e.target.closest("button.jbtn");if(!jb)return false;var ar=jb.closest(".ar"),row=jb.closest("[data-hk]"),nx=row&&row.nextElementSibling;
  if(nx&&nx.classList.contains("jx")){nx.remove();jb.classList.remove("on")}else if(row&&ar){row.insertAdjacentHTML("afterend",lzPainelG(ar.id,jb.dataset.jk.split(",")));jb.classList.add("on")}return true}
 function jvSafe(j){try{return jvChips(j)}catch(e){return""}}
