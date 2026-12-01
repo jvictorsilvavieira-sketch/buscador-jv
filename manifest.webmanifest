@@ -1,7 +1,7 @@
 {
-  "name": "JG Concursos",
-  "short_name": "JG Concursos",
-  "description": "Mentoria de aprovação: jurisprudência, lei seca, teoria e questões",
+  "name": "Buscador da Aprovação",
+  "short_name": "Buscador",
+  "description": "Rota de estudos por edital: jurisprudência, lei seca, teoria e questões",
   "lang": "pt-BR",
   "start_url": "./app.html",
   "scope": "./",

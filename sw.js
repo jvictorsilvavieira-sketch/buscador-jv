@@ -1,5 +1,5 @@
-// JG Concursos - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v37';
+// Buscador da Aprovação - service worker (funciona offline depois da primeira visita)
+const V = 'bjv-v38';
 const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
 
 self.addEventListener('install', e => {
