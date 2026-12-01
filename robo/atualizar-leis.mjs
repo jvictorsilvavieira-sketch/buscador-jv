@@ -19,7 +19,7 @@ const antes = Object.fromEntries((anterior.leis || []).map(l => [l.id, l]));
 const DIA = 864e5;
 
 // o texto da lei pode trazer "Art.&nbsp;1o" ou tags entre "Art." e o número; por isso a checagem ignora entidades e tags
-const TEM_ARTIGO = /Art(?:\.|\s|&#?\w+;|<[^>]*>)*\d/i;
+const TEM_ARTIGO = /Art(?:igo)?(?:\.|\s|&#?\w+;|<[^>]*>)*\d/i;
 
 function variantes(url) {   // se um endereço falhar, tenta as variações (com/sem www, http/https)
   const v = [url, url.replace('https://www.', 'https://'), url.replace(/^https:/, 'http:')];
