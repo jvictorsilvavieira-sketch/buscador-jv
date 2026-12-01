@@ -53,13 +53,25 @@ async function baixar(url) {
   throw ultimo;
 }
 
+// se o download falhar, usa o arquivo salvo à mão em robo/manual/<id>.html (página da lei salva do navegador)
+async function obter(p) {
+  try { return await baixar(p.url); }
+  catch (e) {
+    const f = 'robo/manual/' + p.id + '.html';
+    if (!fs.existsSync(f)) throw e;
+    console.log('     download falhou (' + e.message + '); usando o arquivo salvo ' + f);
+    const b = fs.readFileSync(f);
+    return lzTxt(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  }
+}
+
 const saida = [];
 let ok = 0, falhou = 0;
 for (const p of padrao) {
   const ant = antes[p.id] || {};
   const lei = { id: p.id, nome: p.nome, num: p.num, url: p.url };
   try {
-    const items = lzParse(await baixar(p.url));
+    const items = lzParse(await obter(p));
     if (!items.some(i => i.k === 'a')) throw new Error('nenhum artigo encontrado');
     lei.items = items;
     lei.hash = lzHash(items);
