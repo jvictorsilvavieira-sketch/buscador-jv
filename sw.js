@@ -1,5 +1,5 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v40';
+const V = 'bjv-v41';
 const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icons/icon-192.png?v=4', 'icons/icon-512.png?v=4'];
 
 self.addEventListener('install', e => {
@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const mesmaOrigem = url.origin === location.origin;
   const fonte = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (mesmaOrigem && /venda\.html$/.test(url.pathname)) return;   // página de venda: sempre direto da rede
   if (!mesmaOrigem && !fonte) return;            // leis.json do GitHub etc. vão direto à rede
   e.respondWith(
     caches.open(V).then(async c => {
