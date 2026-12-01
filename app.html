@@ -472,6 +472,7 @@ body.auth-on{overflow:hidden}
 .acct .acct-st{opacity:.9}
 .acct .acct-st.bad{font-weight:700}
 .acct button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;padding:4px 14px;font-size:13px}
+a.auth-go{display:block;text-align:center;text-decoration:none;background:var(--accent);color:var(--accent-ink);border:0}a.auth-go[hidden]{display:none}
 
 </style>
 </head>
@@ -487,6 +488,15 @@ body.auth-on{overflow:hidden}
     <p id="authMsg" class="auth-msg" role="alert"></p>
     <button id="authGo" type="button" class="primary auth-go">Entrar</button>
     <div class="auth-links"><button id="authSw" type="button" class="link">Não tem conta? Criar conta</button><button id="authRec" type="button" class="link">Esqueci a senha</button><a id="authBack" class="link" href="index.html">← Voltar ao site</a><button id="authSkip" type="button" class="link" hidden>Continuar sem conta</button></div>
+  </div>
+</div>
+
+<div id="bloq" class="auth" role="dialog" aria-modal="true" aria-labelledby="bloqT" hidden>
+  <div class="auth-card">
+    <h2 id="bloqT">Acesso não liberado</h2>
+    <p id="bloqD" class="auth-d"></p>
+    <a id="bloqZap" class="primary auth-go" href="#" target="_blank" rel="noopener" hidden>Falar com o mentor</a>
+    <div class="auth-links"><button id="bloqRe" type="button" class="link">Já fui liberado · verificar de novo</button><button id="bloqOut" type="button" class="link">Sair</button></div>
   </div>
 </div>
 <div class="wrap">
@@ -31665,7 +31675,7 @@ loadDB(function(){try{var pj=document.getElementById("packjson");if(pj&&!localSt
 var done=false;try{done=!!localStorage.getItem(KEY+":pack2020")}catch(e){}if(!done)loadPack();var d2=false;try{d2=!!localStorage.getItem(KEY+":packinf")}catch(e){}if(!d2){importInfSTJ(PACK_INF);try{localStorage.setItem(KEY+":packinf","1")}catch(e){}}var EXTRA=[["packinf2",PACK_INF2],["packinf3",PACK_INF3],["packinf4",PACK_INF4]];EXTRA.forEach(function(x){var f=false;try{f=!!localStorage.getItem(KEY+":"+x[0])}catch(e){}if(!f){importInfSTJ(x[1]);try{localStorage.setItem(KEY+":"+x[0],"1")}catch(e){}}});refreshFilters();render();try{var _t=localStorage.getItem("jv_tab");if(_t==="L"||_t==="T"||_t==="Q")showTab(_t)}catch(e){}
 if(lzRepo()){(LZ.p||(LZ.p=lzLoad())).then(function(){lzPackLeis();return lzRobo(false)}).then(function(ok){if(ok){LZ.jx=null;lzSave();if(!$("viewL").hidden){lzDesenha();lzStatus("")}}}).catch(function(){})}});
 /* ===== Contas e sincronização (Supabase) ===== */
-var SB_URL="https://kafvyzpopyzppzdbeuhh.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthZnZ5enBvcHl6cHB6ZGJldWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjE1NjAsImV4cCI6MjExMTYzNzU2MH0.GJs0ZKIyUsZI0tD5Ag-maLZs4al077htVEp5vYgD_UI",SB_OBRIG=true;
+var SB_URL="https://kafvyzpopyzppzdbeuhh.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthZnZ5enBvcHl6cHB6ZGJldWhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjE1NjAsImV4cCI6MjExMTYzNzU2MH0.GJs0ZKIyUsZI0tD5Ag-maLZs4al077htVEp5vYgD_UI",SB_OBRIG=true,SB_WA="";
 var SBS={s:null,busy:false,last:0,msg:"",mode:"in"};
 function sbLS(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function sbLW(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -31677,6 +31687,16 @@ function sbSaveS(s){SBS.s=s;sbLW("sb_session",s)}
 function sbTok(){var s=SBS.s;if(!s)return Promise.reject(new Error("sem sessão"));
  if(s.expires_at-90>Date.now()/1000)return Promise.resolve(s.access_token);
  return sbReq("/auth/v1/token?grant_type=refresh_token",{m:"POST",b:{refresh_token:s.refresh_token}}).then(function(j){sbSaveS(sbSess(j));return SBS.s.access_token}).catch(function(e){if(e.status>=400&&e.status<500){sbSaveS(null);sbAuthShow("in","Sua sessão expirou. Entre de novo.")}throw e})}
+/* ---- controle de acesso: só e-mails da tabela "liberados" (migracao4.sql) entram ---- */
+function sbBloq(msg){$("bloqD").textContent=msg;var z=$("bloqZap");if(SB_WA&&SB_WA.charAt(0)!=="_"){z.href="https://wa.me/"+SB_WA.replace(/\D/g,"");z.hidden=false}$("bloq").hidden=false;document.body.classList.add("auth-on")}
+function sbLibera(){$("bloq").hidden=true;if($("auth").hidden)document.body.classList.remove("auth-on")}
+function sbAcesso(){if(!SBS.s)return Promise.resolve();var em=String(SBS.s.email||"").toLowerCase(),hj=new Date().toISOString().slice(0,10);
+ return sbTok().then(function(t){return sbReq("/rest/v1/liberados?select=ate&email=eq."+encodeURIComponent(em),{tok:t})}).then(function(r){
+  var ok=!!(r&&r.length&&(!r[0].ate||r[0].ate>=hj));sbLW("jv_acesso",{uid:SBS.s.uid,ok:ok,ts:Date.now()});
+  if(ok)sbLibera();else{var d=r&&r.length&&r[0].ate?r[0].ate.split("-").reverse().join("/"):"";sbBloq(d?"Seu acesso terminou em "+d+". Fale com o mentor para renovar.":"A conta "+SBS.s.email+" ainda não foi liberada. Assim que o mentor liberar, toque em verificar de novo.")}
+ }).catch(function(e){
+  if(e&&(e.status===404||/liberados|schema cache/i.test(String(e.message))))return sbLibera();/* controle ainda não ativado no Supabase */
+  var c=sbLS("jv_acesso",null);if(c&&c.uid===SBS.s.uid&&c.ok===false)sbBloq("A conta "+SBS.s.email+" ainda não foi liberada.")})}
 window.sbSetNome=function(n){n=String(n||"").trim().slice(0,40);if(!SBS.s||!n)return Promise.resolve();SBS.s.nome=n;sbSaveS(SBS.s);return sbTok().then(function(t){return sbReq("/auth/v1/user",{m:"PUT",tok:t,b:{data:{nome:n}}})}).catch(function(){})};
 function sbErr(e){var m=String(e&&e.message||e);
  if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
@@ -31763,7 +31783,7 @@ function sbMsg(t,ok){var m=$("authMsg");m.textContent=t;m.className="auth-msg "+
 function sbEntrou(j){var s=sbSess(j),ult=sbLS("sb_last_uid",null);
  if(ult&&ult!==s.uid)sbWipe();
  sbLW("sb_last_uid",s.uid);sbSaveS(s);sbAuthHide();sbAcct();$("authPw").value=$("authPw2").value="";
- setTimeout(sbSync,200)}
+ setTimeout(sbSync,200);sbAcesso()}
 function sbSubmit(){var mode=SBS.mode,em=$("authEm").value.trim(),pw=$("authPw").value,pw2=$("authPw2").value,go=$("authGo");
  if(mode!=="nw"&&!/^\S+@\S+\.\S+$/.test(em))return sbMsg("Digite um e-mail válido.");
  if(mode!=="rec"&&pw.length<6)return sbMsg("A senha precisa ter pelo menos 6 caracteres.");
@@ -31787,13 +31807,13 @@ function sbInit(){
  $("authSw").onclick=function(){sbAuthShow(SBS.mode==="in"?"up":"in")};
  $("authRec").onclick=function(){sbAuthShow("rec")};
  $("authGo").onclick=sbSubmit;$("auth").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();sbSubmit()}});
- $("authSkip").onclick=sbAuthHide;$("acctOut").onclick=sbOut;
+ $("authSkip").onclick=sbAuthHide;$("acctOut").onclick=sbOut;$("bloqOut").onclick=function(){$("bloq").hidden=true;sbOut()};$("bloqRe").onclick=function(){$("bloqD").textContent="Verificando…";sbAcesso()};
  var h=location.hash||"";
  if(/type=recovery/.test(h)&&/access_token=/.test(h)){var q={};h.slice(1).split("&").forEach(function(x){var i=x.indexOf("=");q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))});
   SBS.rec={access_token:q.access_token,refresh_token:q.refresh_token,expires_at:+q.expires_at||Math.floor(Date.now()/1000)+3600};
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}sbAuthShow("nw");return}
  SBS.s=sbLS("sb_session",null);
- if(SBS.s){sbAcct();setTimeout(sbSync,2500)}else if(SB_OBRIG)sbAuthShow(/^#cadastro/.test(h)?"up":"in");else sbAcct();
+ if(SBS.s){sbAcct();setTimeout(sbSync,2500);sbAcesso()}else if(SB_OBRIG)sbAuthShow(/^#cadastro/.test(h)?"up":"in");else sbAcct();
  setInterval(sbTick,6000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)sbTick()});
  addEventListener("online",function(){sbSync()});
