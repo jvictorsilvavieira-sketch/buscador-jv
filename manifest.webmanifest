@@ -3,7 +3,7 @@
   "short_name": "JG Concursos",
   "description": "Mentoria de aprovação: jurisprudência, lei seca, teoria e questões",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

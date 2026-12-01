@@ -1,6 +1,6 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v15';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
+const V = 'bjv-v16';
+const SHELL = ['./', 'index.html', 'app.html', 'img/plataforma.png', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
       const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
       if (hit) { e.waitUntil(net); return hit; }
       const r = await net;
-      return r || (req.mode === 'navigate' ? c.match('index.html') : Response.error());
+      return r || (req.mode === 'navigate' ? c.match(url.pathname.endsWith('app.html') ? 'app.html' : 'index.html') : Response.error());
     })
   );
 });
