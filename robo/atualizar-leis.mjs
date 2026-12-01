@@ -7,7 +7,8 @@ import { lzTxt, lzParse, lzHash, lzMapa } from './parse.mjs';
 globalThis.DOMParser = new JSDOM('').window.DOMParser;
 
 // lista de leis = a mesma que está no index.html (LEIS_PADRAO)
-const idx = fs.readFileSync('index.html', 'utf8');
+const idx = ['app.html', 'index.html'].map(f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } }).find(x => x.includes('var LEIS_PADRAO=[')) || '';
+if (!idx) { console.log('ERRO: não achei LEIS_PADRAO em app.html nem index.html'); process.exit(1); }
 const ini = idx.indexOf('var LEIS_PADRAO=[');
 const fim = idx.indexOf('}];', ini) + 2;
 const padrao = new Function('return ' + idx.slice(idx.indexOf('[', ini), fim))();
