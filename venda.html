@@ -1,59 +1,110 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buscador da Aprovação · Estude pelo edital</title>
-<meta name="description" content="Questões, lei seca e jurisprudência integradas, com uma rota de estudos montada a partir do edital do seu cargo.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+<title>Buscador da Aprovação · JG Concursos</title>
+<meta name="description" content="Para quem já tem a base: a lei seca, os julgados que a interpretam e as questões, lado a lado, com a meta do dia montada pelo edital do seu cargo.">
+<meta name="theme-color" content="#0B0F14">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:wght@400;600&family=Sora:wght@600;700;800&display=swap">
 <style>
-:root{--bg:#0B0F14;--bg2:#121923;--ink:#F2F5F8;--mut:#9AA7B4;--lime:#C6F432;--line:#1f2a37}
-@media(prefers-color-scheme:light){:root:not([data-x]){--bg:#0B0F14}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
-.w{max-width:1040px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-.logo{font:800 22px Sora,sans-serif;letter-spacing:-.02em}.logo i{color:var(--lime);font-style:normal}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 28px;border-radius:999px;background:var(--lime);color:#0B0F14;font:700 16px Sora,sans-serif;text-decoration:none;border:0;cursor:pointer}
-.btn.o{background:transparent;color:var(--ink);border:1px solid #2a3846}.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
-.hero{padding:56px 0 40px}.kick{color:var(--lime);font:600 12.5px Inter;letter-spacing:.16em;text-transform:uppercase}
-h1{font:800 clamp(34px,6vw,60px)/1.05 Sora,sans-serif;letter-spacing:-.03em;margin:14px 0 18px;max-width:16em}
-h1 em{font-style:normal;color:var(--lime)}.lead{font-size:clamp(17px,2.2vw,20px);color:var(--mut);max-width:38em;margin:0 0 26px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-section{padding:44px 0}h2{font:700 clamp(26px,4vw,36px)/1.15 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
-.sub{color:var(--mut);margin:0 0 26px;max-width:40em}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.c{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}.c b{display:block;font:700 18px Sora,sans-serif;margin:8px 0 6px}.c p{margin:0;color:var(--mut);font-size:15px}.ic{font-size:26px}
-.n{width:34px;height:34px;border-radius:50%;background:var(--lime);color:#0B0F14;display:grid;place-items:center;font:800 15px Sora}
-.cg{display:flex;gap:10px;flex-wrap:wrap}.p{padding:10px 18px;border-radius:999px;border:1px solid #2a3846;font-weight:600}.p.on{background:var(--lime);color:#0B0F14;border-color:var(--lime)}.p small{opacity:.7;font-weight:500}
-.gar{background:linear-gradient(135deg,#17220a,#0f1a08);border:1px solid #2c3f12;border-radius:22px;padding:30px;text-align:center}
-footer{padding:36px 0 60px;color:var(--mut);font-size:13.5px;text-align:center}
-.mock{margin-top:34px;border:1px solid var(--line);border-radius:20px;background:var(--bg2);padding:20px;display:grid;gap:10px;max-width:560px}
-.mock .r{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;border-top:1px solid var(--line);padding-top:10px}.mock .r:first-child{border:0;padding:0}.mock b{color:var(--lime)}
+:root{--bg:#0B0F14;--bg2:#111822;--bg3:#16202b;--ink:#F2F5F8;--mut:#9AA7B4;--lime:#C6F432;--line:#1f2a37;--r:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}.w{max-width:1120px;margin:0 auto;padding:0 22px}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,15,20,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;justify-content:space-between;height:64px}
+.lg{display:flex;align-items:center;gap:11px;text-decoration:none}.lg svg{width:36px;height:36px;border-radius:10px;background:radial-gradient(120% 120% at 20% 10%,#16202b,#0B0F14 60%);border:1px solid rgba(198,244,50,.35);padding:4px}
+.lg span{white-space:nowrap}.lg b{display:block;font:800 19px/1 Sora,sans-serif;letter-spacing:-.035em}.lg small{display:block;font:600 8.5px Sora,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--lime);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 30px;border-radius:999px;background:var(--lime);color:#0B0F14;font:700 16px Sora,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(198,244,50,.55)}.btn.s{height:40px;padding:0 20px;font-size:14px}
+.btn.o{background:transparent;color:var(--ink);border:1px solid #2a3846}.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.hero{position:relative;padding:64px 0 56px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-20% -10% auto auto;width:640px;height:640px;background:radial-gradient(closest-side,rgba(198,244,50,.16),transparent);pointer-events:none}
+.hg{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;position:relative}
+.k{display:inline-flex;gap:10px;color:var(--lime);font:600 12.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+h1{font:800 clamp(36px,5.4vw,62px)/1.04 Sora,sans-serif;letter-spacing:-.035em;margin:16px 0 20px}h1 em{font-style:normal;color:var(--lime)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mut);margin:0 0 28px;max-width:34em}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.note{color:var(--mut);font-size:14px;margin-top:16px}
+.art{background:#FFF9E6;color:#1b1b1b;border-radius:var(--r);padding:22px 22px 18px;box-shadow:0 30px 80px -30px rgba(0,0,0,.7);transform:rotate(1.2deg);font-family:Literata,Georgia,serif}
+.art .tag{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b5d2c;margin-bottom:8px;display:flex;justify-content:space-between}
+.art p{margin:0 0 10px;font-size:15.5px;line-height:1.75}.art b.n{color:#3F6B0A}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-family:Inter,sans-serif}
+.chip{display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 13px;border-radius:999px;font:600 13px Inter,sans-serif;border:1px solid #d9cfa6;background:#fff}.chip.j{border-color:#2a5d8f;color:#2a5d8f}.chip.e{background:#FDE7B8;border-color:#FDE7B8;color:#7A4B00}
+.fl{position:absolute;right:-6px;bottom:-62px;font-family:Inter,sans-serif;width:min(78%,300px);background:var(--bg3);border:1px solid #2a3846;border-radius:16px;padding:14px 16px;transform:rotate(-1.5deg);box-shadow:0 20px 50px -20px #000;font-size:13.5px}.fl small{color:var(--lime);font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:6px}.fl b{display:block;font:700 14.5px/1.35 Sora,sans-serif;margin-bottom:4px}
+.stage{position:relative;padding-bottom:78px}
+section{padding:68px 0}h2{font:800 clamp(28px,4vw,42px)/1.1 Sora,sans-serif;letter-spacing:-.03em;margin:0 0 12px}.sub{color:var(--mut);max-width:40em;margin:0 0 34px;font-size:17px}
+.day{display:grid;grid-template-columns:1fr 1fr;gap:16px}.blk{border-radius:var(--r);padding:28px;border:1px solid var(--line);background:var(--bg2);position:relative;overflow:hidden}
+.blk .t{font:800 54px/1 Sora,sans-serif;letter-spacing:-.04em;color:var(--lime)}.blk h3{font:700 22px Sora,sans-serif;margin:10px 0 8px}.blk p{margin:0;color:var(--mut)}
+.plus{display:grid;place-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.c{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:24px}.c .i{width:44px;height:44px;border-radius:12px;background:var(--bg3);display:grid;place-items:center;font-size:22px;margin-bottom:14px}.c b{display:block;font:700 18px Sora,sans-serif;margin-bottom:6px}.c p{margin:0;color:var(--mut);font-size:15.5px}
+.cg{display:flex;gap:10px;flex-wrap:wrap}.p{padding:11px 20px;border-radius:999px;border:1px solid #2a3846;font-weight:600}.p.on{background:var(--lime);color:#0B0F14;border-color:var(--lime)}.p small{opacity:.7;font-weight:500}
+.faq details{border-top:1px solid var(--line);padding:18px 0}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font:700 18px Sora,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary:after{content:"+";color:var(--lime);font-size:24px;line-height:1}.faq details[open] summary:after{content:"–"}.faq p{color:var(--mut);margin:10px 0 0;max-width:46em}
+.fin{text-align:center;border-radius:28px;padding:56px 24px;background:radial-gradient(80% 120% at 50% 0%,#20310b,#0f1a08 70%);border:1px solid #2c3f12}
+footer{padding:30px 0 90px;color:var(--mut);font-size:13.5px;text-align:center}
+.who{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:34px}.ph{width:112px;height:112px;border-radius:28px;background:linear-gradient(135deg,#C6F432,#8FBF14);color:#0B0F14;display:grid;place-items:center;font:800 40px Sora,sans-serif;letter-spacing:-.04em}
+.gar{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;border-radius:28px;padding:34px;background:linear-gradient(135deg,#17220a,#0f1a08);border:1px solid #2c3f12}.sel{width:104px;height:104px;border-radius:50%;border:3px solid var(--lime);display:grid;place-content:center;text-align:center;font:800 40px/1 Sora,sans-serif;color:var(--lime)}.sel small{font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.bar{display:none}
+@media(max-width:860px){.who,.gar{grid-template-columns:1fr;padding:26px}.ph,.sel{width:84px;height:84px}.top .cta{display:none}.hg{grid-template-columns:1fr;gap:34px}.day{grid-template-columns:1fr}.art{transform:none}.fl{position:relative;right:auto;bottom:auto;transform:none;width:100%;margin-top:12px}section{padding:48px 0}
+ .bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,15,20,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.bar .btn{width:100%}}
 </style></head><body>
-<div class="w">
-<header><div class="logo">buscador<i>.</i> <span style="font-weight:600;font-size:15px;color:var(--mut)">da aprovação</span></div><a class="btn o" href="./" style="height:40px;font-size:14px">Entrar</a></header>
-<div class="hero">
- <div class="kick">Para concursos de carreira policial e jurídica</div>
- <h1>Estude pelo <em>edital</em>, não no escuro.</h1>
- <p class="lead">Questões, lei seca e jurisprudência no mesmo lugar. Você escolhe o cargo, a plataforma monta a rota a partir do edital e diz o que estudar hoje.</p>
- <div class="row"><a class="btn" id="cta" href="#contato">Quero entrar</a><a class="btn o" href="#como">Como funciona</a></div>
- <div class="mock" aria-label="Exemplo da rota"><div class="r"><span>Plano de hoje · dia 3</span><b>Soldado PM-MG</b></div><div class="r"><span>📖 Ler a teoria</span><span>2 resumos</span></div><div class="r"><span>⚖ Lei seca</span><span>artigos do tópico</span></div><div class="r"><span>📝 Questões</span><span>10 do tópico</span></div></div>
-</div>
-<section id="como"><h2>Tudo integrado, do edital ao artigo</h2><p class="sub">Você não precisa abrir cinco sites e uma planilha. Cada tópico do edital leva ao que importa.</p>
- <div class="g3">
-  <div class="c"><div class="ic">🧭</div><b>Rota pelo edital</b><p>Cada meta cita os itens do edital que ela cobre, com teoria, lei e questões do mesmo assunto.</p></div>
-  <div class="c"><div class="ic">⚖️</div><b>Lei seca com jurisprudência</b><p>Dentro do artigo você abre os julgados ligados a ele e as questões sobre ele, com etiquetas de conferência.</p></div>
-  <div class="c"><div class="ic">📝</div><b>Questões e simulados</b><p>Banco por matéria e assunto, caderno de erros, simulado cronometrado e ranking do cargo.</p></div>
-  <div class="c"><div class="ic">🔁</div><b>Revisão espaçada</b><p>Os assuntos voltam no tempo certo e o painel mostra onde você está mais fraco.</p></div>
- </div></section>
-<section><h2>Como começa</h2><p class="sub">Em poucos minutos você já sabe o que estudar.</p>
- <div class="g3"><div class="c"><div class="n">1</div><b>Escolha o cargo</b><p>A rota é montada pelo edital.</p></div><div class="c"><div class="n">2</div><b>Cumpra a meta do dia</b><p>Teoria, lei seca e questões do tópico.</p></div><div class="c"><div class="n">3</div><b>Veja onde reforçar</b><p>Desempenho por tópico do edital e simulados.</p></div></div></section>
-<section><h2>Cargos</h2><p class="sub">Vendido por cargo, para você estudar só o que cai.</p>
+<svg width="0" height="0" style="position:absolute"><symbol id="m" viewBox="0 0 64 64"><path d="M49 17 A22 22 0 1 0 54 34 L36 34" fill="none" stroke="#C6F432" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33 L30 39 L42 25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="top"><div class="w"><a class="lg" href="#"><svg><use href="#m"/></svg><span><b>jg<i style="color:#C6F432;font-style:normal">.</i> concursos</b><small>Buscador da Aprovação</small></span></a><div class="row"><a class="btn o s" href="./">Entrar</a><a class="btn s cta" href="#contato">Quero entrar</a></div></div></div>
+
+<main>
+<div class="hero"><div class="w hg">
+ <div>
+  <span class="k">⚡ O método de quem passou em vários concursos, e rápido</span>
+  <h1>Aprovado em 5 concursos aos 22 anos. Agora o <em>método</em> é seu.</h1>
+  <p class="lead">O <b style="color:#fff">Buscador da Aprovação</b> reúne lei seca, jurisprudência e questões no mesmo artigo e entrega a meta do dia pelo edital do seu cargo. É o método da JG Concursos, criado por quem passou em 5 concursos públicos aos 22 anos, incluindo um 1º lugar geral.</p>
+  <div class="row"><a class="btn cta" href="#contato">Quero começar hoje</a><a class="btn o" href="#dia">Ver como é o dia</a></div>
+  <p class="note">✓ 7 dias para testar e cancelar, sem burocracia.</p>
+ </div>
+ <div class="stage">
+  <div class="art" aria-label="Exemplo de artigo na plataforma"><div class="tag"><span>Exemplo · Constituição Federal</span><span>✓ estudado</span></div>
+   <p><b class="n">Art. 5º</b> Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no País a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade, nos termos seguintes:</p>
+   <div class="chips"><span class="chip j">⚖ Jurisprudência</span><span class="chip">❓ Questões</span><span class="chip e">Etiqueta de conferência</span></div></div>
+  <div class="fl"><small>Ao abrir o ⚖</small><b>Os julgados ligados a este artigo, com tribunal, tese e o link da fonte.</b>Sem caçar em outro site.</div>
+ </div>
+</div></div>
+
+<section><div class="w"><h2>O problema não é falta de material.</h2><p class="sub">É perder horas pulando de lugar em lugar. A lei seca está em um site, a jurisprudência em outro, as questões em outro, e o edital numa aba esquecida. No fim do dia você estudou muito e não sabe se estudou o que cai.</p>
+ <div class="g"><div class="c"><div class="i">😵</div><b>Sem direção</b><p>Você decide sozinho o que estudar e nunca tem certeza de que cobriu o edital.</p></div><div class="c"><div class="i">🔀</div><b>Tudo espalhado</b><p>Lei, julgado e questão ficam em ferramentas diferentes, e você perde tempo montando o seu próprio método.</p></div><div class="c"><div class="i">🕳️</div><b>Erro que se repete</b><p>Sem caderno de erros e revisão no tempo certo, a mesma questão errada volta na prova.</p></div></div>
+ <p class="sub" style="margin:26px 0 0;color:var(--ink);font-weight:600">O Buscador resolve isso: um lugar só, uma meta por dia, tudo ligado ao seu edital.</p></div></section>
+
+<section><div class="w"><div class="who"><div class="ph" aria-hidden="true">JV</div><div><span class="k">Quem está por trás</span><h2 style="margin-top:8px">João Victor Guimarães</h2><p class="sub" style="margin-bottom:16px">Aprovado em <b style="color:#fff">5 concursos públicos aos 22 anos</b>, incluindo <b style="color:#fff">1º lugar geral no CFSD PMMG 2025</b>.</p><p class="sub" style="margin:0">O Buscador da Aprovação é o primeiro produto da JG Concursos. Você estuda dentro de uma plataforma feita por quem passou por esse caminho, e não por um site genérico de questões.</p></div></div></div></section>
+
+<section id="dia"><div class="w"><h2>Você só precisa cumprir a meta do dia.</h2><p class="sub">A plataforma monta o plano a partir do edital do seu cargo. São no mínimo 2 horas por dia, e você sempre sabe o que fazer ao abrir o site.</p>
+ <div class="day"><div class="blk"><div class="t">1h</div><h3>Leitura</h3><p>Lei seca do tópico do edital, com os julgados abertos dentro de cada artigo.</p></div><div class="blk"><div class="t">1h</div><h3>Questões</h3><p>Questões do mesmo tópico, com caderno de erros para refazer o que você errou.</p></div></div></div></section>
+
+<section><div class="w"><h2>Tudo o que você usa na hora de estudar.</h2><p class="sub">Ferramentas para quem já tem a base e quer treinar lei, julgado e questão sem perder tempo.</p>
+ <div class="g">
+  <div class="c"><div class="i">⚖️</div><b>Lei seca com jurisprudência no artigo</b><p>Botão ⚖ ao lado do artigo abre os julgados que o interpretam. Etiquetas mostram quando há ressalva.</p></div>
+  <div class="c"><div class="i">🧭</div><b>Meta do dia pelo edital</b><p>Cada meta cita os itens do edital que cobre. Você sabe por que está estudando aquilo.</p></div>
+  <div class="c"><div class="i">📝</div><b>Questões por assunto</b><p>Resolva por matéria, tópico, banca e ano. Cada artigo tem o botão ❓ com as questões dele.</p></div>
+  <div class="c"><div class="i">📓</div><b>Caderno de erros</b><p>Tudo o que você errou volta para ser refeito, no momento certo.</p></div>
+  <div class="c"><div class="i">⏱</div><b>Simulado e ranking do cargo</b><p>Simulado cronometrado só com as matérias do seu cargo e ranking entre os alunos.</p></div>
+  <div class="c"><div class="i">📊</div><b>Desempenho por tópico do edital</b><p>Veja em quais itens você está fraco e reforce primeiro onde dói.</p></div>
+ </div></div></section>
+
+<section><div class="w"><h2>Uma rota para cada cargo.</h2><p class="sub">Você informa o cargo e estuda só o que o seu edital cobra.</p>
  <div class="cg"><span class="p on">Soldado PM-MG <small>· disponível</small></span><span class="p">Oficial PM <small>· em breve</small></span><span class="p">Técnico Judiciário <small>· em breve</small></span><span class="p">Analista Judiciário <small>· em breve</small></span><span class="p">Técnico Legislativo <small>· em breve</small></span><span class="p">Oficial Investigador PC <small>· em breve</small></span></div>
- <p class="sub" style="margin-top:14px">No Soldado PM-MG as matérias de Língua Portuguesa e Noções de Direito já estão no site. As demais matérias do edital entram nas próximas atualizações.</p></section>
-<section><div class="gar"><h2>7 dias para decidir</h2><p class="sub" style="margin:0 auto 18px">Você tem 7 dias para testar e cancelar. Nesse período ficam liberadas as metas da primeira semana. Depois, libera toda a rota.</p><a class="btn" href="#contato">Quero entrar</a></div></section>
-<section id="contato" style="text-align:center"><h2>Vamos começar?</h2><p class="sub" style="margin:0 auto 18px">Fale com o mentor para liberar seu acesso.</p><a class="btn" id="cta2" href="#contato" aria-disabled="true">Chamar no WhatsApp</a></section>
-<footer>Buscador da Aprovação · plataforma de estudos. Não é afiliada a bancas ou órgãos.</footer>
-</div>
+ <p class="note" style="max-width:40em">Cada cargo mostra no site o que já está disponível. Novos cargos e matérias entram nas próximas atualizações.</p></div></section>
+
+<section><div class="w"><div class="gar"><div class="sel">7<small>dias</small></div><div><h2 style="margin-bottom:8px">Teste sem risco.</h2><p class="sub" style="margin:0">Você tem 7 dias para entrar, cumprir as metas da primeira semana e decidir. Se não for para você, cancela. Depois disso, libera toda a rota do seu cargo.</p></div></div></div></section>
+
+<section><div class="w faq"><h2>Perguntas rápidas</h2><p class="sub">Antes de entrar.</p>
+ <details><summary>Serve para quem está começando do zero?</summary><p>O foco é quem já tem a base e quer treinar lei seca, jurisprudência e questões num só lugar. Não é um curso com videoaulas.</p></details>
+ <details><summary>Como funcionam os 7 dias?</summary><p>Você tem 7 dias para testar e cancelar. Nesse período ficam liberadas as metas da primeira semana. Depois, libera toda a rota do seu cargo.</p></details>
+ <details><summary>Funciona no celular?</summary><p>Sim. Você pode instalar na tela inicial do celular e estudar em qualquer aparelho. Suas marcações ficam salvas na sua conta.</p></details>
+ <details><summary>Tem todas as matérias do edital?</summary><p>Ainda não. Estamos adicionando as matérias aos poucos. Cada cargo mostra no site o que já está disponível.</p></details></div></section>
+
+<section id="contato"><div class="w"><div class="fin"><h2>Comece a cumprir a meta hoje.</h2><p class="sub" style="margin:0 auto 26px">Quanto antes você entra, mais dias de estudo organizado até a sua prova. Fale com a nossa equipe e libere o seu acesso.</p><a class="btn cta" href="#contato" aria-disabled="true">Falar com a nossa equipe</a></div></div></section>
+</main>
+<footer><div class="w">JG Concursos · Buscador da Aprovação. Plataforma de estudos. Não é afiliada a bancas nem a órgãos públicos.</div></footer>
+<div class="bar"><a class="btn cta" href="#contato">Quero entrar</a></div>
 <script>
-/* >>> Coloque aqui o seu WhatsApp, só números com DDD (ex.: 5531999999999). Enquanto estiver vazio, o botão fica desativado. <<< */
+/* >>> Coloque aqui o seu WhatsApp, só números com DDD (ex.: 5531999999999). Enquanto estiver vazio, os botões ficam desativados. <<< */
 var WHATSAPP="";
-(function(){if(!WHATSAPP)return;var u="https://wa.me/"+WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent("Olá! Quero conhecer o Buscador da Aprovação.");["cta","cta2"].forEach(function(i){var a=document.getElementById(i);a.href=u;a.removeAttribute("aria-disabled")})})();
+(function(){var u=WHATSAPP?"https://wa.me/"+WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent("Olá! Quero conhecer o Buscador da Aprovação, da JG Concursos."):"";
+ [].forEach.call(document.querySelectorAll(".cta"),function(a){if(u){a.href=u;a.removeAttribute("aria-disabled")}else if(a.closest(".top")||a.closest(".bar")||a.closest(".hero")){a.href="#contato"}});
+ if(u){var f=document.querySelector(".fin .cta");f.href=u;f.removeAttribute("aria-disabled")}})();
 </script></body></html>
