@@ -16,6 +16,13 @@ const padrao = new Function('return ' + idx.slice(idx.indexOf('[', ini), fim))()
 let anterior = { leis: [] };
 try { anterior = JSON.parse(fs.readFileSync('leis.json', 'utf8')); } catch {}
 const antes = Object.fromEntries((anterior.leis || []).map(l => [l.id, l]));
+
+// leis a mais: as que você importou pelo botão "Importar lei do Planalto" e foram exportadas para o leis.json
+// (ids que não estão em LEIS_PADRAO). O robô passa a atualizá-las todo dia, usando o endereço (url) guardado.
+const idsPadrao = new Set(padrao.map(p => p.id));
+const extras = (anterior.leis || []).filter(l => l && l.id && l.url && !idsPadrao.has(l.id)).map(l => ({ id: l.id, nome: l.nome, num: l.num, url: l.url }));
+const lista = padrao.concat(extras);
+console.log(`Leis padrão: ${padrao.length} · leis extras (importadas): ${extras.length} · total: ${lista.length}`);
 const DIA = 864e5;
 
 // o texto da lei pode trazer "Art.&nbsp;1o" ou tags entre "Art." e o número; por isso a checagem ignora entidades e tags
@@ -67,7 +74,7 @@ async function obter(p) {
 
 const saida = [];
 let ok = 0, falhou = 0;
-for (const p of padrao) {
+for (const p of lista) {
   const ant = antes[p.id] || {};
   const lei = { id: p.id, nome: p.nome, num: p.num, url: p.url };
   try {
