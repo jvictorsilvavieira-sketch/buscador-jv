@@ -2,9 +2,9 @@
 // Correção do cliente preso em build antigo: o SW novo assume na hora
 // (skipWaiting + clients.claim), apaga caches de shell antigos e nunca
 // serve app/index/versao.json de cache velho quando há rede.
-const V = 'bjv-v236';
-const BUILD = 235;
-const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'jg-v236.css?v=236', 'jg-v236.js?v=236', 'icons/icon-192.png?v=5', 'icons/icon-512.png?v=5'];
+const V = 'bjv-v237';
+const BUILD = 237;
+const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'jg-v237.css?v=237', 'jg-v237.js?v=237', 'icons/icon-192.png?v=5', 'icons/icon-512.png?v=5'];
 
 self.addEventListener('install', e => {
   // allSettled: um arquivo falhando não pode travar a atualização inteira.
