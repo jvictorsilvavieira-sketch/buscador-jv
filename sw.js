@@ -1,5 +1,5 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v230';
+const V = 'bjv-v231';
 const SHELL = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icons/icon-192.png?v=4', 'icons/icon-512.png?v=4'];
 
 self.addEventListener('install', e => {
