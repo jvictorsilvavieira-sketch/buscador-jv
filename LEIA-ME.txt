@@ -17,5 +17,5 @@ INSTALAR COMO APP
   iPhone/iPad (Safari): Compartilhar > "Adicionar à Tela de Início".
   PC (Chrome/Edge): ícone de instalar na barra de endereço.
 
-BACKUP: o progresso fica salvo em cada aparelho. Use "Exportar backup" e "Importar backup"
-para levar tudo de um aparelho para outro (inclui lei seca estudada e marca-texto).
+PROGRESSO: fica salvo na conta do aluno e sincroniza entre aparelhos pelo login. "Exportar backup" e "Importar backup"
+continuam disponíveis como cópia extra.
