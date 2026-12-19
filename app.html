@@ -8400,6 +8400,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   if (W.__jguUnidade) return; W.__jguUnidade = 1;
   var JG = W.JG245 = W.JG245 || {};
   var CFG = JG.cfg = JG.cfg || {};
+  if (CFG.gemeosAlunos == null) CFG.gemeosAlunos = true; /* Gêmeos da lei liberados para os alunos pelo dono em 19/12 */
 
   function log(e) { try { if (W.console && console.warn) console.warn("[JG246 unidade]", e); } catch (_) {} }
   function safe(fn) { return function () { try { return fn.apply(this, arguments); } catch (e) { log(e); } }; }
