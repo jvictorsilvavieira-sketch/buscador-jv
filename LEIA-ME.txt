@@ -1,21 +1,27 @@
-BUSCADOR JV - pacote para publicar (site + app instalável)
+BUSCADOR DA APROVAÇÃO · ATUALIZAÇÃO v245 (19/12/2026)
 
-Conteúdo
-  index.html            o sistema (jurisprudência + lei seca)
-  manifest.webmanifest, sw.js, icons/   transformam o site em app instalável e offline
-  robo/ e .github/      robô opcional que baixa as leis do Planalto todo dia (GitHub)
+COMO SUBIR (GitHub, repositório buscador-jv)
+1. Envie para a raiz do repositório, substituindo os de mesmo nome:
+   - app.html
+   - sw.js
+   - versao.json (arquivo novo)
+2. NÃO apague conteudo-d6f704c396.bin nem juris-d2525998de.json: continuam os mesmos.
+3. Não suba a pasta sql/ para o GitHub. Ela é só para o Supabase, quando você liberar.
+4. Depois de publicar, abra o site, faça login e confira (teste rápido):
+   - a tela Hoje mostra "Fazer agora" com os dois relógios e, abaixo, "Mais do seu dia" com os blocos de antes;
+   - Aulas: "274 aulas prontas do seu cargo" e o bloco recolhido "Outras matérias";
+   - Lei Seca abre, a busca funciona e aparece o botão "Ouvir";
+   - Questões e Jurisprudência abrem; o cartão "Treino de hoje" abre o desafio relâmpago;
+   - Salvar PDF de uma aula sai com a marca d'água (nome, e-mail mascarado, data e código);
+   - tema escuro e celular (barra de cima e de baixo claras no tema claro).
+   Se algo der errado: em versao.json, coloque o nome do módulo em "off" (ex.: "off": ["ux-hoje"]) e publique; os módulos são "ux-hoje", "ux-estudo", "visual", "atalhos", "foco", "convite" (o visual só sai de todo com "seguro"). Para tudo voltar ao básico: "seguro": true. Para voltar à v244: suba de novo o app.html e o sw.js da v244.
 
-PUBLICAR NO GITHUB PAGES (grátis)
-  1. Crie conta em github.com e um repositório PÚBLICO (ex.: buscador-jv).
-  2. "Add file > Upload files": arraste TODO o conteúdo desta pasta (inclusive .github e robo).
-  3. Settings > Pages > Source: "Deploy from a branch" > main / (root) > Save.
-  4. Seu endereço: https://SEU-USUARIO.github.io/buscador-jv/
-  5. Aba Actions > "Atualizar leis" > Run workflow (baixa as leis; depois roda sozinho todo dia).
+DICA DE SEGURANÇA PARA TESTAR ANTES
+Teste numa cópia em outro repositório do GitHub Pages (grátis), não numa pasta /teste/ do mesmo site: o service worker da pasta de teste pode atrapalhar o site no ar.
 
-INSTALAR COMO APP
-  Android (Chrome): menu ⋮ > "Instalar app".
-  iPhone/iPad (Safari): Compartilhar > "Adicionar à Tela de Início".
-  PC (Chrome/Edge): ícone de instalar na barra de endereço.
-
-PROGRESSO: fica salvo na conta do aluno e sincroniza entre aparelhos pelo login. "Exportar backup" e "Importar backup"
-continuam disponíveis como cópia extra.
+O QUE FICA PARA O SUPABASE (pasta sql/, NADA foi rodado)
+O app funciona normalmente sem estes passos. Cada arquivo explica a ordem, roda em blocos e tem o DESFAZER no fim.
+1. Antes de tudo, no painel: configurar o envio de e-mail (SMTP; sem custo com o Gmail da JG e senha de app). Só depois ligar "Confirm email".
+2. 1-seguranca-7-dias-e-conteudo.sql: blocos C, B e D podem rodar quando você liberar. Bloco A1 também. Os blocos A2 e A3 (7 dias de verdade) só depois de gerar os 2 pacotes de conteúdo, que precisam do código-fonte (jg-fonte). Não rode A2 antes disso.
+3. 2-aparelhos-e-defesa.sql: limite de 2 aparelhos, limites por dia e painel de uso suspeito. Antes, conferir no painel se o banco deixa apagar auth.sessions.
+4. 3-registro-de-erros.sql: tabela de registro de erros (opcional).
