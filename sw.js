@@ -1,5 +1,5 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
-const V = 'bjv-v243';
+const V = 'bjv-v244';
 const DADOS = 'bjv-dados';   // conteudo-<hash>.bin: o nome muda quando o conteúdo muda, então sobrevive às versões
 const BIN = /\/conteudo-[0-9a-f]{8,}\.bin$/, JURIS = /\/juris(-teor)?-[0-9a-f]{8,}\.json$/;
 const ESPERA = 4000;           // rede muito lenta (3G ruim): mostra a cópia guardada após 4 s sem resposta

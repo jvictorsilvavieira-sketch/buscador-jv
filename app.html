@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><script>window.__jvB="243";(function(){var V="243";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var go=function(){location.reload()};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return c!=="bjv-dados"}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<html lang="pt-BR"><head><script>window.__jvB="244";(function(){var V="244";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var go=function(){location.reload()};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return c!=="bjv-dados"}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>try{var __n=performance.getEntriesByType("navigation")[0];if(!__n||__n.type!=="reload")localStorage.setItem("jv_tab","H")}catch(e){}</script><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2596,7 +2596,7 @@ html[data-theme=dark] .v3a-pr,html[data-theme=dark] .v3a-g,html[data-theme=dark]
 if(own===u)return;if(own||(lu&&lu!==u)){["jv_t_done","jv_t_notas","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_q_f","sb_known","sb_del","jv_rota","jv_fc_auto","sb_ph","jv_game","jv_desde","jv_v85","jv_v85m","jv_v84_cel","jv_a_mat","jv_a_last","jv_t_mat","jv_t_last","jv_lei_last","jv_lei_pos","jv_jx_last","jv_tree_off","jv_lfold","jv_tfold","jv_auto_ed","jv_foto","jv_h_meta","jv_v84_rec","jv_v84_pomo","jv_v84_pomo_cfg","jv_tutor","jv_x8","jv_fc_del","jv_theme","jv_meta_lei","lei_fs","jv_aulas","jv_admin"].forEach(function(k){L.removeItem(k)});for(var i=L.length-1;i>=0;i--){var kk=L.key(i);if(/^jv_dica_/.test(kk)||/^jurisprudencia:v1/.test(kk))L.removeItem(kk)}L.setItem("sb_need_wipe","1");try{var ir=indexedDB.open("bjv",1);ir.onupgradeneeded=function(){ir.result.createObjectStore("kv")};ir.onsuccess=function(){var d=ir.result;try{var t=d.transaction("kv","readwrite"),st=t.objectStore("kv");["jurisprudencia:v1","marcas_txt","leis_marcas"].forEach(function(k){st.delete(k)});t.oncomplete=t.onerror=t.onabort=function(){d.close()}}catch(e){d.close()}}}catch(e){}}
 L.setItem("sb_data_uid",u)}catch(e){}})();</script>
 <script>(function(){var a=0;try{if(/[?&]admin=0/.test(location.search))localStorage.removeItem("jv_admin");a=localStorage.getItem("jv_admin")==="1"}catch(e){}if(!a){var st=document.createElement("style");st.id="jvHideAdm";st.textContent="#novo,#pack,#oficial,#exp,#imp,#lImp,#lExp,#lAtual,#edAdmBar,#lStatus,#lDel,.cur-adm,.fq-x,#ovM{display:none!important}";document.head.appendChild(st)}})()</script>
-<body class="pen"><div id="jvbuild" style="position:fixed;left:8px;bottom:3px;z-index:99999;font:600 10px Inter,sans-serif;color:#8a96a3;opacity:.75;pointer-events:none">v243</div>
+<body class="pen"><div id="jvbuild" style="position:fixed;left:8px;bottom:3px;z-index:99999;font:600 10px Inter,sans-serif;color:#8a96a3;opacity:.75;pointer-events:none">v244</div>
 <div id="auth" class="auth" role="dialog" aria-modal="true" aria-labelledby="authT" hidden>
   <div class="auth-card">
     <div class="auth-brand"><span class="mono" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M49 17 A22 22 0 1 0 54 34 L36 34" fill="none" stroke="#7DB2E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33 L30 39 L42 25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b class="wm"><span class="wm-jg">JG</span><span class="wm-c">CONCURSOS</span></b><small>Buscador da Aprovação</small></div></div>
@@ -4325,10 +4325,10 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
  })})();</script>
 <script>/* v243 · com o cronômetro correndo: o tempo aparece no título da aba e a tela do celular/PC não apaga */
 (function(){
- var T0=null,wl=null,last="";
+ var T0=null,wl=null,last="",ultV="",ultT=0;
  function pede(){if(wl||!navigator.wakeLock||document.hidden)return;wl=1;navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){if(wl===l)wl=null})}).catch(function(){wl=null})}
  function solta(){var l=wl;wl=null;if(l&&l.release)l.release().catch(function(){})}
- function tick(){var b=document.getElementById("tToolC"),c=document.getElementById("tToolCt"),run=!!(b&&b.classList.contains("run")),t=run&&c?String(c.textContent||"").replace(/\s+/g," ").trim():"";
+ function tick(){var b=document.getElementById("tToolC"),c=document.getElementById("tToolCt"),run=!!(b&&b.classList.contains("run")),t=run&&c?String(c.textContent||"").replace(/[⏸⏵▶]/g,"").replace(/\s+/g," ").trim():"";if(t!==ultV){ultV=t;ultT=Date.now()}if(c&&/⏸/.test(c.textContent||"")||Date.now()-ultT>2500)run=false;
   if(run&&t){if(T0===null)T0=document.title;var nt=(document.body.classList.contains("pomo-desc")?"☕ ":"⏱ ")+t+" · JG Concursos";if(nt!==last){document.title=nt;last=nt}pede()}
   else if(T0!==null){document.title=T0;T0=null;last="";solta()}}
  setInterval(tick,1000);
