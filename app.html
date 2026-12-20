@@ -71,7 +71,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="247";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="247";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="248";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="248";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2946,7 +2946,7 @@ html[data-theme=dark] .v3a-pr,html[data-theme=dark] .v3a-g,html[data-theme=dark]
 }
 /* ===== fim v245 · camada visual ===== */
 /* v247 · botão Aparelhos (ao lado de Sair) com o texto inteiro */
-html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap;padding:5px 12px;font-size:12px;overflow:visible}
+html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap;padding:5px 12px;font-size:12px;overflow:visible;grid-column:1/-1;justify-self:start;margin:6px 0 2px;color:var(--accent,#1F5FA8);background:var(--surface,#fff);border:1px solid var(--line,#D6E2EE);font-weight:600}html body .side .acct #acctAp:hover{border-color:#7DB2E8}
 
 </style>
 </head>
@@ -6004,8 +6004,9 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     return T(function () {
       var g = D.querySelector('[role="radiogroup"][aria-label="Hoje eu tenho"]');
       if (!g) return false;
-      var s = g.closest("section") || g.parentNode;
-      s.scrollIntoView({ block: "center" });
+      // v248: o bloco do plano é alto; centralizar o bloco inteiro deixava o "Hoje eu tenho" acima da tela
+      try { var y = g.getBoundingClientRect().top + (W.pageYOffset || 0) - Math.min(220, Math.round((W.innerHeight || 800) / 3)); W.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); }
+      catch (e) { g.scrollIntoView({ block: "center" }); }
       var b = g.querySelector('[aria-checked="true"]') || g.querySelector("button,[role=radio]");
       if (b) T(function () { b.focus({ preventScroll: true }); });
       return true;
