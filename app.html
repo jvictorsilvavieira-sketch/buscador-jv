@@ -71,7 +71,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="252";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="252";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="253";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="253";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -10514,7 +10514,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
 })();
 
 }</script>
-<script>/* v252 · ux-aprender.js */if(!(window.jvOff&&window.jvOff("ux-aprender"))){
+<script>/* v253 · ux-aprender.js */if(!(window.jvOff&&window.jvOff("ux-aprender"))){
 /* v252 · ux-aprender.js (inov1-aprendizagem) · aprender e lembrar mais com o que o app já guarda
  * 1) "Seu domínio" na Rota (metacognição; o Painel é só do admin): por matéria, o que está firme, em construção ou frágil
  *    (acerto no banco + itens da Revisar hoje já firmados x a firmar + pontos teimosos), a calibração da certeza
@@ -10530,7 +10530,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   if (W.jvOff && W.jvOff("ux-aprender")) return;
   if (W.__jgaAprender) return; W.__jgaAprender = 1;
   var JG = W.JG245 = W.JG245 || {};
-  var VER = "252.1";
+  var VER = "253.1";
 
   function log(e) { try { if (W.console && console.warn) console.warn("[JG ux-aprender]", e); } catch (_) {} }
   function T(fn, d) { try { return fn(); } catch (e) { log(e); return d; } }
@@ -10653,28 +10653,35 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     }
     return h;
   }
-  var PAINEL = { t: 0, sujo: true };
+  var PAINEL = { t: 0, sujo: true }, SEC = null;
   function painel() {
-    // v252: o Painel é só do admin; o aluno vê o "Seu domínio" na Rota, como mais uma seção depois do edital verticalizado
-    var rn = D.getElementById("rotaN"); if (!rn) return;
-    var sec = D.getElementById("jga-dom-sec"), c = D.getElementById("jga-dom");
-    var secs = $$("details.rn-sec", rn).filter(function (x) { return x.id !== "jga-dom-sec"; }), ult = secs[secs.length - 1] || null;
-    if (!sec || sec.parentNode !== rn || (ult && sec.previousElementSibling !== ult)) {
-      if (sec && sec.parentNode) sec.parentNode.removeChild(sec);
-      sec = D.createElement("details"); sec.id = "jga-dom-sec"; sec.className = "rn-sec"; sec.setAttribute("data-k", "Seu domínio");
-      sec.innerHTML = "<summary>" + (secs.length + 1) + " · Seu domínio</summary><div class=\"rn-box\"></div>";
-      if (PAINEL.aberto) sec.open = true;
-      sec.addEventListener("toggle", function () { PAINEL.aberto = sec.open; if (sec.open) { PAINEL.sujo = true; agenda(); } });
-      if (ult && ult.parentNode === rn) rn.insertBefore(sec, ult.nextSibling); else rn.appendChild(sec);
+    // v252: o Painel é só do admin; o aluno vê o "Seu domínio" na Rota, depois do edital verticalizado.
+    // v253: a seção fica logo abaixo do #rotaN (irmã dele dentro do #viewR), e não dentro dele: o motor da Rota
+    // redesenha o #rotaN inteiro quando acha um filho estranho ali, e isso fazia a seção sumir e voltar (piscar).
+    var rn = D.getElementById("rotaN"); if (!rn || !rn.parentNode) return;
+    var pai = rn.parentNode, n = $$("details.rn-sec", rn).filter(function (x) { return x.id !== "jga-dom-sec"; }).length;
+    var velho = D.getElementById("jga-dom-sec");
+    if (velho && velho !== SEC && velho.parentNode) velho.parentNode.removeChild(velho);
+    if (!SEC) {
+      SEC = D.createElement("details"); SEC.id = "jga-dom-sec"; SEC.className = "rn-sec"; SEC.setAttribute("data-k", "Seu domínio");
+      SEC.innerHTML = "<summary></summary><div class=\"rn-box\"></div>";
+      if (PAINEL.aberto) SEC.open = true;
+      SEC.addEventListener("toggle", function () { PAINEL.aberto = SEC.open; if (SEC.open && (PAINEL.sujo || now() - PAINEL.t > 60000)) agenda(); });
       PAINEL.sujo = true;
     }
-    var box = $(".rn-box", sec) || sec;
+    var sec = SEC, rot = (n + 1) + " · Seu domínio", sm = $("summary", sec);
+    if (sm && sm.textContent !== rot) sm.textContent = rot;
+    if (sec.parentNode !== pai || sec.previousElementSibling !== rn) pai.insertBefore(sec, rn.nextSibling);
+    var box = $(".rn-box", sec) || sec, c = D.getElementById("jga-dom");
     if (!c || c.parentNode !== box) {
       if (c && c.parentNode) c.parentNode.removeChild(c);
       c = D.createElement("section"); c.id = "jga-dom"; c.className = "jga-card jga-emrota"; c.setAttribute("data-jg5", "1"); c.setAttribute("aria-label", "Seu domínio");
       box.appendChild(c); PAINEL.sujo = true;
     }
-    if (PAINEL.sujo || now() - PAINEL.t > 60000 || !c.innerHTML) { c.innerHTML = htmlDominio(); PAINEL.t = now(); PAINEL.sujo = false; }
+    // só redesenha o conteúdo quando algo mudou (ou a cada minuto), e não à toa
+    if (PAINEL.sujo || !c.innerHTML || (sec.open && now() - PAINEL.t > 60000)) {
+      var h = htmlDominio(); if (c.innerHTML !== h) c.innerHTML = h; PAINEL.t = now(); PAINEL.sujo = false;
+    }
   }
 
   /* =====================================================================
@@ -10848,6 +10855,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
       ".jga-jota{font-size:14px;margin:6px 0}",
       ".jga-flo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--h-nav,64px) + 16px);z-index:9980;background:var(--surface,#fff);color:var(--ink,#0F1A26);border:1px solid var(--line,#DDE4EC);border-radius:14px;box-shadow:var(--sh-3,0 18px 48px rgba(15,26,38,.18));padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px);font:500 14px Inter,sans-serif}",
       ".jga-card.jga-emrota{border:0;box-shadow:none;padding:0;margin:0;background:transparent}",
+      "html body #viewR>details#jga-dom-sec{display:block!important;max-width:980px;margin:6px 0 10px;box-sizing:border-box}",
       "h3.jga-real{background:var(--accent-soft,#EEF5FD);border-radius:8px;transition:background .3s}",
       "@media (prefers-reduced-motion:reduce){.jga-card *,.jga-fl *{transition:none!important;animation:none!important}}",
       "@media print{.jga-card,.jga-fl,.jga-flo,.jga-flbt{display:none!important}}"
