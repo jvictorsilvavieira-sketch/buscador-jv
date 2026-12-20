@@ -22,6 +22,8 @@ W.jvOff=function(n){if(W.jvSeguro())return true;var o=off();return!!(o.off&&o.of
 /* lista única das chaves novas (sincronizam por login e saem na troca de conta) e das técnicas (só do aparelho) */
 window.JV_CHAVES={novas:["jv_ux","jv_rv","jv_ret","jv_met","jv_un","jv_sim","jv_ouvir","jv_seg","jv_gemeos"],limpar:["jv_err","jv_err_d","jv_err_off","jv_carimbo","jv_pdf_dia","jv_skew","jv_ck","jv_uso6"],
  nunca:/^(jv_admin|jv_ck|jv_acesso|jv_build|jv_build_rl|jv_err|jv_err_d|jv_err_off|jv_dev|jv_skew|jv_disp|jv_carimbo|jv_pdf_dia|jv_off|jv_min_rl|jv_tab)$/};
+/* v254 · recomeço do zero: repete a limpeza logo na abertura seguinte (algum módulo pode ter gravado de novo ao fechar a página) */
+try{(function(){var L=localStorage,p=null;for(var i=0;i<L.length;i++){var k=L.key(i);if(/^sb_rz_pend:/.test(k)){p=k;break}}if(!p)return;var o=JSON.parse(L.getItem(p)||"{}")||{};(o.k||[]).forEach(function(k){L.removeItem(k)});(o.l||[]).forEach(function(x){if(x&&x[0])L.setItem(x[0],x[1])});try{sessionStorage.removeItem("jv_ux_p");sessionStorage.removeItem("jv_ux_s")}catch(e){}L.removeItem(p)})()}catch(e){}
 /* relógio corrigido pela hora do servidor (jv_skew vem do updated_at que o Supabase devolve ao salvar) */
 W.JV_T=function(){var s=0;try{s=+localStorage.getItem("jv_skew")||0}catch(e){}if(!(Math.abs(s)<=864e5))s=0;return Date.now()+s};
 /* ---- junção item a item (JG245) ----
@@ -71,7 +73,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="253";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="253";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="254";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="254";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -4550,6 +4552,8 @@ async function sbSync(forca){
   /* v243 · economia de cota: primeiro só as datas; o conteúdo (v) só das chaves que mudaram em outro aparelho */
   var hd=await sbAuthReq("/rest/v1/user_data?select=k,updated_at&user_id=eq."+uid),rem={},L={},need=[];
   hd.forEach(function(r){rem[r.k]={t:Date.parse(r.updated_at),nv:1}});
+  /* v254 · a conta recomeçou do zero em outro aparelho: limpa este antes de juntar (senão a junção traria tudo de volta) */
+  var rzm=await rzVe(uid,rem.prefs,mt.prefs);if(rzm){SBS.busy=false;sbStatus("Recomeçando do zero…");rzAplica(rzm,uid);return}
   for(var i0=0;i0<SB_KEYS.length;i0++){var k0=SB_KEYS[i0],r0=rem[k0],m0=mt[k0];L[k0]=await sbLocal(k0);if(L[k0]==null){delete L[k0];continue}/* v249 (ag6) · chave que este aparelho ainda não sabe ler (flashcards antes do motor abrir) fica para a próxima: não sobe, não aplica, não avança a marca */
    if(r0&&(!m0||r0.t>m0.t||(sbEmpty(k0,L[k0])&&sbH(L[k0])!==m0.h)))need.push(k0)}
   if(need.length){var rows=await sbAuthReq("/rest/v1/user_data?select=k,v,updated_at&user_id=eq."+uid+"&k=in.("+need.join(",")+")");
@@ -4633,6 +4637,61 @@ async function sbOut(){
   try{localStorage.removeItem("sb_meta:"+SBS.s.uid)}catch(e){}}
  /* v245 · libera a vaga do aparelho (só com o SQL de defesa) e encerra a sessão também no servidor */if(SBS.s&&JVSEG.on===true)try{await Promise.race([sbAuthReq("/rest/v1/rpc/aparelho_sair_este",{m:"POST",b:{p_disp:jvDispId()}}),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}try{var at0=SBS.s&&SBS.s.access_token;if(at0)fetch(SB_URL+"/auth/v1/logout?scope=local",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,Authorization:"Bearer "+at0}}).catch(function(){})}catch(e){}
  var wp=sbWipe();sbSaveS(null);sbLW("sb_last_uid",null);try{localStorage.removeItem("sb_data_uid");localStorage.removeItem("jv_admin");localStorage.removeItem("jv_ck");localStorage.removeItem("jv_acesso")}catch(e){}await Promise.all([wp,jvKApaga()]);await new Promise(function(r){setTimeout(r,300)});["jv_game","jv_desde","jv_rota","jv_t_done","jv_q"].concat((window.JV_CHAVES&&JV_CHAVES.novas)||[]).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()}
+/* v254 · Recomeçar do zero: o aluno apaga o próprio progresso na conta e em todos os aparelhos (conta, assinatura, cargo, meta e preferências ficam).
+   Como: grava na conta (linha "prefs") a marca "_rz" {t, c}; cada aparelho, ao ver uma marca mais nova que a sua (sb_rz:<uid>), limpa o progresso local
+   ANTES de juntar qualquer coisa e recarrega. Sem a marca, a junção da sincronização (que nunca apaga) traria tudo de volta do outro aparelho. */
+var RZ={ult:0,c0:false,vai:false},
+ RZ_LS=["jv_t_done","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_rota","jv_fc_auto","jv_game","jv_rv","jv_met","jv_ret","jv_un","jv_sim","jv_gemeos","jv_x8","jv_tutor","jv_meta_lei","jv_v84_rec","jv_v84_pomo","jv_a_last","jv_t_last","jv_lei_last","jv_lei_pos","jv_jx_last","jv_t_open","jv_a_mat","jv_t_mat"],
+ RZ_LS_C=["jv_t_notas","jv_v85m","jv_fc_del"],
+ RZ_SB=["teoria_done","teoria_plano","teoria_cron","questoes","rota","flash"],
+ RZ_SB_C=["teoria_notas","leis_marcas","marcas_txt","fc_meus"];
+function rzMarca(u){return +(localStorage.getItem("sb_rz:"+u))||0}
+/* o que fica de chaves mistas: no jv_ux só a meta; no jv_v85 o cargo, o plano (horas por dia) e a banca */
+function rzLimpa(k,raw,t){var o=null;try{o=JSON.parse(raw)}catch(e){}if(!o||typeof o!=="object")return null;var r;
+ if(k==="jv_ux"){r={v:1,_t:t};if(o.meta)r.meta=o.meta}
+ else if(k==="jv_v85"){r={};["cargo","plano","bancaPasso","bancaVista"].forEach(function(x){if(o[x]!==undefined)r[x]=o[x]})}
+ else return null;return JSON.stringify(r)}
+function rzChavesLS(c){return RZ_LS.concat(c?RZ_LS_C:[])}
+/* limpa só este aparelho (o servidor já está limpo). A lista também fica em "sb_rz_pend:<uid>" e o 1º script repete a limpeza
+   na abertura seguinte: algum módulo pode gravar de novo o que tinha na memória ao fechar a página */
+function rzLocal(t,c,u,extra){window.__jvWiping=true;var ps=[],ks=rzChavesLS(c),l=[];
+ try{ks.forEach(function(k){localStorage.removeItem(k)});
+  ["jv_ux","jv_v85"].forEach(function(k){var raw=localStorage.getItem(k);if(raw==null)return;var x=rzLimpa(k,raw,t);if(x==null)localStorage.removeItem(k);else{localStorage.setItem(k,x);l.push([k,x])}});
+  (extra||[]).forEach(function(x){localStorage.setItem(x[0],x[1]);l.push(x)});
+  try{["jv_ux_p","jv_ux_s"].forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}
+  var ph=sbLS("sb_ph",null);if(ph){ks.concat(["jv_ux","jv_v85"]).forEach(function(k){delete ph[k]});sbLW("sb_ph",ph)}
+  localStorage.removeItem("sb_meta:"+u);localStorage.setItem("sb_rz_pend:"+u,JSON.stringify({k:ks.filter(function(k){return!l.some(function(x){return x[0]===k})}),l:l}))}catch(e){}
+ if(c){if(window.FC&&FC.clearAll)ps.push(FC.clearAll().catch(function(){}));ps.push(sbApply("leis_marcas",{}).catch(function(){}),sbApply("marcas_txt",{}).catch(function(){}))}
+ else ps.push(rzFcNovos(t));
+ try{localStorage.setItem("sb_rz:"+u,String(t))}catch(e){}
+ return Promise.all(ps).catch(function(){})}
+/* flashcards que o aluno criou continuam, mas voltam como novos (sem revisão atrasada) */
+function rzFcNovos(t){var F=window.FC;if(!F||typeof F.all!=="function"||typeof F.putRaw!=="function")return Promise.resolve();
+ return Promise.resolve().then(function(){return F.all()}).then(function(l){var ps=[];(l||[]).forEach(function(x){if(!x||!x.id)return;var y=Object.assign({},x),mud=false;["n","iv","ok","due","dueT","last","ef","rep","lapsos"].forEach(function(k){if(k in y){delete y[k];mud=true}});if(mud){y.u=t;ps.push(F.putRaw(y))}});return Promise.all(ps)}).then(function(){FCC.v=-1},function(){})}
+/* consulta só a marca (poucos bytes): user_data.prefs -> _rz */
+function rzConsulta(u){return sbAuthReq("/rest/v1/user_data?select=rz:v->_rz&user_id=eq."+u+"&k=eq.prefs").then(function(r){var x=r&&r[0]&&r[0].rz,o=null;if(!x||typeof x.v!=="string")return null;try{o=JSON.parse(x.v)}catch(e){}if(!o||!(+o.t>0))return null;return{t:+o.t,c:o.c?1:0}})}
+function rzNova(u,m){return m&&m.t>rzMarca(u)?m:null}
+function rzAplica(m,u){if(RZ.vai)return;RZ.vai=true;rzLocal(m.t,m.c,u).then(function(){try{if(window.jvLog)jvLog("rz","recomeço aplicado neste aparelho")}catch(e){}location.reload()})}
+/* antes de juntar (sbSync) e antes de gravar o XP (game_state): a conta recomeçou em outro aparelho? */
+function rzVe(u,rp,mp){if(window.jvOff&&jvOff("recomeco"))return Promise.resolve(null);if(RZ.c0&&rp&&mp&&!(rp.t>mp.t))return Promise.resolve(null);if(!rp&&RZ.c0)return Promise.resolve(null);RZ.c0=true;RZ.ult=Date.now();
+ return rzConsulta(u).then(function(m){return rzNova(u,m)},function(){return null})}
+function rzPorta(){var s=SBS.s;if(!s||(window.jvOff&&jvOff("recomeco")))return Promise.resolve();if(RZ.vai)return new Promise(function(){});if(Date.now()-RZ.ult<60000)return Promise.resolve();RZ.ult=Date.now();
+ return rzConsulta(s.uid).then(function(m){m=rzNova(s.uid,m);if(m){rzAplica(m,s.uid);return new Promise(function(){})}},function(){})}
+/* o aluno pediu: limpa a conta (linhas do progresso, XP e marca) e depois este aparelho */
+async function rzRecomeca(c){c=!!c;if(!SBS.s)throw new Error("sem conta");if(navigator.onLine===false)throw new Error("sem internet");if(RZ.vai)throw new Error("em andamento");
+ for(var w=0;SBS.busy&&w<75;w++)await new Promise(function(r){setTimeout(r,200)});
+ var u=SBS.s.uid,t=Math.max(Date.now()+(+localStorage.getItem("jv_skew")||0),rzMarca(u)+1);RZ.vai=true;window.__jvWiping=true;
+ try{var rp=await sbAuthReq("/rest/v1/user_data?select=v&user_id=eq."+u+"&k=eq.prefs"),pr=sbMerge("prefs",(rp&&rp[0]&&rp[0].v)||{},sbPrefBuild());
+  rzChavesLS(c).forEach(function(k){delete pr[k]});["jv_ux","jv_v85"].forEach(function(k){if(!pr[k])return;var l=rzLimpa(k,pr[k].v,t);if(l==null)delete pr[k];else pr[k]={v:l,t:t}});
+  pr._rz={v:JSON.stringify({t:t,c:c?1:0}),t:t};
+  var rows=[{user_id:u,k:"prefs",v:pr}];RZ_SB.concat(c?RZ_SB_C:[]).forEach(function(k){rows.push({user_id:u,k:k,v:{}})});
+  if(!c){await rzFcNovos(t);var fl=await fcLocal();if(fl&&!sbEmpty("fc_meus",fl))rows.push({user_id:u,k:"fc_meus",v:fl})}
+  await sbAuthReq("/rest/v1/user_data?on_conflict=user_id,k",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},b:rows});
+  /* XP: o motor junta pelo maior valor, então a conta recebe um estado novo (o mesmo de quem acabou de entrar) */
+  var g={v:1,xp:0,tit:["Aprendiz"],seq:{dias:0,maior:0,prot:0,ult:"",ok:false},dia:{d:"",xp:0,foco:0,itens:0,ac:0,er:0},cb:{},mod:{},aviso:false,t:t,dx:{},xb:0,xpMax:0};
+  await sbAuthReq("/rest/v1/game_state?on_conflict=uid",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},b:{uid:u,dados:g,atualizado:new Date().toISOString()}}).catch(function(){});
+ }catch(e){RZ.vai=false;window.__jvWiping=false;throw e}
+ await rzLocal(t,c,u,[["jv_game",JSON.stringify(g)]]);return true}
 function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorage.removeItem("sb_need_wipe");sbWipe();window.__jvWiping=false}}catch(e){}
  $("authSw").onclick=function(){sbAuthShow(SBS.mode==="in"?"up":"in")};
  $("authRec").onclick=function(){sbAuthShow("rec")};
@@ -4654,7 +4713,7 @@ function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorag
  addEventListener("online",function(){SBS.falhas=0;SBS.prox=0;sbSync(true)});
  /* v243 · outra aba renovou o token, saiu ou trocou de conta */
  addEventListener("storage",function(e){if(e.key!=="sb_session")return;var n=null;try{n=JSON.parse(e.newValue||"null")}catch(x){}if(!n){if(SBS.s)location.reload();return}if(!SBS.s){if(!SBS.rec)location.reload();return}if(n.uid!==SBS.s.uid){location.reload();return}SBS.s=n});
- window.__sb={rest:function(p,o){return sbAuthReq(p,o)},sync:sbSync,dirty:sbDirty,state:function(){return SBS}};
+ window.__sb={rest:function(p,o){/* v254 · antes de gravar o XP, confere se a conta recomeçou em outro aparelho */if(o&&o.m==="POST"&&/^\/rest\/v1\/game_state/.test(p))return rzPorta().then(function(){return sbAuthReq(p,o)});return sbAuthReq(p,o)},sync:sbSync,dirty:sbDirty,state:function(){return SBS},recomeca:rzRecomeca,rzMarca:function(){return SBS.s?rzMarca(SBS.s.uid):0}};
  /* v245 · salvar antes de recarregar/atualizar; JG245.salvar pede um envio logo (respeita o intervalo de 15 s e a espera depois de falha) */
  window.jvSalvaTudo=function(){try{flushSave()}catch(e){}try{sbFlush()}catch(e){}};window.jvSalvaJa=function(){try{flushSave()}catch(e){}SBS.at=0;try{sbSync()}catch(e){}};
  window.__jvSyncLogo=function(){clearTimeout(SBS.lt);SBS.lt=setTimeout(function(){try{sbTick()}catch(e){}},1500)};window.jvLogEnvia=jvLogEnvia}
@@ -10876,6 +10935,199 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 
   JG.aprender = { versao: VER, dados: dados, situacao: situacao, fecheELembre: flAbrir, _int: { painel: painel, botaoLeitor: botaoLeitor, topicos: topicos, flOferta: flOferta, passada: passada } };
+})();
+
+}</script>
+<script>/* v254 · ux-recomeco.js */if(!(window.jvOff&&window.jvOff("recomeco"))){
+/* v254 · Recomeçar do zero · Buscador da Aprovação (JG Concursos)
+ * - Botão "Recomeçar do zero" no fim da Rota (tela do aluno; o Painel é só do admin).
+ * - Oferta na tela Hoje quando o estudo parou e as revisões acumularam:
+ *   14 dias ou mais sem estudar E 40 ou mais revisões vencidas (ou 30 dias ou mais E 15 ou mais revisões).
+ *   "Continuar de onde parei" esconde por 7 dias (lembrete jv_dica_recomeco, que vai junto com a conta).
+ * - Confirmação forte: lista do que apaga e do que fica, opção de apagar também o que o aluno criou, e digitar RECOMEÇAR.
+ * - Quem apaga de verdade é o core (window.__sb.recomeca): limpa a conta, o XP e marca a conta para os outros aparelhos se limparem.
+ * Desligável: versao.json off:["recomeco"].
+ */
+(function () {
+  "use strict";
+  var W = window, D = document;
+  if (W.JGRecomeco) return;
+  var VER = "254.1", DICA = "jv_dica_recomeco", REGRA = { d1: 14, r1: 40, d2: 30, r2: 15, soneca: 7 };
+  function log(e) { try { if (W.console && console.warn) console.warn("[JG recomeço]", e); } catch (_) {} }
+  function T(fn, d) { try { return fn(); } catch (e) { log(e); return d; } }
+  function off() { return T(function () { return !!(W.jvOff && W.jvOff("recomeco")); }, false); }
+  function $(s, r) { try { return (r || D).querySelector(s); } catch (e) { return null; } }
+  function obj(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : null; }
+  function lsJ(k) { return T(function () { var v = W.localStorage.getItem(k); return v ? JSON.parse(v) : null; }, null); }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function now() { return T(function () { return W.JGRecomeco && W.JGRecomeco._now ? W.JGRecomeco._now() : Date.now(); }, Date.now()); }
+  function dia(ms) { var d = new Date(ms == null ? now() : ms); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function difDias(a, b) { var x = a.split("-"), y = b.split("-"); return Math.round((new Date(+y[0], y[1] - 1, +y[2]) - new Date(+x[0], x[1] - 1, +x[2])) / 864e5); }
+  function sem(s) { return String(s || "").normalize ? String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s || ""); }
+  function conta() { return T(function () { var s = W.__sb && W.__sb.state && W.__sb.state(); return s && s.s && s.s.uid ? s.s : null; }, null); }
+
+  /* ---------- quanto acumulou ---------- */
+  function ultimoEstudo() {
+    var hj = dia(), best = null;
+    function v(d) { if (typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && d <= hj && (!best || d > best)) best = d; }
+    var ux = obj(lsJ("jv_ux")) || {}, dd = obj(ux.d) || {};
+    Object.keys(dd).forEach(function (d) { var t = 0, x = obj(dd[d]) || {}; Object.keys(x).forEach(function (k) { if (Array.isArray(x[k])) t += (+x[k][0] || 0) + (+x[k][1] || 0); }); if (t >= 120) v(d); });
+    var q = obj(lsJ("jv_q")) || {}, qd = obj(q._d) || {};
+    Object.keys(qd).forEach(function (d) { if (Array.isArray(qd[d]) && +qd[d][0] > 0) v(d); });
+    T(function () { var g = W.JG && W.JG.estado && W.JG.estado(); if (g && g.seq) v(g.seq.ult); });
+    return best;
+  }
+  function revisoesVencidas() {
+    var n = T(function () { return W.JG245 && typeof W.JG245.rvVencidas === "function" ? W.JG245.rvVencidas(dia()) : null; }, null);
+    return typeof n === "number" && n >= 0 ? n : 0;
+  }
+  function acumulo() {
+    var ult = ultimoEstudo(); if (!ult) return null;
+    var dias = difDias(ult, dia()), rv = revisoesVencidas();
+    var ok = (dias >= REGRA.d1 && rv >= REGRA.r1) || (dias >= REGRA.d2 && rv >= REGRA.r2);
+    return { dias: dias, rv: rv, ok: ok };
+  }
+  function soneca() { var d = T(function () { return W.localStorage.getItem(DICA); }, null); return d && /^\d{4}-\d\d-\d\d$/.test(d) && difDias(d, dia()) < REGRA.soneca; }
+
+  /* ---------- estilo ---------- */
+  function estilo() {
+    if (D.getElementById("jgr-css")) return;
+    var s = D.createElement("style"); s.id = "jgr-css";
+    s.textContent = [
+      "html body #viewR>#jgr-rec{display:flex!important;max-width:980px;box-sizing:border-box;margin:4px 0 14px;padding:12px 16px;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--line,#d5dde8);border-radius:14px;background:transparent}",
+      "#jgr-rec p{margin:0;font-size:13px;color:var(--muted,#5b6b80);flex:1 1 220px}",
+      ".jgr-bt{font:600 14px Inter,system-ui,sans-serif;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line,#d5dde8);background:var(--surface,#fff);color:var(--ink,#132A47);min-height:40px}",
+      ".jgr-bt:focus-visible{outline:3px solid #2F6FB5;outline-offset:2px}",
+      ".jgr-bt.jgr-perigo{background:#B42318;border-color:#B42318;color:#fff}",
+      ".jgr-bt.jgr-perigo[disabled]{opacity:.45;cursor:not-allowed}",
+      ".jgr-bt.jgr-azul{background:#1F5FA8;border-color:#1F5FA8;color:#fff}",
+      "#jgr-ofe{box-sizing:border-box;margin:0 0 14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line,#d5dde8);background:var(--surface,#fff);color:var(--ink,#132A47)}",
+      "#jgr-ofe h3{margin:0 0 6px;font:700 16px Sora,Inter,sans-serif}#jgr-ofe p{margin:0 0 12px;font-size:14px;line-height:1.45}",
+      ".jgr-acoes{display:flex;gap:10px;flex-wrap:wrap}",
+      "#jgr-fundo{position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}",
+      "#jgr-dlg{background:var(--surface,#fff);color:var(--ink,#132A47);border-radius:18px;max-width:480px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 20px 16px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.35)}",
+      "#jgr-dlg h2{margin:0 0 8px;font:700 19px Sora,Inter,sans-serif}#jgr-dlg p{margin:0 0 10px;font-size:14px;line-height:1.45}",
+      "#jgr-dlg ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5}",
+      "#jgr-dlg .jgr-fica{font-size:13px;color:var(--muted,#5b6b80)}",
+      "#jgr-dlg label.jgr-ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0 12px;cursor:pointer}#jgr-dlg label.jgr-ck input{margin-top:3px;width:18px;height:18px}",
+      "#jgr-dlg label.jgr-dig{display:block;font-size:14px;font-weight:600;margin:0 0 6px}",
+      "#jgr-dlg input.jgr-in{width:100%;box-sizing:border-box;font:600 16px Inter,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#c5cfdc);background:var(--bg,#fff);color:inherit;text-transform:uppercase;letter-spacing:.04em}",
+      "#jgr-dlg .jgr-msg{min-height:20px;font-size:13px;margin:8px 0 0}#jgr-dlg .jgr-msg.jgr-erro{color:#B42318}",
+      "#jgr-dlg .jgr-acoes{justify-content:flex-end;margin-top:12px}",
+      "@media (prefers-reduced-motion:reduce){#jgr-dlg,#jgr-ofe{transition:none!important;animation:none!important}}",
+      "@media print{#jgr-rec,#jgr-ofe,#jgr-fundo{display:none!important}}"
+    ].join("\n");
+    (D.head || D.documentElement).appendChild(s);
+  }
+
+  /* ---------- botão no fim da Rota (fora do #rotaN: o motor da Rota redesenha o #rotaN) ---------- */
+  var REC = null;
+  function botaoRota() {
+    var rn = D.getElementById("rotaN"); if (!rn || !rn.parentNode) return;
+    if (off()) { if (REC && REC.parentNode) REC.parentNode.removeChild(REC); return; }
+    if (!REC) {
+      REC = D.createElement("div"); REC.id = "jgr-rec";
+      REC.innerHTML = '<p>Quer começar de novo? Você pode apagar seu progresso e recomeçar do zero.</p><button type="button" class="jgr-bt" data-jgr="abrir">Recomeçar do zero</button>';
+    }
+    var pai = rn.parentNode, dom = D.getElementById("jga-dom-sec"), antes = dom && dom.parentNode === pai ? dom : rn;
+    if (REC.parentNode !== pai || REC.previousElementSibling !== antes) pai.insertBefore(REC, antes.nextSibling);
+  }
+
+  /* ---------- oferta no Hoje ---------- */
+  var OFE = null;
+  function ofertaHoje() {
+    var h = D.getElementById("hoje"), pai = h && h.parentNode;
+    var a = !off() && conta() && !soneca() ? acumulo() : null;
+    if (!pai || !a || !a.ok) { if (OFE && OFE.parentNode) OFE.parentNode.removeChild(OFE); return; }
+    if (!OFE) { OFE = D.createElement("section"); OFE.id = "jgr-ofe"; OFE.setAttribute("aria-label", "Recomeçar do zero"); }
+    var txt = "<h3>Ficou pesado voltar? Você pode recomeçar do zero.</h3><p>Faz " + a.dias + " dias que você não estuda e " + a.rv + " revisões estão vencidas. Se preferir, apague o progresso e volte com metas e revisões limpas.</p>" +
+      '<div class="jgr-acoes"><button type="button" class="jgr-bt jgr-azul" data-jgr="abrir">Recomeçar do zero</button><button type="button" class="jgr-bt" data-jgr="depois">Continuar de onde parei</button></div>';
+    if (OFE.getAttribute("data-k") !== a.dias + "|" + a.rv) { OFE.innerHTML = txt; OFE.setAttribute("data-k", a.dias + "|" + a.rv); }
+    if (OFE.parentNode !== pai || OFE.nextElementSibling !== h) pai.insertBefore(OFE, h);
+  }
+
+  /* ---------- confirmação ---------- */
+  var VOLTA = null;
+  function fecha() { var f = D.getElementById("jgr-fundo"); if (f && !f.getAttribute("data-ocupado")) { f.parentNode.removeChild(f); T(function () { if (VOLTA && VOLTA.focus) VOLTA.focus(); }); } }
+  function abre() {
+    if (D.getElementById("jgr-fundo") || off()) return;
+    VOLTA = D.activeElement; estilo();
+    var f = D.createElement("div"); f.id = "jgr-fundo";
+    var semConta = !conta();
+    f.innerHTML = '<div id="jgr-dlg" role="dialog" aria-modal="true" aria-labelledby="jgr-tit">' +
+      '<h2 id="jgr-tit">Recomeçar do zero</h2>' +
+      (semConta ? '<p>Para recomeçar, entre na sua conta e confira a internet. O progresso fica salvo na conta, por isso ele é apagado por lá.</p><div class="jgr-acoes"><button type="button" class="jgr-bt" data-jgr="fechar">Fechar</button></div>' :
+      '<p>Isto apaga, em todos os seus aparelhos:</p><ul>' +
+      "<li>XP, nível e sequência de dias</li><li>questões respondidas e seus acertos</li><li>aulas e resumos marcados como lidos</li>" +
+      "<li>revisões, flashcards automáticos e o \u201cSeu domínio\u201d</li><li>metas, cronômetro e histórico de estudo</li><li>progresso da Rota e conversas com o Jota</li></ul>" +
+      '<p class="jgr-fica">Continuam: sua conta, sua assinatura, seu cargo, sua meta diária, suas preferências e os julgados que você salvou. Os flashcards que você criou ficam, mas voltam como novos.</p>' +
+      '<label class="jgr-ck"><input type="checkbox" data-jgr="criados"> <span>Apagar também o que eu criei: anotações, marcações na lei, flashcards meus e agenda.</span></label>' +
+      '<label class="jgr-dig" for="jgr-in">Isso não dá para desfazer. Para confirmar, digite RECOMEÇAR</label>' +
+      '<input id="jgr-in" class="jgr-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="jgr-msg">' +
+      '<p id="jgr-msg" class="jgr-msg" role="status" aria-live="polite"></p>' +
+      '<div class="jgr-acoes"><button type="button" class="jgr-bt" data-jgr="fechar">Cancelar</button><button type="button" class="jgr-bt jgr-perigo" data-jgr="apagar" disabled>Apagar e recomeçar</button></div>') +
+      "</div>";
+    D.body.appendChild(f);
+    var inp = $("#jgr-in", f), bt = $('[data-jgr="apagar"]', f);
+    if (inp) inp.addEventListener("input", function () { if (bt) bt.disabled = sem(inp.value).trim().toUpperCase() !== "RECOMECAR"; });
+    T(function () { (inp || $('[data-jgr="fechar"]', f)).focus(); });
+  }
+  function apagar() {
+    var f = D.getElementById("jgr-fundo"); if (!f) return;
+    var inp = $("#jgr-in", f), bt = $('[data-jgr="apagar"]', f), msg = $("#jgr-msg", f), ck = $('[data-jgr="criados"]', f);
+    if (!inp || sem(inp.value).trim().toUpperCase() !== "RECOMECAR") return;
+    var api = W.__sb && W.__sb.recomeca;
+    if (typeof api !== "function" || !conta()) { msg.className = "jgr-msg jgr-erro"; msg.textContent = "Entre na sua conta para recomeçar."; return; }
+    if (navigator.onLine === false) { msg.className = "jgr-msg jgr-erro"; msg.textContent = "Sem internet agora. Nada foi apagado. Tente de novo quando a conexão voltar."; return; }
+    f.setAttribute("data-ocupado", "1"); bt.disabled = true; inp.disabled = true; if (ck) ck.disabled = true;
+    T(function () { $('[data-jgr="fechar"]', f).disabled = true; });
+    msg.className = "jgr-msg"; msg.textContent = "Apagando seu progresso…";
+    Promise.resolve().then(function () { return api(!!(ck && ck.checked)); }).then(function () {
+      msg.textContent = "Pronto. Abrindo do zero…";
+      T(function () { W.localStorage.removeItem(DICA); });
+      setTimeout(function () { W.location.reload(); }, 600);
+    }, function (e) {
+      log(e); f.removeAttribute("data-ocupado"); inp.disabled = false; if (ck) ck.disabled = false; bt.disabled = false;
+      T(function () { $('[data-jgr="fechar"]', f).disabled = false; });
+      msg.className = "jgr-msg jgr-erro"; msg.textContent = "Não consegui apagar agora. Nada foi apagado. Confira a internet e tente de novo.";
+    });
+  }
+  function clique(e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-jgr]"); if (!b) return;
+    var a = b.getAttribute("data-jgr");
+    if (a === "abrir") { e.preventDefault(); abre(); }
+    else if (a === "fechar") { e.preventDefault(); fecha(); }
+    else if (a === "apagar") { e.preventDefault(); apagar(); }
+    else if (a === "depois") { e.preventDefault(); T(function () { W.localStorage.setItem(DICA, dia()); }); ofertaHoje(); }
+  }
+  function tecla(e) {
+    var f = D.getElementById("jgr-fundo"); if (!f) return;
+    if (e.key === "Escape") { e.preventDefault(); fecha(); return; }
+    if (e.key === "Enter" && e.target && e.target.id === "jgr-in") { e.preventDefault(); apagar(); return; }
+    if (e.key === "Tab") { // foco preso na janela
+      var fs = [].slice.call(f.querySelectorAll("button:not([disabled]),input:not([disabled])")); if (!fs.length) return;
+      var i = fs.indexOf(D.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); } else if (!e.shiftKey && i === fs.length - 1) { e.preventDefault(); fs[0].focus(); }
+    }
+  }
+
+  /* ---------- ciclo ---------- */
+  var AG = 0;
+  function passada() { estilo(); T(botaoRota); T(ofertaHoje); }
+  function agenda() { if (AG) return; AG = setTimeout(function () { AG = 0; passada(); }, 300); }
+  function iniciar() {
+    passada();
+    D.addEventListener("click", clique, true);
+    D.addEventListener("keydown", tecla, true);
+    T(function () {
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n && n.closest && n.closest("#jgr-rec,#jgr-ofe,#jgr-fundo")) continue; agenda(); return; }
+      }).observe(D.body, { childList: true, subtree: true });
+    });
+    setInterval(agenda, 60000);
+  }
+  W.JGRecomeco = { v: VER, regra: REGRA, acumulo: acumulo, abrir: abre, _int: { botaoRota: botaoRota, ofertaHoje: ofertaHoje, apagar: apagar, ultimoEstudo: ultimoEstudo } };
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
 
 }</script>
