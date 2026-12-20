@@ -1,7 +1,7 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
 // v245: ícone com erro não trava a atualização; não apaga caches de outros; o .bin anterior só sai depois que o app confirma que abriu
 // o novo (guarda os 2 últimos); rede lenta na abertura mostra a cópia guardada após 4 s; versao.json nunca sai do cache.
-const V = 'bjv-v250';
+const V = 'bjv-v252';
 const DADOS = 'bjv-dados';   // conteudo-<hash>.bin: o nome muda quando o conteúdo muda, então sobrevive às versões
 // r4 · conteudo-<hash>.bin (pacote único, modo antigo) ou conteudo-a-<hash>.bin / conteudo-b-<hash>.bin (semana 1 / completo)
 const BIN = /\/conteudo-(?:([ab])-)?[0-9a-f]{8,}\.bin$/, JURIS = /\/juris(-teor)?-[0-9a-f]{8,}\.json$/;
@@ -35,6 +35,15 @@ function arrumaBins(nome) {
 self.addEventListener('message', e => {
   const d = e.data || {};
   if (d && d.tipo === 'bin-ok' && typeof d.nome === 'string' && BIN.test(d.nome)) { const p = arrumaBins(d.nome); try { e.waitUntil(p); } catch (_) {} }
+});
+// v253 (inov2) · tocar num aviso (mostrado pelo service worker no celular) traz o app para a frente, ou abre se estava fechado
+self.addEventListener('notificationclick', e => {
+  try { e.notification.close(); } catch (_) {}
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const nosso = cs.find(c => { try { return new URL(c.url).origin === location.origin; } catch (_) { return false; } });
+    if (nosso && nosso.focus) return nosso.focus();
+    if (self.clients.openWindow) return self.clients.openWindow('app.html');
+  }).catch(() => null));
 });
 // grava no cache só quando o arquivo mudou (ETag/Last-Modified)
 const marca = r => r && (r.headers.get('etag') || r.headers.get('last-modified'));
