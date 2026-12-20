@@ -13,14 +13,14 @@ W.jvLog=function(tipo,msg,src,st){try{var l=JSON.parse(localStorage.getItem(K)||
 addEventListener("error",function(e){try{var t=e.target;if(t&&t!==W&&(t.src||t.href)){var su=String(t.src||t.href);if(/fonts\.(googleapis|gstatic)\.com/.test(su))return;return W.jvLog("res","não carregou",su)}W.jvLog("err",e.message,(e.filename||"")+":"+e.lineno+":"+e.colno,e.error&&e.error.stack)}catch(x){}},true);
 addEventListener("unhandledrejection",function(e){try{var r=e.reason;W.jvLog("rej",r&&r.message||r,"",r&&r.stack)}catch(x){}});
 /* armazenamento cheio: registra e avisa 1 vez, mas continua lançando o mesmo erro (o app se comporta igual) */
-S.setItem=function(k,v){try{return _set.call(this,k,v)}catch(e){if(k!==K){W.jvLog("quota",k+" "+String(v).length);try{if(W.jvQuotaAviso)W.jvQuotaAviso()}catch(x){}}throw e}};
+S.setItem=function(k,v){try{return _set.call(this,k,v)}catch(e){W.__jvQuota=(W.__jvQuota||0)+1;if(k!==K){W.jvLog("quota",k+" "+String(v).length);try{if(W.jvQuotaAviso)W.jvQuotaAviso()}catch(x){}}throw e}};
 /* módulos opcionais: desligados pelo versao.json (off) ou no modo de segurança (?seguro=1 ou seguro:true) */
 var SEG=/[?&]seguro=1(&|$)/.test(location.search);
 function off(){try{return JSON.parse(localStorage.getItem("jv_off")||"null")||{}}catch(e){return{}}}
 W.jvSeguro=function(){return SEG||!!off().seguro};
 W.jvOff=function(n){if(W.jvSeguro())return true;var o=off();return!!(o.off&&o.off.indexOf&&o.off.indexOf(n)>=0)};
 /* lista única das chaves novas (sincronizam por login e saem na troca de conta) e das técnicas (só do aparelho) */
-window.JV_CHAVES={novas:["jv_ux","jv_rv","jv_ret","jv_met","jv_un","jv_sim","jv_ouvir","jv_seg","jv_gemeos"],limpar:["jv_err","jv_err_d","jv_err_off","jv_carimbo","jv_pdf_dia","jv_skew","jv_ck"],
+window.JV_CHAVES={novas:["jv_ux","jv_rv","jv_ret","jv_met","jv_un","jv_sim","jv_ouvir","jv_seg","jv_gemeos"],limpar:["jv_err","jv_err_d","jv_err_off","jv_carimbo","jv_pdf_dia","jv_skew","jv_ck","jv_uso6"],
  nunca:/^(jv_admin|jv_ck|jv_acesso|jv_build|jv_build_rl|jv_err|jv_err_d|jv_err_off|jv_dev|jv_skew|jv_disp|jv_carimbo|jv_pdf_dia|jv_off|jv_min_rl|jv_tab)$/};
 /* relógio corrigido pela hora do servidor (jv_skew vem do updated_at que o Supabase devolve ao salvar) */
 W.JV_T=function(){var s=0;try{s=+localStorage.getItem("jv_skew")||0}catch(e){}if(!(Math.abs(s)<=864e5))s=0;return Date.now()+s};
@@ -32,7 +32,7 @@ W.JV_T=function(){var s=0;try{s=+localStorage.getItem("jv_skew")||0}catch(e){}if
    igual nos dois aparelhos, para não ficar enviando a mesma coisa de um lado para o outro. */
 function isO(x){return!!x&&typeof x==="object"&&!Array.isArray(x)}
 function tsO(o){if(!isO(o))return null;var c=["_t","ts","u","t"];for(var i=0;i<c.length;i++){var v=o[c[i]];if(typeof v==="number"&&v>1e11)return v}return null}
-function tsA(a){var m=null;for(var i=0;i<a.length;i++){var v=a[i];if(typeof v==="number"&&v>1e11&&v<1e14)m=m==null?v:Math.max(m,v)}return m}
+function tsA(a){var m=null;for(var i=0;i<a.length;i++){var v=a[i];if(typeof v!=="number")continue;/* v247 (ag5) · a fila "Revisar hoje" e o desafio guardam o carimbo em SEGUNDOS: conta como carimbo */if(v>1e9&&v<1e11&&v===Math.floor(v))v*=1e3;if(v>1e11&&v<1e14)m=m==null?v:Math.max(m,v)}return m}
 function canon(x){if(Array.isArray(x))return"["+x.map(function(e){return e===undefined?"null":canon(e)}).join(",")+"]";if(isO(x))return"{"+Object.keys(x).sort().filter(function(k){return x[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+canon(x[k])}).join(",")+"}";var s=JSON.stringify(x);return s===undefined?"null":s}
 function maior(a,b){return canon(a)>=canon(b)?a:b}
 function item(a,b,ta,tb){var n,o;if((ta||0)===(tb||0)){n=maior(a,b);o=n===a?b:a}else if((tb||0)>(ta||0)){n=b;o=a}else{n=a;o=b}return Object.assign({},o,n)}
@@ -52,7 +52,7 @@ function jVal(x,y,lado,cont){if(x===undefined)return y;if(y===undefined)return x
   var pri=lado>0?y:lado<0?x:maior(x,y),seg=pri===x?y:x;
   if(x.concat(y).every(function(e){return isO(e)&&e.id!=null})){var m={},ord=[];pri.concat(seg).forEach(function(e){var id=String(e.id);if(!(id in m)){m[id]=e;ord.push(id)}else m[id]=jVal(m[id],e,0,true)});return ord.map(function(id){return m[id]})}
   if(cont&&x.length===y.length&&x.concat(y).every(function(e){return typeof e==="number"})){return x.map(function(v,i){return Math.max(v,y[i])})}
-  if(cont&&x.concat(y).every(function(e){return e===null||typeof e!=="object"})){var s={},u=[];x.concat(y).forEach(function(e){var c=canon(e);if(!s[c]){s[c]=1;u.push(e)}});return u.sort(function(p,q){var a=canon(p),b=canon(q);return a<b?-1:a>b?1:0})}
+  if(cont&&x.concat(y).every(function(e){return e===null||typeof e!=="object"})&&!(x.concat(y).some(function(e){return typeof e==="string"})&&x.concat(y).some(function(e){return typeof e==="number"}))){var s={},u=[];x.concat(y).forEach(function(e){var c=canon(e);if(!s[c]){s[c]=1;u.push(e)}});return u.sort(function(p,q){var a=canon(p),b=canon(q);return a<b?-1:a>b?1:0})}
   return pri}
  if(cont&&typeof x==="number"&&typeof y==="number")return Math.max(x,y);
  if(x===y)return x;if(lado>0)return y;if(lado<0)return x;return maior(x,y)}
@@ -71,7 +71,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="246";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="246";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="247";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="247";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2945,6 +2945,8 @@ html[data-theme=dark] .v3a-pr,html[data-theme=dark] .v3a-g,html[data-theme=dark]
  .jv-sk,#bootMsg::before,.empty.jv-carr::before,.t-empty.jv-carr::before,.q-empty.jv-carr::before{animation:none}
 }
 /* ===== fim v245 · camada visual ===== */
+/* v247 · botão Aparelhos (ao lado de Sair) com o texto inteiro */
+html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap;padding:5px 12px;font-size:12px;overflow:visible}
 
 </style>
 </head>
@@ -3688,7 +3690,7 @@ function lzLigar(){var p=$("lPura");if(p)p.onchange=function(){LZ.pura=p.checked
  var ir=$("lIr");if(ir)ir.onkeydown=function(e){if(e.key!=="Enter")return;var m=/(\d+(?:\.\d+)*)\s*[º°o]?\s*-?\s*([A-Za-z]{1,2})?$/.exec(ir.value.trim());if(!m)return;if(!lzIr("art-"+m[1].replace(/\./g,"")+(m[2]?"-"+m[2].toUpperCase():"")))lzStatus("Artigo não encontrado nesta lei.")};
  var d=$("lDel");if(d)d.onclick=function(){if(confirm("Remover esta lei da lista?")){var rid=LZ.cur;if(jvAdm()&&window.__sb&&window.__sb.rest)window.__sb.rest("/rest/v1/lei_import?id=eq."+encodeURIComponent(rid),{m:"DELETE",h:{Prefer:"return=minimal"}}).catch(function(){alert("Removi só no seu aparelho: não consegui apagar para os alunos. Confira se rodou a migracao9.")});LZ.laws=LZ.laws.filter(function(l){return l.id!==LZ.cur});LZ.cur=LZ.laws[0].id;LZ.lib=true;lzSave();lzDesenha()}}}
 function lzClique(e){if(jvCliqueJ(e))return;var a=e.target.closest("a[data-k]");if(a){e.preventDefault();lzIr(a.dataset.k);return}
- var v=e.target.closest("a[data-v]");if(v){e.preventDefault();var jj=(LZ.jmap||{})[v.dataset.v];if(jj){showTab("J");$("q").value='"'+String(jj.numero).replace(/"/g,"")+'"';$("q").dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo({top:0,behavior:"smooth"})}return}
+ var v=e.target.closest("a[data-v]");if(v){e.preventDefault();var jj=(LZ.jmap||{})[v.dataset.v];if(jj){showTab("J");["fTrib","fTipo","fRamo","fTopico","fStatus"].forEach(function(i){var e=$(i);if(e)e.value=""});$("q").value='"'+String(jj.numero).replace(/"/g,"")+'"';$("q").dispatchEvent(new Event("input",{bubbles:true}));window.scrollTo({top:0,behavior:"smooth"})}return}
  var cb=e.target.closest("button[data-cur]");if(cb){var fz=cb.closest(".fi"),act=cb.dataset.cur;jvCurSet(cb.dataset.j,LZ.cur+"|"+cb.dataset.a,act==="ok"?1:act==="no"?0:2);if(fz){var ar0=fz.parentNode,nw=lzFichaH(fz.dataset.a,fz.dataset.t);fz.insertAdjacentHTML("afterend",nw);fz.remove()}else{var jx=cb.closest(".jx[data-jk]");if(jx){var a2=jx.dataset.ar,ks2=jx.dataset.jk.split(","),cx=jx.nextElementSibling;if(cx&&cx.classList.contains("cur-adm"))cx.remove();jx.insertAdjacentHTML("afterend",lzPainelG(a2,ks2)+jvCurAdm(a2));var n2=jx.nextElementSibling;if(n2){n2.dataset.jk=jx.dataset.jk;n2.dataset.ar=a2}jx.remove()}}return}
  if(e.target.closest("button[data-cur-exp]")){jvCurExp();return}
  var ca=e.target.closest("button[data-cur-add]");if(ca){var fy=ca.closest(".fi");jvCurSet(ca.dataset.curAdd,LZ.cur+"|"+fy.dataset.a,1);fy.insertAdjacentHTML("afterend",lzFichaH(fy.dataset.a,"j"));fy.remove();return}
@@ -4319,6 +4321,8 @@ function jvKOp(modo,v){return jvKIdb().then(function(d){return new Promise(funct
 function jvKGuarda(uid,k,k2){try{localStorage.removeItem("jv_ck")}catch(e){}return jvKOp("put",{uid:uid,k:k,k2:k2||null,exp:Date.now()+7*864e5})}
 function jvKLe(uid){var old=sbLS("jv_ck",null);if(old&&old.uid===uid&&old.k)return jvKGuarda(uid,old.k,null).then(function(){return{uid:uid,k:old.k,k2:null}});try{localStorage.removeItem("jv_ck")}catch(e){}return jvKOp("get").then(function(c){return c&&c.uid===uid&&c.k&&c.exp>Date.now()?c:null})}
 function jvKApaga(){try{localStorage.removeItem("jv_ck")}catch(e){}return jvKOp("del")}
+/* v247 (ag5) · a chave ainda está na memória (aparelho derrubado/pausado e liberado de novo nesta mesma página): se a cópia do IndexedDB foi apagada, guarda de novo; sem isso o próximo uso sem internet não abria o conteúdo */
+function jvKVolta(){try{var u=SBS.s&&SBS.s.uid,k=window.__jvK;if(!u||!k)return;jvKLe(u).then(function(c){if(!c&&window.__jvK===k&&SBS.s&&SBS.s.uid===u)jvKGuarda(u,k,window.__jvK2)}).catch(function(){})}catch(e){}}
 function sbAbre(k,k2){window.__jvK=k;window.__jvK2=k2||null;if(window.jvDesbloqueia)window.jvDesbloqueia(k,k2||null)}
 /* JV_FULL: no modo antigo (1 pacote) continua sendo o libera_tudo, igual à v244; com 2 pacotes, só com o pacote completo aberto */
 window.jvAcessoAjusta=function(){var t=window.JV_TUDO_SRV;if(t===undefined)return;if(window.jvPacotes&&window.jvPacotes())window.JV_FULL=!!t&&window.JV_PACOTE==="completo";else window.JV_FULL=!!window.JV_LIBERA_TUDO;try{document.dispatchEvent(new Event("jv-acesso"))}catch(e){}};
@@ -4380,7 +4384,7 @@ function jvSegAplica(st){JVSEG.st=st;jvSegReBtn();
  var d0=Date.parse(st.criado_em)||0,lt=!!st.libera_tudo;sbPrazo(d0,lt||!!(d0&&Date.now()>=d0+7*864e5),0,lt);
  window.JV_AULAS=!!st.aulas;try{localStorage.setItem("jv_aulas",st.aulas?"1":"0");document.body.classList.toggle("jv-aulas",!!st.aulas||!!window.JV_AULAS_RG)}catch(e){}
  if(st.carimbo)sbLW("jv_carimbo",{uid:SBS.s.uid,c:st.carimbo});
- sbLibera();if(!window.__jvK)sbChave();else sbVira();sbAdmChk();
+ sbLibera();if(!window.__jvK)sbChave();else{jvKVolta();sbVira()}sbAdmChk();
  try{document.dispatchEvent(new CustomEvent("jv-seg",{detail:st}))}catch(e){}}
 /* sbChave v245: chaves 11/12 com 2 pacotes (esp. 10) ou a 1 no modo antigo; pede por chave_pega (conta e limita por dia, esp. 11) e,
    sem a função no Supabase, lê a tabela chave_conteudo como antes */
@@ -4414,7 +4418,7 @@ function sbAcesso(){if(!SBS.s)return Promise.resolve();var em=String(SBS.s.email
  return p.then(function(o){
   if(o.st)return kp.then(function(){jvSegAplica(o.st)});
   var r=o.r,ok=!!(r&&r.length&&(!r[0].ate||r[0].ate>=hj));sbLW("jv_acesso",{uid:SBS.s.uid,ok:ok,ts:Date.now()});
-  if(ok){sbLibera();sbExtra();sbAulas();kp.then(function(){if(!window.__jvK)sbChave();else sbVira()});sbAdmChk()}else sbNaoLib(r&&r.length&&r[0].ate)
+  if(ok){sbLibera();sbExtra();sbAulas();kp.then(function(){if(!window.__jvK)sbChave();else{jvKVolta();sbVira()}});sbAdmChk()}else sbNaoLib(r&&r.length&&r[0].ate)
  }).catch(function(e){
   if(fresco)return sbLibera();/* sem internet, mas liberado nos últimos 7 dias */
   if(e&&(e.status===404||/liberados|schema cache/i.test(String(e.message))))return sbBloq("Acesso indisponível","Não conseguimos verificar seu acesso agora. Toque em verificar de novo em instantes. Se continuar, fale com nossa equipe.");
@@ -4546,13 +4550,15 @@ async function sbSync(forca){
    if(k!=="julgados"&&!r.nv&&sbEmpty(k,r.v)&&!sbEmpty(k,loc)){up.push([k,loc]);continue}
    /* v206 · um aparelho vazio nunca sobrescreve o que já está salvo na conta */
    if(k!=="julgados"&&!r.nv&&sbEmpty(k,loc)&&!sbEmpty(k,r.v)){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t};continue}
-   if(r.t>m.t){
+   if(r.t>m.t){var q0=window.__jvQuota||0,mem=r.v;
      if(lh===m.h&&k!=="prefs"){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t}}
-     else{var mg2=(k==="prefs"||k==="fc_meus")?sbMerge(k,loc,r.v):sbMerge(k,r.v,loc);await sbApply(k,mg2);mg2=await sbLocal(k);if(k==="prefs"&&sbPrefEq(mg2,r.v))mt[k]={h:sbH(mg2),t:r.t};else up.push([k,mg2])}/* v245 · prefs sempre junta: se a conta perdeu uma chave (aparelho com versão velha), este aparelho devolve *//* v243 · os dois aparelhos mudaram: junta sempre (no mesmo item vence este aparelho), nunca apaga o progresso do outro */
+     else{var mg2=(k==="prefs"||k==="fc_meus")?sbMerge(k,loc,r.v):sbMerge(k,r.v,loc);mem=mg2;await sbApply(k,mg2);mg2=await sbLocal(k);if(k==="prefs"&&sbPrefEq(mg2,r.v))mt[k]={h:sbH(mg2),t:r.t};else up.push([k,mg2])}/* v245 · prefs sempre junta: se a conta perdeu uma chave (aparelho com versão velha), este aparelho devolve *//* v243 · os dois aparelhos mudaram: junta sempre (no mesmo item vence este aparelho), nunca apaga o progresso do outro */
+   /* v247 (ag5) · armazenamento cheio: a junção não coube neste aparelho. Antes subia a cópia velha do aparelho, que apagava na conta o que veio do outro aparelho (e o outro aparelho, sem mudança local, aplicava essa cópia e perdia também), num vai e volta. Agora sobe a junção feita na memória (se a conta ainda não a tem) e marca a chave (t:0) para juntar de novo na próxima vez, nunca subir a cópia local sozinha. */
+   if((window.__jvQuota||0)!==q0&&(k==="prefs"||SB_LSK[k])){for(var iu=up.length-1;iu>=0;iu--)if(up[iu][0]===k)up.splice(iu,1);if(k==="prefs"?!sbPrefEq(mem,r.v):sbH(mem)!==sbH(r.v))up.push([k,mem,1]);mt[k]={h:sbH(await sbLocal(k)),t:0}}
    }else if(lh!==m.h)up.push([k,loc])}
   for(var j=0;j<up.length;j++){var kk=up[j][0],vv=up[j][1];
    var res;try{res=await sbAuthReq("/rest/v1/user_data?on_conflict=user_id,k&select=k,updated_at",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=representation"},b:[{user_id:uid,k:kk,v:vv}]})}catch(e5){if((kk==="questoes"||kk==="flash"||kk==="prefs"||kk==="fc_meus")&&/check|constraint|violat/i.test(String(e5.message))){if(window.jvLog)jvLog("sync","chave recusada: "+kk);SB_KEYS.splice(SB_KEYS.indexOf(kk),1);continue}throw e5}
-   mt[kk]={h:sbH(vv),t:Date.parse(res&&res[0]&&res[0].updated_at)||Date.now()};sbLW("sb_meta:"+uid,mt);/* v245 · relógio confiável: diferença para a hora do servidor (limitada a ±1 dia) */try{var ut=Date.parse(res&&res[0]&&res[0].updated_at);if(ut)localStorage.setItem("jv_skew",String(Math.round(Math.max(-864e5,Math.min(864e5,ut-Date.now())))))}catch(e6){}}
+   if(!up[j][2])mt[kk]={h:sbH(vv),t:Date.parse(res&&res[0]&&res[0].updated_at)||Date.now()};sbLW("sb_meta:"+uid,mt);/* v245 · relógio confiável: diferença para a hora do servidor (limitada a ±1 dia) */try{var ut=Date.parse(res&&res[0]&&res[0].updated_at);if(ut)localStorage.setItem("jv_skew",String(Math.round(Math.max(-864e5,Math.min(864e5,ut-Date.now())))))}catch(e6){}}
   sbLW("sb_meta:"+uid,mt);SBS.last=Date.now();
   sbStatus("✓ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");SBS.falhas=0;SBS.prox=0;try{jvLogEnvia(false)}catch(e7){}
  }catch(e){/* v245 (esp. 9) · Supabase com erro: espera que dobra (15 s, 30 s, 1 min… até 30 min); zera no sucesso e quando a internet volta */SBS.falhas=(SBS.falhas||0)+1;SBS.prox=Date.now()+Math.min(15000*Math.pow(2,SBS.falhas),18e5);var semRede=navigator.onLine===false||/fetch|Network|Load failed/i.test(String(e.message));sbStatus(semRede?"Sem conexão — salvo neste aparelho":SBS.falhas>1?"Sem conexão com a sua conta agora. Seu estudo está salvo neste aparelho e sobe sozinho quando voltar.":"Erro ao sincronizar: "+sbErr(e),"bad");if(!semRede&&window.jvLog&&Date.now()-(SBS.logT||0)>36e5){SBS.logT=Date.now();jvLog("sync",(e.status?"HTTP "+e.status+" ":"")+String(e.message||"").slice(0,120))}}
@@ -4597,7 +4603,7 @@ function sbSubmit(){var mode=SBS.mode,em=$("authEm").value.trim(),pw=$("authPw")
  p.catch(function(e){if(mode==="nw"&&(e.status===401||e.status===403)){SBS.rec=null;sbAuthShow("rec","Esse link expirou ou já foi usado. Digite seu e-mail para receber um novo.");return}sbMsg(sbErr(e))}).then(function(){go.disabled=false})}
 function sbIdbClear(nome,store){return new Promise(function(ok){try{var r=indexedDB.open(nome);r.onsuccess=function(){var d=r.result;try{if(d.objectStoreNames.contains(store)){var t=d.transaction(store,"readwrite");t.objectStore(store).clear();t.oncomplete=function(){d.close();ok()};t.onerror=t.onabort=function(){d.close();ok()}}else{d.close();ok()}}catch(e){d.close();ok()}};r.onerror=r.onblocked=function(){ok()};r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}}}catch(e){ok()}})}
 /* v243 · a limpeza devolve uma promessa: quem troca de conta espera o IndexedDB esvaziar antes de recarregar */
-function sbWipe(){window.__jvWiping=true;var ps=[jvKApaga()];try{localStorage.removeItem("jv_fc_del");ps.push(sbIdbClear("jv_fc","cards"),sbIdbClear("jv_pessoal","f"));if(window.FC&&FC.clearAll)ps.push(FC.clearAll().catch(function(){}));for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(/^jv_dica_/.test(kk))localStorage.removeItem(kk)}}catch(e){}FCC.v=-1;FCC.val=null;db=db.filter(function(j){return!/^j/.test(j.id)});sbJApply({o:{},m:[],d:[]});if(db.length)try{clearTimeout(saveT);saveT=0;var s0=JSON.stringify(db);try{if(s0.length<3500000)localStorage.setItem(KEY,s0);else localStorage.removeItem(KEY)}catch(e){}ps.push(idbSet(KEY,s0).catch(function(){}))}catch(e){}
+function sbWipe(){window.__jvWiping=true;var ps=[jvKApaga()];try{localStorage.removeItem("jv_fc_del");ps.push(sbIdbClear("jv_fc","cards"),sbIdbClear("jv_pessoal","f"));/* v247 (ag5) · cópias de aulas_edicoes/q_ajuste (conteúdo pago) não ficam no aparelho depois de Sair; o app baixa de novo ao entrar */try{localStorage.removeItem("jv_ae");localStorage.removeItem("jv_qaj")}catch(e){}ps.push(sbIdbClear("jv_ls","kv"));if(window.FC&&FC.clearAll)ps.push(FC.clearAll().catch(function(){}));for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(/^jv_dica_/.test(kk))localStorage.removeItem(kk)}}catch(e){}FCC.v=-1;FCC.val=null;db=db.filter(function(j){return!/^j/.test(j.id)});sbJApply({o:{},m:[],d:[]});if(db.length)try{clearTimeout(saveT);saveT=0;var s0=JSON.stringify(db);try{if(s0.length<3500000)localStorage.setItem(KEY,s0);else localStorage.removeItem(KEY)}catch(e){}ps.push(idbSet(KEY,s0).catch(function(){}))}catch(e){}
  LZ.marcas={};ps.push(idbSet("leis_marcas",{}).catch(function(){}));try{JVH.d={}}catch(e){}ps.push(idbSet("marcas_txt",{}).catch(function(){}));
  ["jv_meta_lei","jv_t_done","jv_t_notas","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_q_f","sb_known","sb_del","jv_rota","jv_fc_auto","sb_ph","jv_game","jv_desde","jv_aulas","lei_fs","jv_carimbo","jv_pdf_dia","sb_pk"].concat(SB_PREF).concat((window.JV_CHAVES&&JV_CHAVES.limpar)||[]).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
  return Promise.race([Promise.all(ps),new Promise(function(r){setTimeout(r,4000)})])}
@@ -4635,7 +4641,7 @@ function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorag
 sbInit();
 /* ---- ponte para a aba Teoria (busca única, links cruzados) ---- */
 window.__showTab=showTab;window.JVX={db:function(){return db},laws:function(){return LZ.laws||[]},
- goJ:function(q){showTab("J");$("q").value=q;render();try{window.scrollTo(0,0)}catch(e){}},
+ goJ:function(q){showTab("J");["fTrib","fTipo","fRamo","fTopico","fStatus"].forEach(function(i){var e=$(i);if(e)e.value=""});$("q").value=q;render();try{window.scrollTo(0,0)}catch(e){}},
  goL:function(id,art){LZ.cur=id;LZ.lib=false;LZ.fil="todos";var go=function(){var q=$("lq");if(q)q.value="";lzDesenha();if(art)setTimeout(function(){if(!lzIr(art))lzStatus&&lzStatus("Artigo não encontrado nesta lei.")},200)};showTab("L");if(LZ.laws)go();else setTimeout(go,600)}};
 
 /* ===== v195 · Configurações do aluno (tela cheia) ===== */
@@ -4847,14 +4853,14 @@ W.jvWmLer=function(t){var m=String(t).match(/\u2060([\u200B\u200C]{40})\u2060/),
    Nada aqui bloqueia o aluno honesto: não trava botão direito, seleção (marcação estratégica) nem Lei Seca/Juris (texto público).
    "Seus aparelhos", avisos e combinado só aparecem quando o Supabase tiver o SQL de defesa (acesso_status); sem ele, nada muda. */
 (function(){"use strict";var D=document,W=window;
-try{var CSS=".jv-sd{position:fixed;inset:0;z-index:700;background:rgba(11,15,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}.jv-sd>div{background:var(--surface,#fff);color:var(--ink,#0B0F14);border:1px solid var(--line,#dfe3e8);border-radius:16px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 16px 40px rgba(0,0,0,.14);max-height:85vh;overflow:auto}.jv-sd h3{margin:0 0 8px;font:700 18px Sora,Inter,sans-serif;color:var(--accent,#1c3a61)}.jv-sd p,.jv-sd li{font:400 14.5px/1.55 Inter,sans-serif}.jv-sd ul{padding-left:18px;margin:8px 0}.jv-sd .jv-sb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.jv-sd button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line,#dfe3e8);background:var(--surface,#fff);color:var(--ink,#0B0F14);font:600 14px Inter,sans-serif;cursor:pointer}.jv-sd button.pri{background:var(--accent,#1c3a61);border-color:var(--accent,#1c3a61);color:#fff}.jv-ap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line,#dfe3e8)}.jv-ap small{display:block;color:var(--muted,#5b6472);font-size:12.5px}";
+try{var CSS=".jv-sd{position:fixed;inset:0;z-index:99999;background:rgba(11,15,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}.jv-sd>div{background:var(--surface,#fff);color:var(--ink,#0B0F14);border:1px solid var(--line,#dfe3e8);border-radius:16px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 16px 40px rgba(0,0,0,.14);max-height:85vh;overflow:auto}.jv-sd h3{margin:0 0 8px;font:700 18px Sora,Inter,sans-serif;color:var(--accent,#1c3a61)}.jv-sd p,.jv-sd li{font:400 14.5px/1.55 Inter,sans-serif}.jv-sd ul{padding-left:18px;margin:8px 0}.jv-sd .jv-sb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.jv-sd button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line,#dfe3e8);background:var(--surface,#fff);color:var(--ink,#0B0F14);font:600 14px Inter,sans-serif;cursor:pointer}.jv-sd button.pri{background:var(--accent,#1c3a61);border-color:var(--accent,#1c3a61);color:#fff}.jv-ap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line,#dfe3e8)}.jv-ap small{display:block;color:var(--muted,#5b6472);font-size:12.5px}";
  var st0=D.createElement("style");st0.textContent=CSS;D.head.appendChild(st0)}catch(e){}
 function S(){try{return W.__sb&&W.__sb.state().s}catch(e){return null}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(t){try{var o=D.getElementById("hltoast");if(!o){o=D.createElement("div");o.id="hltoast";o.setAttribute("role","status");D.body.appendChild(o)}o.textContent=t;o.classList.add("on");clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove("on")},5200)}catch(e){}}
 function rpc(f,b){return W.__sb.rest("/rest/v1/rpc/"+f,{m:"POST",b:b||{}})}
 function dlg(html,btns){var o=D.createElement("div");o.className="jv-sd";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.innerHTML="<div>"+html+'<div class="jv-sb"></div></div>';var bx=o.querySelector(".jv-sb");
- (btns||[{t:"Fechar",pri:1}]).forEach(function(b){var e=D.createElement("button");e.type="button";e.textContent=b.t;if(b.pri)e.className="pri";e.onclick=function(){if(!b.fica)o.remove();if(b.f)b.f(e)};bx.appendChild(e)});D.body.appendChild(o);return o}
+ (btns||[{t:"Fechar",pri:1}]).forEach(function(b){var e=D.createElement("button");e.type="button";e.textContent=b.t;if(b.pri)e.className="pri";e.onclick=function(){if(!b.fica)o.remove();if(b.f)b.f(e)};bx.appendChild(e)});D.body.appendChild(o);/* v247 (ag5) · acessibilidade: nome do diálogo, foco dentro dele e Esc fecha */try{var h3=o.querySelector("h3"),cx=o.firstChild;if(h3){h3.id="jvSd"+Date.now().toString(36);o.setAttribute("aria-labelledby",h3.id)}cx.tabIndex=-1;cx.style.outline="none";cx.focus();o.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();o.remove()}})}catch(x){}return o}
 function quem(){var s=S()||{},em=String(s.email||"");return{nome:String(s.nome||em.split("@")[0]||"").slice(0,40)}}
 function seg(){return W.JVSEG&&W.JVSEG.st||null}
 /* 1) Copiar: trecho passa com crédito; seleção enorme (Ctrl+A na aula) leva só o começo (até 1.500 caracteres), com aviso. Só em Aulas e Resumos. */
@@ -5021,8 +5027,8 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
  function ativo(){return D.body.classList.contains("x8-foco")}
  window.__x8Foco=function(on){liga(on===undefined?!ativo():on)};
  function monta(){var tt=D.getElementById("tTools");
-  if(tt&&(!B||!tt.contains(B))){B=D.getElementById("x8FocoB")||D.createElement("button");B.id="x8FocoB";B.type="button";B.innerHTML='<span aria-hidden="true">◎</span> Foco';B.onclick=function(){window.__x8Foco()};var c=D.getElementById("tToolC");if(c&&c.parentNode===tt)tt.insertBefore(B,c);else tt.appendChild(B)}
-  if(!P){P=D.createElement("button");P.id="x8FocoX";P.type="button";P.innerHTML='← Sair do foco <kbd>Esc</kbd>';P.onclick=function(){liga(false)};D.body.appendChild(P)}
+  if(tt&&(!B||!tt.contains(B))){B=D.getElementById("x8FocoB")||D.createElement("button");B.id="x8FocoB";B.type="button";B.innerHTML='<span aria-hidden="true">◎</span> Foco';B.onclick=function(e){if(e){e.stopPropagation();e.preventDefault()}window.__x8Foco()};var c=D.getElementById("tToolC");if(c&&c.parentNode===tt)tt.insertBefore(B,c);else tt.appendChild(B)}
+  if(!P){P=D.createElement("button");P.id="x8FocoX";P.type="button";P.innerHTML='← Sair do foco <kbd>Esc</kbd>';P.onclick=function(e){if(e){e.stopPropagation();e.preventDefault()}liga(false)};D.body.appendChild(P)}
   var v=vis();if(B)B.hidden=!v;if(ativo()&&(!v||D.body.classList.contains("au-leitura")))liga(false);else if(B)B.setAttribute("aria-pressed",ativo())}
  setInterval(monta,1200);monta();
  D.addEventListener("keydown",function(e){
@@ -5158,6 +5164,12 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
 .uxh-jt svg{width:30px;height:30px}
 .uxh-volta-c{flex:1;min-width:0}
 .uxh-leve{margin-top:14px;padding-top:12px;border-top:1px solid var(--uxl);font-size:14px}
+
+/* v247 · relatório em uma linha (depois da 1ª vista na semana) */
+.uxh-rel1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:10px 16px}
+.uxh-rel1 p{font-size:14px;color:var(--uxm);flex:1 1 220px;min-width:0}.uxh-rel1 p b{color:var(--uxi);margin-right:6px}
+.uxh-rel1-b{display:flex;gap:4px}.uxh-rel1 .uxh-lnk{min-height:40px}
+.uxh-chip[disabled]{opacity:.55;cursor:default}
 
 /* sessão curta e julgado */
 .uxh-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -5378,6 +5390,9 @@ html.jg5-lock,html.jg5-lock body{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){.jg5-mod *,.jg5-card *,.jg5-ouv,.jg5-rvbar{transition:none!important;animation:none!important}}
 @media print{.jg5-ouv,.jg5-rvbar,.jg5-mod,.jg5-card,.jg5-ouv-b,.jg5-ouv-a,.jg5-qc{display:none!important}}
+/* v247 (ag2): "Revisando" (Lembrei / Não lembrei) e "Ouvir a lei" ocupavam o mesmo lugar; a barra Revisando sobe quando o player está aberto */
+body:has(#jg5-ouv) #jg5-rvbar{bottom:calc(114px + env(safe-area-inset-bottom,0px))}
+@media (max-width:999px){body:has(#jg5-ouv) #jg5-rvbar{bottom:calc(176px + env(safe-area-inset-bottom,0px))}}
 
 /* v246 · ux-entrada · Raio-X de entrada, "Já sei isso?" e ciclo · prefixo jge- (não toca em nada do app) */
 .jge-card,.jge-ov{
@@ -5600,6 +5615,16 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
 .jgu-volta{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:99970;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(15,26,38,.25);padding:8px 8px 8px 14px;font:14px Inter,system-ui,sans-serif}
 .jgu-volta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){.jgu-volta{bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* v247 (ag2): a barra de baixo do app vai até 999px; e a barra "Voltar à unidade" sobe quando o player "Ouvir a lei" ou a barra "Revisando" estão abertos */
+@media (max-width:999px){.jgu-volta{bottom:calc(76px + env(safe-area-inset-bottom))}}
+body:has(#jg5-ouv) .jgu-volta,body:has(#jg5-rvbar) .jgu-volta{bottom:calc(114px + env(safe-area-inset-bottom))}
+@media (max-width:999px){body:has(#jg5-ouv) .jgu-volta,body:has(#jg5-rvbar) .jgu-volta{bottom:calc(176px + env(safe-area-inset-bottom))}}
+body:has(#jg5-ouv):has(#jg5-rvbar) .jgu-volta{bottom:calc(184px + env(safe-area-inset-bottom))}
+@media (max-width:999px){body:has(#jg5-ouv):has(#jg5-rvbar) .jgu-volta{bottom:calc(246px + env(safe-area-inset-bottom))}}
+/* v247 (ag2): o botão "Gêmeo" tem texto; a regra do app (.lei .ar .tools button: círculo de 34px) o espremia */
+.lei .ar .tools .jgu-gmb{width:auto;min-width:34px;padding:0 9px;border-radius:999px;gap:4px}
+@media (pointer:coarse){.lei .ar .tools .jgu-gmb{min-width:40px}}
+@media print{.jgu-gmb,.jgu-gmlb,.jgu-aubt,.jgu-volta,#jgu-hoje{display:none!important}}
 
 /* gêmeos */
 .jgu-gm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
@@ -5619,6 +5644,53 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
 .jgu-gmlist button small{font-size:12px;color:var(--muted);flex:1 1 auto}
 @media (max-width:720px){.jgu-gm{grid-template-columns:1fr}.jgu-mod{padding:0}.jgu-mod-c{border-radius:0;max-height:100vh;min-height:100vh}}
 @media (prefers-reduced-motion:reduce){.jgu-mod *{transition:none!important;animation:none!important}}
+@supports (height:100dvh){@media (max-width:720px){.jgu-mod-c{max-height:100dvh;min-height:100dvh}}}
+@media print{
+.jgu-volta,.jgu-aubt,#jgu-hoje,.jgu-gmb,.jgu-gmlb{display:none!important}
+html.jgu-lock,html.jgu-lock body{overflow:visible!important;height:auto!important}
+html.jgu-lock body:not(.pr-aula):not(.t-print)>*:not(.jgu-mod):not(#jvWmTile):not(#jvWmPe){display:none!important}
+html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important}
+.jgu-mod-c{max-height:none!important;min-height:0!important;box-shadow:none!important;border-radius:0!important}
+.jgu-mb{overflow:visible!important}
+.jgu-x,.jgu-pas,.jgu-acts,.jgu-lk{display:none!important}
+}
+
+/* v247 · ux-hoje2 · "Revisar e treinar" (prefixo uxh2-; os blocos originais ficam no lugar, escondidos por .uxh2-oc) */
+.uxh2-oc{display:none!important}
+.uxh2-card{
+ --u2a:#1F5FA8;--u2ai:#fff;--u2sky:#7DB2E8;--u2soft:#EEF5FD;
+ --u2s:var(--surface,#fff);--u2i:var(--ink,#0F1A26);--u2m:var(--muted,#566677);--u2l:var(--line,#DDE4EC);--u2so:var(--soft,#F1F5F9);
+ --u2f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--u2fd:Sora,Inter,system-ui,sans-serif;
+ background:var(--u2s);color:var(--u2i);border:1px solid var(--u2l);border-radius:20px;padding:16px 18px;margin:12px 0;
+ box-shadow:0 1px 2px rgba(15,26,38,.05),0 8px 24px rgba(15,26,38,.06);font:400 15px/1.45 var(--u2f);min-width:0;box-sizing:border-box}
+:root[data-theme="dark"] .uxh2-card{--u2a:#7DB2E8;--u2ai:#0B0F14;--u2soft:rgba(125,178,232,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .uxh2-card{--u2a:#7DB2E8;--u2ai:#0B0F14;--u2soft:rgba(125,178,232,.12)}}
+.uxh2-card *{box-sizing:border-box}
+.uxh2-card p{margin:0}
+.uxh2-h{display:flex;gap:12px;align-items:center}
+.uxh2-ic{width:40px;height:40px;border-radius:12px;background:var(--u2soft);color:var(--u2a);display:grid;place-items:center;flex:none}
+.uxh2-ic svg{width:22px;height:22px}
+.uxh2-card h3{font:700 18px/1.25 var(--u2fd);letter-spacing:-.01em;margin:0;color:var(--u2i)}
+.uxh2-s{font-size:13.5px;color:var(--u2m)}
+.uxh2-card button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uxh2-card button:focus-visible{outline:3px solid var(--u2sky);outline-offset:2px}
+.uxh2-m{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.uxh2-pri{min-height:44px;border:0;border-radius:999px;background:var(--u2a);color:var(--u2ai);font-weight:700!important;padding:0 18px}
+.uxh2-c{min-height:44px;border:1.5px solid var(--u2l);border-radius:999px;background:var(--u2so);color:var(--u2i);font-weight:600!important;font-size:14px!important;padding:0 14px}
+.uxh2-c:hover,.uxh2-t:hover{border-color:var(--u2a)}
+.uxh2-card button:disabled{opacity:.55;cursor:default}
+.uxh2-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.uxh2-t{min-height:56px;text-align:left;border:1.5px solid var(--u2l);border-radius:14px;background:var(--u2s);color:var(--u2i);padding:8px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.uxh2-t b{font-size:14px;font-weight:700}.uxh2-t span{font-size:12.5px;color:var(--u2m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uxh2-f{margin-top:6px!important;text-align:right}
+.uxh2-l{min-height:40px;border:0;background:none;color:var(--u2a);font-weight:600!important;font-size:13px!important;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+@media (max-width:600px){
+ .uxh2-card{padding:14px;border-radius:18px}
+ .uxh2-g{grid-template-columns:1fr 1fr}
+ .uxh2-pri{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.uxh2-card *{transition:none!important;animation:none!important}}
+@media print{.uxh2-card{display:none!important}.uxh2-oc{display:block!important}}
 
 </style>
 <script>/* v245 · ux-hoje.js */if(!(window.jvOff&&window.jvOff("ux-hoje"))){
@@ -5632,7 +5704,10 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
    - Relatório da semana (segunda-feira) com "Copiar resumo"
    - Julgado do dia (jurisprudência já carregada pelo app, filtrada pelo cargo)
    Chaves sincronizadas por login (o CORE põe em SB_PREF): jv_ux, jv_ret. Lê sem escrever: jv_q, jv_game, jv_rv, jv_lei_last.
-   Única chave local (não é dado do aluno, é só o id deste aparelho para somar o tempo sem duplicar): jv_ux_dev. */
+   Única chave local (não é dado do aluno, é só o id deste aparelho para somar o tempo sem duplicar): jv_ux_dev.
+   v247: a meta do dia e as folgas vêm do MOTOR do app ("Hoje eu tenho" das Metas de hoje e "Seus dias de folga");
+   "Minha meta" clica no controle do motor e jv_ux.meta fica só como espelho. Lê sem escrever também jv_v85.
+   "Fazer agora" vem primeiro; volta e relatório logo abaixo (relatório em uma linha depois da 1ª vista na semana). */
 (function () {
   "use strict";
   var W = window, D = document;
@@ -5640,7 +5715,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (W.JGUXHoje && W.JGUXHoje.v) return;
   } catch (e) { return; }
 
-  var VER = "245.1";
+  var VER = "247.1";
   var NOW = null; // gancho de teste
   function T(f, d) { try { return f(); } catch (e) { return d; } }
   function agora() { return NOW ? NOW() : Date.now(); }
@@ -5651,7 +5726,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     return T(function () {
       var r = localStorage.getItem(k);
       if (!r) return null;
-      if (k === "jv_q" || k === "jv_game") { // só leitura: evita reler 300 KB a cada 5 s
+      if (k === "jv_q" || k === "jv_game" || k === "jv_v85") { // só leitura: evita reler 300 KB a cada 5 s
         var c = CACHE[k];
         if (c && c.r === r) return c.v;
         var v = JSON.parse(r); CACHE[k] = { r: r, v: v }; return v;
@@ -5700,6 +5775,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var h = Math.floor(m / 60), r = m % 60;
     return h + "h" + (r ? p2(r) : "");
   }
+  function faltam(m) { var r = Math.max(0, Math.round(m)); return (r === 1 || (r >= 60 && r < 120) ? "Falta " : "Faltam ") + fmtMin(r); } // v247 (ag1): "Falta 1h", "Faltam 2h"
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -5801,6 +5877,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   var VIEWS = ["Q", "F", "L", "J", "A", "T", "H", "R", "M", "C", "P"];
   function viewVisivel() {
     if (D.body && D.body.classList.contains("au-leitura")) return "A";
+    var un = D.getElementById("jgu-un"); if (un && !un.hidden) return "A"; // v247: Unidade de estudo aberta (ux-unidade) é leitura de aula
     for (var i = 0; i < VIEWS.length; i++) {
       var el = D.getElementById("view" + VIEWS[i]);
       if (el && !el.hidden && !(el.closest && el.closest("[hidden]")) && el.style.display !== "none") return VIEWS[i];
@@ -5837,26 +5914,161 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (!antes && fechadoLeve()) { commit(); marcarFechado(); render(true); }
   }
 
-  /* ---------------- meta do aluno (jv_ux.meta) ---------------- */
+  /* ---------------- motor do app: fonte única da meta diária e das folgas (v247) ----------------
+     O tempo do dia é o "Hoje eu tenho" do bloco "Metas de hoje" do motor (radiogroup com 30 min a 6h).
+     Ordem de leitura: (1) o rádio marcado na tela; (2) jv_v85.plano.hdia (horas, o que o motor grava);
+     (3) jv_v85 existe sem hdia: o padrão do próprio motor (2h). Folgas: jv_game.mod.h.fol (datas) e os
+     botões [data-hx="folga"] marcados na tela. Para mudar, o ux-hoje clica no rádio do motor (não grava
+     no armazenamento dele); jv_ux.meta fica só como espelho/reserva. Sem motor: comportamento antigo. */
+  var V85_OPS = [30, 60, 120, 180, 240, 300, 360];
+  function txtMin(t) {
+    t = String(t || "").toLowerCase().replace(/\s+/g, "");
+    var m = /^(\d+(?:[.,]\d+)?)h(\d{1,2})?(?:min)?$/.exec(t);
+    if (m) return Math.round(parseFloat(m[1].replace(",", ".")) * 60 + (+m[2] || 0));
+    m = /^(\d+)min$/.exec(t);
+    return m ? +m[1] : 0;
+  }
+  function radioMin(b) {
+    var h = b.getAttribute("data-h"), t = b.getAttribute("data-t");
+    if (h != null && h !== "" && +h > 0) return Math.round(+h * 60);
+    if (t != null && t !== "" && +t > 0) return Math.round(+t);
+    return txtMin(b.textContent);
+  }
+  function meuEl(el) { return !!((root && root.contains(el)) || (ov && ov.contains(el))); }
+  function motorGrupo() {
+    return T(function () {
+      var gs = D.querySelectorAll('[role="radiogroup"]'), h = D.getElementById("hoje"), cand = null;
+      for (var i = 0; i < gs.length; i++) {
+        var g = gs[i];
+        if (meuEl(g) || !/hoje eu tenho/i.test(g.getAttribute("aria-label") || "")) continue;
+        if (h && h.contains(g)) return g;
+        if (!cand) cand = g;
+      }
+      return cand;
+    }, null);
+  }
+  function motorRadios(g) {
+    return T(function () { return [].filter.call(g.querySelectorAll('[role="radio"],button'), function (b) { return radioMin(b) >= 15; }); }, []);
+  }
+  function radioOn(b) { return b.getAttribute("aria-checked") === "true"; }
+  function semanaDe(d) { var x = parseD(d); x.setDate(x.getDate() - x.getDay()); return dkey(x); } // o motor conta a semana a partir do domingo
+  function folgasMotor() {
+    var l = [], ok = false;
+    T(function () {
+      var g = (W.JG && typeof W.JG.estado === "function" && T(function () { return W.JG.estado(); }, null)) || lsGet("jv_game");
+      var f = g && g.mod && g.mod.h && g.mod.h.fol;
+      if (Array.isArray(f)) { ok = true; f.forEach(function (x) { x = dataDe(x); if (x && l.indexOf(x) < 0) l.push(x); }); }
+    });
+    T(function () {
+      var bs = D.querySelectorAll('[data-hx="folga"]');
+      if (!bs.length) return;
+      ok = true;
+      var dom = semanaDe(hoje());
+      [].forEach.call(bs, function (b) {
+        var i = +b.getAttribute("data-i");
+        if (!(i >= 0 && i <= 6)) return;
+        var d = addD(dom, i), on = b.getAttribute("aria-pressed") === "true", j = l.indexOf(d);
+        if (on && j < 0) l.push(d);
+        if (!on && j >= 0) l.splice(j, 1);
+      });
+    });
+    return { ok: ok, l: l.sort() };
+  }
+  function motor() {
+    var r = null, g = motorGrupo();
+    if (g) {
+      var rs = motorRadios(g), ops = [], sel = 0;
+      rs.forEach(function (b) { var m = radioMin(b); if (ops.indexOf(m) < 0) ops.push(m); if (!sel && radioOn(b)) sel = m; });
+      if (!sel) rs.forEach(function (b) { if (!sel && b.classList.contains("on")) sel = radioMin(b); });
+      if (sel >= 15 && sel <= 720) r = { min: sel, ops: ops.sort(function (a, b) { return a - b; }), fonte: "tela" };
+    }
+    if (!r) {
+      var v = obj(lsGet("jv_v85")), p = v && obj(v.plano), h = p && +p.hdia;
+      if (h > 0 && h * 60 >= 15 && h * 60 <= 720) r = { min: Math.round(h * 60), ops: V85_OPS.slice(), fonte: "v85" };
+      else if (v) r = { min: 120, ops: V85_OPS.slice(), fonte: "v85" }; // o motor usa +hdia||2
+    }
+    if (!r) return null;
+    r.fol = folgasMotor().l;
+    return r;
+  }
+  function motorDefine(min) {
+    var g = motorGrupo();
+    if (g) {
+      var b = motorRadios(g).filter(function (x) { return radioMin(x) === min; })[0];
+      if (b) { if (!radioOn(b)) T(function () { b.click(); }); return "tela"; }
+    }
+    if (W.__v85 && typeof W.__v85.setH === "function" && V85_OPS.indexOf(min) >= 0 && T(function () { W.__v85.setH(min / 60); return true; }, false)) return "api";
+    return "";
+  }
+  function irMeta() { // v247: a meta do dia mora só no plano do app ("Metas de hoje" · "Hoje eu tenho")
+    return T(function () {
+      var g = D.querySelector('[role="radiogroup"][aria-label="Hoje eu tenho"]');
+      if (!g) return false;
+      var s = g.closest("section") || g.parentNode;
+      s.scrollIntoView({ block: "center" });
+      var b = g.querySelector('[aria-checked="true"]') || g.querySelector("button,[role=radio]");
+      if (b) T(function () { b.focus({ preventScroll: true }); });
+      return true;
+    }, false);
+  }
+  function irFolgas() {
+    return T(function () {
+      var b = D.querySelector('[data-hx="folga"]');
+      if (!b) return false;
+      var s = b.closest("section") || b.parentNode;
+      s.scrollIntoView({ block: "center" });
+      return true;
+    }, false);
+  }
+  var ESPELHO = null;
+  function espelha(mo) { // jv_ux.meta.min acompanha o motor (reserva para quando ele não estiver na tela); grava só quando muda
+    if (!mo || mo.min === ESPELHO) return;
+    ESPELHO = mo.min;
+    var m = obj(ler("jv_ux").meta) || {};
+    if (+m.min === mo.min && m.src === "motor") return;
+    mexe("jv_ux", function (ux) { ux.v = 1; var mm = obj(ux.meta) || (ux.meta = {}); mm.min = mo.min; mm.src = "motor"; if (!(+mm._t > 0)) mm._t = agora(); }); // v247 (ag5): o espelho não carimba; senão vence a divisão/semana leve escolhida no outro aparelho
+  }
+  function voltaLeve(mo) { // semana leve terminou: devolve o "Hoje eu tenho" de antes, se o aluno não mexeu
+    var lv = obj((obj(ler("jv_ux").meta) || {}).leve);
+    if (!mo || !lv || !lv.ate || hoje() < lv.ate) return;
+    if (mo.min === +lv.min && +lv.antes >= 15) { if (mo.fonte !== "tela") return; motorDefine(+lv.antes); } // espera o controle do motor aparecer
+    mexe("jv_ux", function (ux) { var m = obj(ux.meta); if (m) { delete m.leve; m._t = agora(); } });
+  }
+
+  /* ---------------- meta do aluno ---------------- */
+  function divide(min, div) {
+    var fr = div === "leitura" ? 0.6 : div === "questoes" ? 0.4 : 0.5;
+    var L = Math.max(5, Math.round((min * fr) / 5) * 5);
+    if (L >= min) L = Math.round(min / 2);
+    return L;
+  }
   function metaAtual() {
     var ux = ler("jv_ux"), m = obj(ux.meta) || {}, min = +m.min, base = "jv_ux";
+    var div = m.div === "leitura" || m.div === "questoes" ? m.div : "meio";
+    var leve = obj(m.leve);
+    var emLeve = !!(leve && leve.ate && hoje() < leve.ate && +leve.min >= 15);
+    var mo = motor();
+    if (mo) {
+      var dom = semanaDe(hoje()), dias = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return mo.fol.indexOf(addD(dom, i)) < 0; });
+      var L0 = divide(mo.min, div);
+      return { min: mo.min, L: L0, Q: mo.min - L0, div: div, dias: dias, leve: emLeve && +leve.min === mo.min ? leve : null, base: "motor", motor: mo, fol: mo.fol };
+    }
     if (!(min >= 15 && min <= 720)) {
       // [conferir] jv_game.mod.h.tempo lido como minutos de CADA bloco (60 = 1h leitura + 1h questões)
       var g = lsGet("jv_game"), t = g && g.mod && g.mod.h && +g.mod.h.tempo;
       min = t >= 15 && t <= 300 ? t * 2 : 120;
       base = t >= 15 && t <= 300 ? "jv_game" : "padrao";
     }
-    var leve = obj(m.leve);
-    var emLeve = !!(leve && leve.ate && hoje() < leve.ate && +leve.min >= 15);
     if (emLeve) min = +leve.min;
-    var div = m.div === "leitura" || m.div === "questoes" ? m.div : "meio";
-    var fr = div === "leitura" ? 0.6 : div === "questoes" ? 0.4 : 0.5;
-    var L = Math.max(5, Math.round((min * fr) / 5) * 5);
-    if (L >= min) L = Math.round(min / 2);
+    var L = divide(min, div);
     var dias = Array.isArray(m.dias) && m.dias.length ? m.dias.filter(function (x) { return x >= 0 && x <= 6; }) : [1, 2, 3, 4, 5, 6];
     return { min: min, L: L, Q: min - L, div: div, dias: dias, leve: emLeve ? leve : null, base: base };
   }
-  function diaDeEstudo(d) { return metaAtual().dias.indexOf(parseD(d || hoje()).getDay()) >= 0; }
+  function diaDeEstudo(d, mt) {
+    mt = mt || metaAtual(); d = d || hoje();
+    if (mt.motor) return mt.fol.indexOf(d) < 0; // descanso só na folga planejada no motor
+    return mt.dias.indexOf(parseD(d).getDay()) >= 0;
+  }
 
   /* ---------------- leituras do que o app já tem ---------------- */
   function qDia(d) {
@@ -5916,7 +6128,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     return {
       hoje: hj, meta: m, L: L, Q: Q, Lc: Math.min(L, m.L), Qc: Math.min(Q, m.Q),
       qFeitas: q[0], qAc: q[1], rv: revisoes(hj), rvVisto: ux.rvv === hj,
-      fechado: L >= m.L && Q >= m.Q, estudo: diaDeEstudo(hj), ux: ux
+      fechado: L >= m.L && Q >= m.Q, estudo: diaDeEstudo(hj, m), ux: ux
     };
   }
   function fechadoLeve() { var m = metaAtual(), t = diaTot(ler("jv_ux"), hoje()); return t.L / 60 >= m.L && t.Q / 60 >= m.Q; }
@@ -5930,12 +6142,12 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     }
     if (e.Lc < e.meta.L) {
       var falta = Math.ceil(e.meta.L - e.Lc);
-      if (ce && !ce.fechado) return { k: "C", t: "Estudar " + ce.nome + " · " + ce.acao, s: "Faltam " + fmtMin(falta) + " de leitura · matéria do seu ciclo", b: "Estudar " + ce.nome, dep: "Depois: questões de " + ce.nome };
-      return { k: "L", t: lei && lei.nome ? "Continuar " + lei.nome : "Ler lei seca de onde parou", s: "Faltam " + fmtMin(falta) + " de leitura · trecho curto, até 25 min", b: "Continuar leitura", dep: "Depois: questões do mesmo assunto" };
+      if (ce && !ce.fechado) return { k: "C", t: "Estudar " + ce.nome + " · " + ce.acao, s: faltam(falta) + " de leitura · matéria do seu ciclo", b: "Estudar " + ce.nome, dep: "Depois: questões de " + ce.nome };
+      return { k: "L", t: lei && lei.nome ? "Continuar " + lei.nome : "Ler lei seca de onde parou", s: faltam(falta) + " de leitura · trecho curto, até 25 min", b: "Continuar leitura", dep: "Depois: questões do mesmo assunto" };
     }
     if (e.Qc < e.meta.Q) {
       var fq = Math.ceil(e.meta.Q - e.Qc);
-      return { k: "Q", t: lei && lei.nome ? "Questões de " + lei.nome : "Questões do que você leu", s: "Faltam " + fmtMin(fq) + " de questões" + (e.qFeitas ? " · " + e.qFeitas + " feitas hoje" : ""), b: "Resolver questões", dep: "Leitura extra não conta enquanto faltarem questões" };
+      return { k: "Q", t: lei && lei.nome ? "Questões de " + lei.nome : "Questões do que você leu", s: faltam(fq) + " de questões" + (e.qFeitas ? " · " + e.qFeitas + " feitas hoje" : ""), b: "Resolver questões", dep: "Leitura extra não conta enquanto faltarem questões" };
     }
     return { k: "fim", t: "Dia fechado", s: "", b: "" };
   }
@@ -5985,7 +6197,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
   function amanha(e) {
     var am = addD(e.hoje, 1), m = e.meta, lei = leiAtual(), l = [];
-    var est = m.dias.indexOf(parseD(am).getDay()) >= 0;
+    var est = diaDeEstudo(am, m);
     var rv = revisoes(am);
     l.push(rv > 0 ? "Revisar " + rv + (rv === 1 ? " item" : " itens") + " (o que venceu e os erros de hoje)" : "Revisão rápida dos erros de hoje");
     l.push((lei && lei.nome ? lei.nome + ", de onde você parou" : "Lei seca de onde você parou") + " · " + fmtMin(m.L));
@@ -6209,9 +6421,15 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
   function saud() { var h = new Date(agora()).getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
 
+  function opsLeve(m) { // opções da semana leve: no motor, só valores que ele aceita e menores que o atual
+    if (!m.motor) return [60, 90];
+    var o = m.motor.ops.filter(function (x) { return x < m.min && (x === 60 || x === 90); });
+    if (!o.length) o = m.motor.ops.filter(function (x) { return x < m.min; }).slice(-2);
+    return o;
+  }
   function htmlVolta(v) {
-    var s = seqInfo(), tq = totalQuestoes(), m = metaAtual();
-    var leve = v.n >= 7;
+    var s = seqInfo(), tq = totalQuestoes(), m = metaAtual(), ol = opsLeve(m);
+    var leve = v.n >= 7 && ol.length > 0;
     var pres = [];
     if (tq) pres.push(tq + " questões resolvidas");
     if (s.maior) pres.push("melhor sequência: " + s.maior + " dias");
@@ -6222,7 +6440,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       (pres.length ? '<p class="uxh-mut">' + esc(pres.join(" · ")) + "</p>" : "") +
       '<div class="uxh-acts"><button type="button" class="uxh-pri" data-ux="volta20">Começar 20 min</button><button type="button" class="uxh-sec" data-ux="volta10">Só 10 min hoje</button><button type="button" class="uxh-lnk" data-ux="volta-x">Agora não</button></div>' +
       (leve ? '<div class="uxh-leve"><p><b>Nesta semana, quer uma meta mais leve?</b> Volta sozinha ao normal na segunda.</p><div class="uxh-chips">' +
-        '<button type="button" class="uxh-chip" data-ux="leve" data-v="60">1h por dia</button><button type="button" class="uxh-chip" data-ux="leve" data-v="90">1h30</button><button type="button" class="uxh-chip" data-ux="leve" data-v="0">Manter ' + esc(fmtMin(m.min)) + "</button></div></div>" : "") +
+        ol.map(function (x, i) { return '<button type="button" class="uxh-chip" data-ux="leve" data-v="' + x + '">' + fmtMin(x) + (i ? "" : " por dia") + "</button>"; }).join("") + '<button type="button" class="uxh-chip" data-ux="leve" data-v="0">Manter ' + esc(fmtMin(m.min)) + "</button></div></div>" : "") +
       "</div></section>";
   }
 
@@ -6245,14 +6463,15 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   function htmlAgora(e) {
     var p = proximo(e), m = e.meta, s = seqInfo(), n = nome();
     var fL = Math.max(0, Math.ceil(m.L - e.Lc)), fQ = Math.max(0, Math.ceil(m.Q - e.Qc));
-    var frase = !e.estudo ? "Hoje é descanso no seu plano. Se quiser, 25 min já ajudam." :
+    var frase = !e.estudo ? (m.motor ? "Hoje é sua folga planejada. Se quiser, 25 min já ajudam." : "Hoje é descanso no seu plano. Se quiser, 25 min já ajudam.") :
       fL && fQ ? "Faltam " + fmtMin(fL) + " de leitura e " + fmtMin(fQ) + " de questões." :
       fL ? "Falta só " + fmtMin(fL) + " de leitura." : "Falta só " + fmtMin(fQ) + " de questões.";
     var pctQ = e.qFeitas ? Math.round((100 * e.qAc) / e.qFeitas) : null;
     var seq = s.dias > 0 ? "Sequência: " + s.dias + (s.dias === 1 ? " dia" : " dias") + (s.prot ? " · " + s.prot + (s.prot === 1 ? " escudo" : " escudos") : "") : "";
     return '<section class="uxh-card uxh-agora" aria-labelledby="uxhAgT">' +
       '<div class="uxh-top"><p class="uxh-hi"><b>' + saud() + (n ? ", " + esc(n) : "") + ".</b> " + esc(frase) + "</p>" +
-      '<button type="button" class="uxh-meta-b" data-ux="meta" aria-label="Minha meta: ' + esc(fmtMin(m.min)) + ' por dia. Ajustar">Minha meta: ' + esc(fmtMin(m.min)) + (m.leve ? " (semana leve)" : "") + "</button></div>" +
+      (m.motor ? '<button type="button" class="uxh-meta-b" data-ux="meta-motor" aria-label="A meta do dia fica em Metas de hoje. Ir até lá">Ajustar a meta</button></div>' :
+      '<button type="button" class="uxh-meta-b" data-ux="meta" aria-label="Minha meta: ' + esc(fmtMin(m.min)) + ' por dia. Ajustar">Minha meta: ' + esc(fmtMin(m.min)) + (m.leve ? " (semana leve)" : "") + "</button></div>") +
       '<div class="uxh-ag-g"><div class="uxh-next">' +
       '<p class="uxh-k">Fazer agora</p><h3 id="uxhAgT">' + esc(p.t) + "</h3>" +
       '<p class="uxh-sub">' + esc(p.s) + "</p>" +
@@ -6267,15 +6486,21 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       "</section>";
   }
 
+  function htmlRelLinha(s) {
+    return '<section class="uxh-card uxh-rel1" aria-label="Relatório da semana">' +
+      '<p><b>Sua semana · ' + ddmm(s.ini) + " a " + ddmm(s.fim) + "</b> <span>" + esc(fmtMin(s.min)) + " · " + s.q + " questões" + (s.pct != null ? " · " + s.pct + "%" : "") + "</span></p>" +
+      '<div class="uxh-rel1-b"><button type="button" class="uxh-lnk" data-ux="rel-abre">Ver</button><button type="button" class="uxh-lnk" data-ux="rel-x">Fechar</button></div></section>';
+  }
+
   function htmlFechado(e) {
     var a = amanha(e), n30 = fechadosEm30(), pct = e.qFeitas ? Math.round((100 * e.qAc) / e.qFeitas) : null;
     return '<section class="uxh-card uxh-fech" aria-labelledby="uxhFeT">' +
       '<div class="uxh-fech-h"><div class="uxh-fech-r" aria-hidden="true">' + esc(fmtMin(e.meta.min)) + "</div><div>" +
       '<p class="uxh-k">Meta de hoje cumprida</p><h3 id="uxhFeT">Dia fechado</h3>' +
       '<p class="uxh-mut">' + (n30 > 1 ? "Meta cumprida em " + n30 + " dos últimos 30 dias. Bom trabalho." : "Bom trabalho. Amanhã já está pronto.") + "</p></div>" +
-      '<button type="button" class="uxh-meta-b" data-ux="meta">Minha meta: ' + esc(fmtMin(e.meta.min)) + "</button></div>" +
+      (e.meta.motor ? '<button type="button" class="uxh-meta-b" data-ux="meta-motor">Ajustar a meta</button></div>' : '<button type="button" class="uxh-meta-b" data-ux="meta">Minha meta: ' + esc(fmtMin(e.meta.min)) + "</button></div>") +
       '<div class="uxh-g3"><div><b>' + e.qFeitas + "</b><span>questões</span></div><div><b>" + (pct != null ? pct + "%" : "—") + "</b><span>acerto</span></div><div><b>" + esc(fmtMin(e.L + e.Q)) + "</b><span>de estudo</span></div></div>" +
-      '<div class="uxh-am"><p class="uxh-k">Amanhã, ' + DSEM[parseD(a.d).getDay()] + (a.est ? "" : " (descanso no seu plano)") + "</p>" +
+      '<div class="uxh-am"><p class="uxh-k">Amanhã, ' + DSEM[parseD(a.d).getDay()] + (a.est ? "" : e.meta.motor ? " (folga planejada)" : " (descanso no seu plano)") + "</p>" +
       "<ol>" + a.l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>" +
       '<div class="uxh-acts"><button type="button" class="uxh-pri" data-ux="lembrete">Lembrar no calendário</button><button type="button" class="uxh-sec" data-ux="curta" data-v="25">Mais 25 min hoje</button></div>' +
       "</section>";
@@ -6308,7 +6533,9 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
 
   /* ---------------- montagem na tela Hoje ---------------- */
-  var root = null, titulo = null, ultRender = 0, relAberto = false, curtaSel = 0, FORA = false, REINS = [];
+  var root = null, titulo = null, ultRender = 0, relAberto = false, relSessao = false, curtaSel = 0, FORA = false, REINS = [];
+  var ULTMETA = null;
+  function e0motor() { return T(motor, null); }
   function criar() {
     if (root) return;
     root = D.createElement("div");
@@ -6349,16 +6576,26 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       var now = agora();
       if (!forca && now - ultRender < 1500) return false;
       ultRender = now;
+      var mo = e0motor();
+      if (mo) { espelha(mo); voltaLeve(mo); }
+      var mk = mo ? mo.min + "|" + mo.fol.join(",") : "";
+      if (ULTMETA !== null && mk !== ULTMETA) T(function () { D.dispatchEvent(new CustomEvent("jg:meta", { detail: { min: mo ? mo.min : 0 } })); }); // ciclo (ux-entrada) acompanha
+      ULTMETA = mk;
       var e = estado(), h = "";
+      if (e.fechado && !(e.ux.fx && e.ux.fx[e.hoje])) marcarFechado();
+      // v247: o próximo passo vem primeiro; volta e relatório ficam logo abaixo, sem empurrar o "Fazer agora"
+      h += e.fechado ? htmlFechado(e) : htmlAgora(e);
       var v = voltaInfo();
       if (v) h += htmlVolta(v);
       var rel = relPendente();
       if (rel || relAberto) {
-        var s = rel || semana(addD(segunda(e.hoje), -7));
-        h += htmlRel(s, semana(addD(s.ini, -7)));
+        var s = rel || semana(addD(segunda(e.hoje), -7)), wk = segunda(e.hoje);
+        if (rel && !relAberto && !relSessao && ler("jv_ret").wv === wk) h += htmlRelLinha(s); // já visto nesta semana: uma linha
+        else {
+          h += htmlRel(s, semana(addD(s.ini, -7)));
+          if (rel && !relSessao) { relSessao = true; if (ler("jv_ret").wv !== wk) mexe("jv_ret", function (r) { r.wv = wk; }); }
+        }
       }
-      if (e.fechado && !(e.ux.fx && e.ux.fx[e.hoje])) marcarFechado();
-      h += e.fechado ? htmlFechado(e) : htmlAgora(e);
       var j = T(julgadoDoDia, null);
       h += '<div class="uxh-duo' + (j ? "" : " uxh-solo") + '">' + htmlCurta() + htmlJulgado(j) + "</div>";
       h += '<p class="uxh-rod"><button type="button" class="uxh-lnk" data-ux="rel-abre">Ver relatório da semana passada</button> · <button type="button" class="uxh-lnk" data-ux="lembrete">Lembrete no calendário</button></p>';
@@ -6393,36 +6630,56 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (ov) { ov.remove(); ov = null; }
     if (!silencioso && ovFoco && ovFoco.focus) T(function () { ovFoco.focus(); });
   }
+  function htmlFolgasMeta() {
+    var l = metaSel.fol || [], dom = semanaDe(hoje()), nomes = [];
+    for (var i = 0; i < 7; i++) { var d = addD(dom, i); if (l.indexOf(d) >= 0) nomes.push(DSEM[i]); }
+    return '<div class="uxh-box"><p class="uxh-k">Folgas desta semana</p><p>' + (nomes.length ? esc(nomes.join(" e ")) : "Nenhuma folga planejada.") + "</p>" +
+      '<p class="uxh-mut">Folga planejada é descanso: não conta como meta perdida. Você escolhe em "Seus dias de folga", mais abaixo no Hoje.</p>' +
+      (metaSel.temFolgas ? '<div class="uxh-acts"><button type="button" class="uxh-sec" data-ux="m-folgas">Ver dias de folga</button></div>' : "") + "</div>";
+  }
   function htmlMeta() {
-    var s = metaSel, ops = [30, 60, 90, 120, 180, 240];
+    var s = metaSel, mot = !!s.motor, ops = mot ? s.ops : [30, 60, 90, 120, 180, 240];
     var livre = ops.indexOf(s.min) < 0;
-    var L = Math.max(5, Math.round((s.min * (s.div === "leitura" ? 0.6 : s.div === "questoes" ? 0.4 : 0.5)) / 5) * 5);
-    if (L >= s.min) L = Math.round(s.min / 2);
+    var L = divide(s.min, s.div);
     var Q = s.min - L, pc = Math.round((100 * L) / s.min);
     var ordem = [1, 2, 3, 4, 5, 6, 0];
     return '<div class="uxh-dlg-h"><div><p class="uxh-k">Minha meta</p><h3 id="uxhMetaT">Quanto tempo por dia?</h3></div><button type="button" class="uxh-x" data-ux="ov-x" aria-label="Fechar">×</button></div>' +
-      '<div class="uxh-chips uxh-chips3">' + ops.map(function (o) { return '<button type="button" class="uxh-chip' + (s.min === o ? " on" : "") + '" aria-pressed="' + (s.min === o) + '" data-ux="m-min" data-v="' + o + '">' + fmtMin(o) + "</button>"; }).join("") + "</div>" +
+      '<div class="uxh-chips uxh-chips3">' + ops.map(function (o) { return '<button type="button" class="uxh-chip' + (s.min === o ? " on" : "") + '" aria-pressed="' + (s.min === o) + '" data-ux="m-min" data-v="' + o + '"' + (mot && !s.muda ? " disabled" : "") + ">" + fmtMin(o) + "</button>"; }).join("") + "</div>" +
+      (mot ? '<p class="uxh-mut">' + (s.muda ? 'É o mesmo "Hoje eu tenho" das Metas de hoje: mudar aqui muda lá também.' : 'Para mudar, use "Hoje eu tenho" nas Metas de hoje, mais abaixo.') + "</p>" :
       '<label class="uxh-livre">Outro valor (minutos) <input type="number" inputmode="numeric" min="15" max="600" step="5" id="uxhMetaLivre" value="' + (livre ? s.min : "") + '" placeholder="ex.: 150"></label>' +
-      '<p class="uxh-mut">2h (1h de leitura + 1h de questões) é o recomendado pela JG para Investigador PCMG. Escolha o que cabe na sua rotina.</p>' +
+      '<p class="uxh-mut">2h (1h de leitura + 1h de questões) é o recomendado pela JG para Investigador PCMG. Escolha o que cabe na sua rotina.</p>') +
       '<div class="uxh-box"><p class="uxh-k">Como dividir</p><div class="uxh-split"><span>Leitura ' + fmtMin(L) + "</span><span>Questões " + fmtMin(Q) + '</span></div><div class="uxh-bar2"><i style="width:' + pc + '%"></i></div>' +
       '<div class="uxh-chips">' + [["leitura", "Mais leitura"], ["meio", "Meio a meio"], ["questoes", "Mais questões"]].map(function (d) { return '<button type="button" class="uxh-chip' + (s.div === d[0] ? " on" : "") + '" aria-pressed="' + (s.div === d[0]) + '" data-ux="m-div" data-v="' + d[0] + '">' + d[1] + "</button>"; }).join("") + "</div>" +
       '<p class="uxh-mut">Começo de preparação: mais leitura. Reta final: mais questões. Quem decide é você.</p></div>' +
-      '<div class="uxh-box"><p class="uxh-k">Dias de estudo</p><div class="uxh-dias">' + ordem.map(function (d) { var on = s.dias.indexOf(d) >= 0; return '<button type="button" class="uxh-dia' + (on ? " on" : "") + '" aria-pressed="' + on + '" aria-label="' + DSEM[d] + '" data-ux="m-dia" data-v="' + d + '">' + DCUR[d] + "</button>"; }).join("") + "</div>" +
-      '<p class="uxh-mut">Dia fora do plano é descanso: não conta como meta perdida.</p></div>' +
+      (mot ? htmlFolgasMeta() : '<div class="uxh-box"><p class="uxh-k">Dias de estudo</p><div class="uxh-dias">' + ordem.map(function (d) { var on = s.dias.indexOf(d) >= 0; return '<button type="button" class="uxh-dia' + (on ? " on" : "") + '" aria-pressed="' + on + '" aria-label="' + DSEM[d] + '" data-ux="m-dia" data-v="' + d + '">' + DCUR[d] + "</button>"; }).join("") + "</div>" +
+      '<p class="uxh-mut">Dia fora do plano é descanso: não conta como meta perdida.</p></div>') +
       '<div class="uxh-acts"><button type="button" class="uxh-pri" data-ux="m-salva">Salvar meta</button><button type="button" class="uxh-lnk" data-ux="ov-x">Cancelar</button></div>';
   }
   function abrirMeta() {
     var m = metaAtual(), ux = ler("jv_ux"), mm = obj(ux.meta) || {};
-    metaSel = { min: +mm.min >= 15 ? +mm.min : m.leve ? 120 : m.min, div: m.div, dias: m.dias.slice() };
+    if (m.motor) {
+      var mo = m.motor, ops = mo.ops.slice();
+      if (ops.indexOf(mo.min) < 0) ops.push(mo.min);
+      metaSel = { motor: true, ops: ops.sort(function (a, b) { return a - b; }), min: mo.min, ini: mo.min, div: m.div, dias: m.dias.slice(), fol: mo.fol.slice(),
+        muda: mo.fonte === "tela" || !!(W.__v85 && typeof W.__v85.setH === "function"), temFolgas: T(function () { return !!D.querySelector('[data-hx="folga"]'); }, false) };
+    } else metaSel = { min: +mm.min >= 15 ? +mm.min : m.leve ? 120 : m.min, div: m.div, dias: m.dias.slice() };
     abrirOv(htmlMeta(), "uxhMetaT");
   }
   function redesenhaMeta() { if (!ov) return; ov.firstChild.innerHTML = htmlMeta(); }
   function salvarMeta() {
     var s = metaSel;
+    if (s.motor) { // o tempo é do motor: clica no "Hoje eu tenho" dele; aqui guardamos a divisão e o espelho
+      if (s.min !== s.ini) motorDefine(s.min);
+      mexe("jv_ux", function (ux) { ux.v = 1; var m = obj(ux.meta) || (ux.meta = {}); m.min = s.min; m.src = "motor"; m.div = s.div; if (m.leve && +m.leve.min !== s.min) delete m.leve; m._t = agora(); });
+      ESPELHO = null;
+      fecharOv(); render(true); depois();
+      return;
+    }
     if (!s.dias.length) s.dias = [1, 2, 3, 4, 5, 6];
     mexe("jv_ux", function (ux) { ux.v = 1; ux.meta = { min: s.min, div: s.div, dias: s.dias.slice().sort(), _t: agora() }; });
     fecharOv(); render(true);
   }
+  function depois() { setTimeout(function () { render(true); }, 120); setTimeout(function () { render(true); }, 900); } // o motor redesenha o bloco dele
   function htmlLembrete() {
     var s = lemSel, ordem = [1, 2, 3, 4, 5, 6, 0];
     return '<div class="uxh-dlg-h"><div><p class="uxh-k">Lembrete</p><h3 id="uxhLemT">Pôr meu horário no calendário</h3></div><button type="button" class="uxh-x" data-ux="ov-x" aria-label="Fechar">×</button></div>' +
@@ -6443,6 +6700,10 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
 
   /* ---------------- cliques ---------------- */
   function onClick(ev) {
+    T(function () {
+      var t = ev.target;
+      if (t && t.closest && !meuEl(t) && (t.closest('[data-hx="folga"]') || t.closest('[role="radiogroup"][aria-label*="tenho"]'))) depois();
+    });
     var b = ev.target && ev.target.closest && ev.target.closest("[data-ux]");
     if (!b) return;
     if (!((root && root.contains(b)) || (ov && ov.contains(b)) || b.closest("#uxhSessao"))) return;
@@ -6451,10 +6712,12 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       switch (a) {
         case "next": irPasso(b.getAttribute("data-k")); setTimeout(function () { render(true); }, 50); break;
         case "meta": abrirMeta(); break;
+        case "meta-motor": if (!irMeta()) abrirMeta(); break;
         case "m-min": metaSel.min = +v; redesenhaMeta(); break;
         case "m-div": metaSel.div = v; redesenhaMeta(); break;
         case "m-dia": var d = +v, i = metaSel.dias.indexOf(d); if (i >= 0) metaSel.dias.splice(i, 1); else metaSel.dias.push(d); redesenhaMeta(); break;
         case "m-salva": salvarMeta(); break;
+        case "m-folgas": fecharOv(true); irFolgas(); break;
         case "ov-x": fecharOv(); break;
         case "lembrete": abrirLembrete(); break;
         case "l-dia": lerHora(); var dd = +v, ii = lemSel.dias.indexOf(dd); if (ii >= 0) lemSel.dias.splice(ii, 1); else lemSel.dias.push(dd); ov.firstChild.innerHTML = htmlLembrete(); break;
@@ -6466,12 +6729,13 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
         case "volta10": voltaSessao = { ok: false }; iniciarSessao(10, { qPrimeiro: true }); render(true); break;
         case "volta-x": voltaSessao = { ok: false }; render(true); break;
         case "leve":
-          var mn = +v;
+          var mn = +v, mt0 = metaAtual();
           mexe("jv_ux", function (ux) {
             var m = obj(ux.meta) || (ux.meta = {});
-            if (mn > 0) m.leve = { min: mn, ate: addD(segunda(hoje()), 7) }; else delete m.leve;
+            if (mn > 0) { m.leve = { min: mn, ate: addD(segunda(hoje()), 7) }; if (mt0.motor) m.leve.antes = mt0.min; } else delete m.leve;
             m._t = agora();
           });
+          if (mn > 0 && mt0.motor) { motorDefine(mn); depois(); } // no motor: muda o "Hoje eu tenho" dele; volta sozinho na segunda
           voltaSessao = { ok: false }; render(true); break;
         case "rel-copiar":
           var s = relPendente() || semana(addD(segunda(hoje()), -7)), msg = root.querySelector(".uxh-rel .uxh-ok-msg");
@@ -6479,7 +6743,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
           break;
         case "rel-x": fecharRel(relPendente()); relAberto = false; render(true); break;
         case "rel-abre": relAberto = true; render(true); T(function () { root.querySelector(".uxh-rel").scrollIntoView({ block: "nearest" }); }); break;
-        case "jul": var q = b.getAttribute("data-q"); if (W.JVX && W.JVX.goJ) W.JVX.goJ(q); else go("J"); break;
+        case "jul": var q = b.getAttribute("data-q"); if (W.JVX && W.JVX.goJ) W.JVX.goJ(q ? '"' + q.replace(/"/g, "") + '"' : ""); else go("J"); break;
         case "ses-ir": if (S && S.ps[S.i]) irPasso(S.ps[S.i].k); break;
         case "ses-prox": if (S && S.i < S.ps.length - 1) { S.i++; S.pi = agora(); ssSet("jv_ux_s", S); desenhaSessao(); irPasso(S.ps[S.i].k); } break;
         case "ses-fim": encerrarSessao(); break;
@@ -6540,7 +6804,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     v: VER, merge: mergeUx, render: render, ensure: ensure, estado: estado, proximo: proximo, meta: metaAtual,
     _tick: tick, _commit: commit, _ics: icsTexto, _google: googleUrl, _semana: semana, _rel: relPendente, _resumo: resumoTexto,
     _plano: planoSessao, _volta: function () { voltaSessao = null; return voltaInfo(); }, _julgado: julgadoDoDia,
-    _fora: function () { return FORA; },
+    _fora: function () { return FORA; }, motor: function () { return T(motor, null); }, _definir: motorDefine,
     _setAgora: function (f) { NOW = f; ultTick = agora(); ultInput = agora(); ultCommit = agora(); }, _input: marcaInput, _dev: DEV
   };
   if (D.body) iniciar(); else D.addEventListener("DOMContentLoaded", iniciar);
@@ -6662,8 +6926,10 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (q.anulada || q.im || q.img || /<img|\[img/i.test(q.q)) return false;
     return true;
   }
+  // o jv_qaj tem ~2,8 MB: para saber se mudou basta o tamanho do texto; ele só é lido de novo quando muda
+  function qajTam() { try { var s = W.localStorage.getItem("jv_qaj"); return s ? s.length : 0; } catch (e) { return 0; } }
   function idx() {
-    var B = qbArr(), n = B ? B.length : 0, qj = lsGet("jv_qaj", null), nq = qj ? (qj.length || Object.keys(qj).length) : 0;
+    var B = qbArr(), n = B ? B.length : 0, nq = qajTam();
     if (n === IDX.n && nq === IDX.nq) return IDX;
     var mp = qajMap(), by = {}, pool = {}, mOf = {};
     MAT.forEach(function (m) { pool[m.k] = { all: [], fgv: [] }; });
@@ -6730,10 +6996,39 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
    * ===================================================================== */
   var INT = [1, 3, 7, 15, 30], TETO_DIA = 30, TETO_ITENS = 400;
   var MOTIVOS = [["rx", "Regra x exceção"], ["pz", "Prazo ou número"], ["pt", "Palavra trocada"], ["cp", "Competência"], ["lr", "Li rápido"], ["ch", "Chutei"]];
-  function rvLe() { var v = lsGet("jv_rv", null); if (!v || typeof v !== "object") v = {}; v.v = 1; v.i = v.i && typeof v.i === "object" ? v.i : {}; v.h = v.h || {}; v.c = v.c || {}; v.mo = v.mo || {}; return v; }
+  function rvLe() { var v = lsGet("jv_rv", null); if (!v || typeof v !== "object") v = {}; v.v = 1; v.i = v.i && typeof v.i === "object" ? v.i : {}; v.h = v.h || {}; v.c = v.c || {}; v.mo = v.mo || {}; rvConserta(v); return v; }
+  // item da fila: [caixa 0..6, vence (dia), t (segundos), origem, e, n, f, motivo]
+  function rvItemOk(it) { return Array.isArray(it) && typeof it[0] === "number" && it[0] >= 0 && it[0] <= 6 && typeof it[1] === "number" && typeof it[3] === "string"; }
+  // a junção genérica do core tratava o item como conjunto e embaralhava a lista: o item volta para hoje, caixa 0
+  function rvConserta(v) {
+    Object.keys(v.i).forEach(function (id) {
+      var it = v.i[id]; if (!Array.isArray(it) || typeof it[0] !== "string") return; // embaralhado: a origem (texto) foi para a frente
+      var o = "x", mo = 0, e = 0, n = 0;
+      it.forEach(function (x) { if (typeof x === "string") { if (x.length === 1) o = x; else if (MOTIVOS.some(function (m) { return m[0] === x; })) mo = x; } });
+      if (id.slice(0, 2) === "q:") { var q = jvq()[id.slice(2)]; if (q) { e = Math.max(0, (q.n || 0) - (q.h || 0)); n = q.n || 0; } }
+      v.i[id] = [0, hojeN(), tsS(), o, e, n, 0, mo];
+    });
+  }
+  // junção entre aparelhos: cada item vale inteiro pelo carimbo dele (t em segundos), o mais novo vence
+  function rvJunta(a, b) {
+    var r = JG.junta(a, b); if (!r || typeof r !== "object" || Array.isArray(r)) return r;
+    var ia = a && a.i && typeof a.i === "object" ? a.i : {}, ib = b && b.i && typeof b.i === "object" ? b.i : {}, vistos = {};
+    if (!r.i || typeof r.i !== "object") r.i = {};
+    Object.keys(ia).concat(Object.keys(ib)).forEach(function (id) {
+      if (vistos[id]) return; vistos[id] = 1;
+      var x = ia[id], y = ib[id], ox = rvItemOk(x), oy = rvItemOk(y), it;
+      if (!ox && !oy) return; // formato que não é desta fila: fica a junção do core
+      if (!oy) it = x; else if (!ox) it = y;
+      else { var tx = +x[2] || 0, ty = +y[2] || 0; it = ty > tx ? y : tx > ty ? x : (JG.canon(x) >= JG.canon(y) ? x : y); }
+      if (r.x && typeof r.x === "object" && r.x[id] != null && (+it[2] || 0) * 1000 <= +r.x[id]) delete r.i[id]; else r.i[id] = it;
+    });
+    return r;
+  }
+  if (typeof JG.registrar === "function" && typeof JG.junta === "function" && typeof JG.canon === "function") JG.registrar("jv_rv", rvJunta);
   function rvPoda(v) {
     var hj = hojeN(), ks = Object.keys(v.i), tS = Math.floor(now() / 1000);
-    ks.forEach(function (k) { var it = v.i[k]; if (!Array.isArray(it)) { delete v.i[k]; return; } if (it[0] >= 5 && tS - (it[2] || 0) > 30 * 86400) delete v.i[k]; });
+    ks.forEach(function (k) { var it = v.i[k]; if (!Array.isArray(it)) { delete v.i[k]; return; } if (typeof it[0] !== "number" || typeof it[1] !== "number" || typeof it[2] !== "number") { delete v.i[k]; var ex = v.x && typeof v.x === "object" ? v.x : (v.x = {}); ex[k] = now(); return; } if (it[0] >= 5 && tS - (it[2] || 0) > 30 * 86400) delete v.i[k]; }); // v247 (ag5): item estragado pela junção antiga sai (questão errada volta pela varredura do jv_q)
+    if (v.x && typeof v.x === "object") Object.keys(v.x).forEach(function (k) { if (!(+v.x[k] > now() - 60 * 864e5)) delete v.x[k]; });
     ks = Object.keys(v.i);
     if (ks.length > TETO_ITENS) {
       ks.sort(function (a, b) { var A = v.i[a], B = v.i[b]; var pa = A[0] >= 5 ? 0 : (A[6] & 1) ? 3 : 1, pb = B[0] >= 5 ? 0 : (B[6] & 1) ? 3 : 1; if (pa !== pb) return pa - pb; return pa === 0 ? (A[2] - B[2]) : (B[1] - A[1]); });
@@ -6903,6 +7198,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     desenhaQ();
   }
   function tempoRun() { return RUN ? RUN.s + (now() - RUN.tIni) / 1000 : 0; }
+  function avisoFora() { var a = MOD && MOD.el.querySelector(".jg5-aviso"); if (a) { a.hidden = false; a.textContent = "Este simulado foi fechado em outra aba ou aparelho. O que você marcar aqui não fica salvo."; } }
   function desenhaQ() {
     if (!RUN || !MOD) return;
     var id = RUN.ids[RUN.i], q = qPor(id), I = idx(), m = I.mOf[id], n = RUN.ids.length, sel = RUN.r[RUN.i], fb = RUN.fb[RUN.i], risc = RUN.x[RUN.i] || [];
@@ -6941,6 +7237,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     MOD.body.innerHTML = h;
     var t = MOD.el.querySelector(".jg5-tm"); if (t) { var g = tempoRun(); t.textContent = RUN.lim ? (RUN.modo === "des" ? mmss(RUN.lim - g) : mmss(g) + " de " + mmss(RUN.lim)) : mmss(g); }
     if (RUN.modo === "sim" && RUN.lim && tempoRun() >= RUN.lim) { var a = MOD.el.querySelector(".jg5-aviso"); if (a) { a.hidden = false; a.textContent = "O tempo da prova acabou. Você pode entregar quando quiser."; } }
+    if (RUN.modo === "sim" && RUN.fora) avisoFora();
     try { MOD.body.scrollTop = 0; } catch (e) {}
   }
   function escolher(k) {
@@ -7068,7 +7365,26 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
 
   /* ---------- Desafio relâmpago ---------- */
-  function simLe() { var v = lsGet("jv_sim", null); if (!v || typeof v !== "object") v = {}; v.v = 1; v.d = v.d || {}; v.h = Array.isArray(v.h) ? v.h : []; return v; }
+  function simLe() { var v = lsGet("jv_sim", null); if (!v || typeof v !== "object") v = {}; v.v = 1; v.d = v.d || {}; v.h = Array.isArray(v.h) ? v.h : []; return simLimpa(v); }
+  // simulado já entregue (está em h) ou descartado (cf) não pode voltar como "em andamento"
+  function simFechado(v, id) { return !!id && (!!(v.cf && v.cf.id === id) || (Array.isArray(v.h) && v.h.some(function (x) { return x && x.id === id; }))); }
+  function simLimpa(v) { if (v.cur && simFechado(v, v.cur.id)) v.cur = null; return v; }
+  function simT(x) { var n = x && typeof x.id === "string" ? parseInt(x.id.slice(1), 36) : 0; return n > 0 ? n : 0; }
+  // junção entre aparelhos: o desafio do dia vale o primeiro feito (não mistura acertos de um com tempo do outro)
+  function simJunta(a, b) {
+    var r = JG.junta(a, b); if (!r || typeof r !== "object" || Array.isArray(r)) return r;
+    var da = a && a.d && typeof a.d === "object" ? a.d : {}, db = b && b.d && typeof b.d === "object" ? b.d : {};
+    if (!r.d || typeof r.d !== "object") r.d = {};
+    Object.keys(da).forEach(function (dia) {
+      var x = da[dia], y = db[dia]; if (!Array.isArray(x) || !Array.isArray(y)) return;
+      var tx = +x[3] || 0, ty = +y[3] || 0;
+      r.d[dia] = tx !== ty ? (tx && (!ty || tx < ty) ? x : y) : (JG.canon(x) >= JG.canon(y) ? x : y);
+    });
+    if (!Array.isArray(r.h)) r.h = [];
+    r.h.sort(function (p, q) { return simT(p) - simT(q) || (JG.canon(p) < JG.canon(q) ? -1 : 1); });
+    return simLimpa(r);
+  }
+  if (typeof JG.registrar === "function" && typeof JG.junta === "function" && typeof JG.canon === "function") JG.registrar("jv_sim", simJunta);
   function simGrava(v) {
     var hj = hojeN(); Object.keys(v.d).forEach(function (d) { var n = Date.parse(d + "T00:00:00Z") / 864e5; if (!(n > hj - 60)) delete v.d[d]; });
     if (v.h.length > 20) v.h = v.h.slice(-20);
@@ -7134,11 +7450,13 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   function simuladoRodar(cur) {
     titulo("Simulado FGV · " + cur.q.length + " questões");
     var lim = cur.n >= 70 ? 4 * 3600 : 2 * 3600;
-    var salvar = function () { if (!RUN) return; var S = simLe(); if (!S.cur || S.cur.id !== cur.id) S.cur = cur; S.cur.r = RUN.r; S.cur.x = RUN.x; S.cur.c = RUN.c; S.cur.i = RUN.i; S.cur.s = Math.round(tempoRun()); S.cur.t = now(); simGrava(S); };
+    var salvar = function () { if (!RUN) return; var S = simLe();
+      if (simFechado(S, cur.id) || (S.cur && S.cur.id !== cur.id)) { if (!RUN.fora) { RUN.fora = 1; avisoFora(); } return; }
+      if (!S.cur) S.cur = cur; S.cur.r = RUN.r; S.cur.x = RUN.x; S.cur.c = RUN.c; S.cur.i = RUN.i; S.cur.s = Math.round(tempoRun()); S.cur.t = now(); simGrava(S); };
     rodar({ modo: "sim", ids: cur.q, i: cur.i || 0, r: cur.r || {}, x: cur.x || {}, c: cur.c || {}, s: cur.s || 0, lim: lim, salvar: salvar, fim: function (res, R) {
       var S = simLe(), corte = Math.ceil(res.n / 2), mm = {};
       Object.keys(res.m).forEach(function (k) { if (MK[k]) mm[k] = res.m[k]; });
-      S.h = S.h.filter(function (x) { return x.id !== cur.id; }); S.h.push({ id: cur.id, d: hojeS(), n: res.n, h: res.h, s: res.s, m: mm }); S.cur = null; S.cf = { id: cur.id, t: now() }; simGrava(S);
+      S.h = S.h.filter(function (x) { return x.id !== cur.id; }); S.h.push({ id: cur.id, d: hojeS(), n: res.n, h: res.h, s: res.s, m: mm }); if (!S.cur || S.cur.id === cur.id) S.cur = null; S.cf = { id: cur.id, t: now() }; simGrava(S);
       var fraca = null; MAT.forEach(function (m) { var x = mm[m.k]; if (x && x[1] >= 2) { var p = x[0] / x[1]; if (!fraca || p < fraca.p) fraca = { m: m, p: p, x: x }; } });
       titulo("Simulado FGV · resultado");
       telaResultado(res, R, { corte: corte, msg: (res.h >= corte ? "acima do mínimo do edital (" + corte + "). " : "ainda abaixo do mínimo (" + corte + "), e tudo bem: é para saber onde mexer. ") + (fraca ? "Ponto mais fraco hoje: " + fraca.m.c + ", " + fraca.x[0] + " de " + fraca.x[1] + "." : "") + " Os erros já estão na Revisar hoje." });
@@ -7326,7 +7644,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       itens.forEach(function (b) {
         var f = foraDoCargo(nomeMat(b));
         b.classList.toggle("jg5-off", f >= 0);
-        if (f >= 0) { nf++; var sm = b.querySelector("small"), m = sm && /(\d+)/.exec(sm.textContent || ""); var n = m ? +m[1] : PADRAO_FORA[f]; aulasFora += n; if (!achou[f]) { achou[f] = 1; somaFora += n; } if (b.classList.contains("on")) box.classList.toggle("jg5-abre", true); }
+        if (f >= 0) { nf++; var sm = b.querySelector("small"), st = sm ? sm.textContent || "" : "", m = /(\d+)\s+de\s+\d+\s+aulas?\b/i.exec(st) || /(\d+)\s+aulas?\b/i.exec(st); var n = m ? +m[1] : PADRAO_FORA[f]; aulasFora += n; if (!achou[f]) { achou[f] = 1; somaFora += n; } if (b.classList.contains("on")) box.classList.toggle("jg5-abre", true); }
       });
       // título de grupo (.au-g) que só tem matérias de fora também recolhe
       var g = null, temDentro = false, grupos = [];
@@ -7340,7 +7658,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       if (nf) {
         if (!bt) { bt = D.createElement("button"); bt.type = "button"; bt.className = "jg5-outras"; bt.setAttribute("data-jg5", "1"); box.appendChild(bt); }
         else if (bt !== box.lastElementChild) box.appendChild(bt);
-        var aberto = box.classList.contains("jg5-abre"), txt = (aberto ? "▾ " : "▸ ") + "Outras matérias (fora do seu edital) · " + nf + (aulasFora ? " matérias, " + aulasFora + " aulas" : "");
+        var aberto = box.classList.contains("jg5-abre"), txt = (aberto ? "▾ " : "▸ ") + "Outras matérias (fora do seu edital) · " + nf + (nf === 1 ? " matéria" : " matérias") + (aulasFora ? ", " + aulasFora + " aulas" : "");
         if (bt.textContent !== txt) bt.textContent = txt;
         bt.setAttribute("aria-expanded", aberto ? "true" : "false");
       } else if (bt) { bt.remove(); box.classList.remove("jg5-abre"); }
@@ -7383,29 +7701,41 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
 
   // "Tenho certeza / Na dúvida" na tela de Questões do app (o riscar e o motivo do erro já existem lá)
+  // O motor troca o cartão inteiro a cada toque (marcar, riscar, confirmar): a escolha fica guardada por questão (QC), não no botão.
+  var QC = {};
+  function qcChave(card, en, ops) { var dq = card.getAttribute("data-q"); return dq ? "id:" + dq : en ? "tx:" + txtKey(en.textContent + " " + (ops ? ops.textContent : "")) : ""; }
+  function qcLinha(card, ops, chave) {
+    var row = D.createElement("div"); row.className = "jg5-cert jg5-qc"; row.setAttribute("data-jg5", "1"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Quão seguro você está"); row.setAttribute("data-k", chave);
+    row.innerHTML = '<span>Antes de responder:</span><button type="button" data-jg5qc="1" aria-pressed="false">Tenho certeza</button><button type="button" data-jg5qc="2" aria-pressed="false">Na dúvida</button>';
+    var act = card.querySelector(".q-act"); if (act && act.parentNode) act.parentNode.insertBefore(row, act); else ops.parentNode.insertBefore(row, ops.nextSibling);
+    return row;
+  }
+  function qcMarca(row, c) { row.setAttribute("data-c", c ? String(c) : ""); $$("button", row).forEach(function (b) { var s = +b.getAttribute("data-jg5qc") === c; b.classList.toggle("on", s); b.setAttribute("aria-pressed", s ? "true" : "false"); }); }
   function aplicaQuestoes() {
     var vQ = $("#viewQ"); if (!vQ || vQ.hidden) return;
     $$(".q-card", vQ).forEach(function (card) {
       var ops = card.querySelector(".q-opts"); if (!ops) return;
       var res = card.querySelector(".q-res.ok,.q-res.er"), row = card.querySelector(".jg5-qc");
-      var en = card.querySelector(".q-en"), chave = en ? txtKey(en.textContent).slice(0, 60) : "";
+      var en = card.querySelector(".q-en"), chave = qcChave(card, en, ops), st = QC[chave];
       if (row && row.getAttribute("data-k") !== chave) { row.remove(); row = null; }
-      if (!res && !row) {
-        row = D.createElement("div"); row.className = "jg5-cert jg5-qc"; row.setAttribute("data-jg5", "1"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Quão seguro você está"); row.setAttribute("data-k", chave);
-        row.innerHTML = '<span>Antes de responder:</span><button type="button" data-jg5qc="1" aria-pressed="false">Tenho certeza</button><button type="button" data-jg5qc="2" aria-pressed="false">Na dúvida</button>';
-        var act = card.querySelector(".q-act"); if (act && act.parentNode) act.parentNode.insertBefore(row, act); else ops.parentNode.insertBefore(row, ops.nextSibling);
+      if (!res) {
+        if (st && st.feito) { delete QC[chave]; st = null; } // a mesma questão de novo: nova tentativa
+        if (!row) row = qcLinha(card, ops, chave);
+        if (+(row.getAttribute("data-c") || 0) !== (st ? st.c : 0)) qcMarca(row, st ? st.c : 0);
+        return;
       }
-      if (res && row && !row.hasAttribute("data-feito")) {
+      if (st && st.c && !st.feito) {
+        var c = st.c, ok = res.classList.contains("ok") && !res.classList.contains("er"), dq = card.getAttribute("data-q");
+        var qid = dq && qPor(dq) ? String(dq) : (en ? qPorTexto(en.textContent) : null), v = rvLe(); certStat(v, c, ok);
+        if (qid && (c === 2 && ok || c === 1 && !ok)) { var it = rvNovo(v, "q:" + qid, ok ? "c" : "q"); if (!ok) { it[6] |= 1; it[0] = 0; it[1] = hojeN() + 1; } it[2] = tsS(); card.setAttribute("data-jg5-qid", qid); }
+        rvGrava(v);
+        st.feito = 1; st.nota = ok ? (c === 2 ? "Acerto na dúvida: ela volta na Revisar hoje." : "Certeza confirmada.") : (c === 1 ? "Erro com certeza: marcado como destaque na Revisar hoje." : "Na dúvida e errou: normal, ela volta na revisão.");
+      }
+      if (st && st.feito) { if (!row) row = qcLinha(card, ops, chave); if (+(row.getAttribute("data-c") || 0) !== st.c) qcMarca(row, st.c); }
+      if (row && !row.hasAttribute("data-feito")) {
         row.setAttribute("data-feito", "1");
-        var c = +(row.getAttribute("data-c") || 0), ok = res.classList.contains("ok") && !res.classList.contains("er");
         $$("button", row).forEach(function (b) { b.disabled = true; });
-        if (c) {
-          var qid = en ? qPorTexto(en.textContent) : null, v = rvLe(); certStat(v, c, ok);
-          if (qid && (c === 2 && ok || c === 1 && !ok)) { var it = rvNovo(v, "q:" + qid, ok ? "c" : "q"); if (!ok) { it[6] |= 1; it[0] = 0; it[1] = hojeN() + 1; } it[2] = tsS(); card.setAttribute("data-jg5-qid", qid); }
-          rvGrava(v);
-          var nota = D.createElement("small"); nota.className = "jg5-qcn"; nota.textContent = ok ? (c === 2 ? "Acerto na dúvida: ela volta na Revisar hoje." : "Certeza confirmada.") : (c === 1 ? "Erro com certeza: marcado como destaque na Revisar hoje." : "Na dúvida e errou: normal, ela volta na revisão.");
-          row.appendChild(nota);
-        }
+        if (st && st.nota && !row.querySelector(".jg5-qcn")) { var nota = D.createElement("small"); nota.className = "jg5-qcn"; nota.textContent = st.nota; row.appendChild(nota); }
       }
     });
   }
@@ -7513,7 +7843,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var outras = t.closest(".jg5-outras");
     if (outras) { e.preventDefault(); e.stopPropagation(); var box = outras.parentNode; box.classList.toggle("jg5-abre"); aplicaAulas(); return; }
     var qc = t.closest("[data-jg5qc]");
-    if (qc) { e.preventDefault(); e.stopPropagation(); var row = qc.parentNode, val = qc.getAttribute("data-jg5qc"), on = row.getAttribute("data-c") === val; row.setAttribute("data-c", on ? "" : val); $$("button", row).forEach(function (b) { var s = !on && b === qc; b.classList.toggle("on", s); b.setAttribute("aria-pressed", s ? "true" : "false"); }); return; }
+    if (qc) { e.preventDefault(); e.stopPropagation(); var row = qc.parentNode, val = qc.getAttribute("data-jg5qc"), on = row.getAttribute("data-c") === val, kq = row.getAttribute("data-k"); qcMarca(row, on ? 0 : +val); if (kq) { if (Object.keys(QC).length > 500) QC = {}; if (on) delete QC[kq]; else QC[kq] = { c: +val }; } return; }
   }
   function mudou(e) {
     var t = e.target; if (!t || !t.getAttribute) return;
@@ -7564,7 +7894,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   if (W.jvOff && W.jvOff("ux-entrada")) return;
   try { if (W.JGEntrada && W.JGEntrada.v) return; } catch (e) { return; }
 
-  var VER = "246.1";
+  var VER = "247.1";
   var NOW = null; // gancho de teste
   function T(f, d) { try { return f(); } catch (e) { return d; } }
   function agora() { return NOW ? NOW() : Date.now(); }
@@ -7796,8 +8126,32 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   var TIPO_TXT = { questoes: "só questões", resumo: "resumo + Teste-se", unidade: "unidade completa" };
 
   /* ---------------- meta diária e diário de tempo (do ux-hoje) ---------------- */
+  // v247: sem o ux-hoje, lê direto o motor do app (fonte única): "Hoje eu tenho" marcado na tela, senão jv_v85.plano.hdia (horas;
+  // sem hdia o motor usa 2h); folgas planejadas em jv_game.mod.h.fol. Só leitura.
+  function motorMeta() {
+    return T(function () {
+      var min = 0, gs = D.querySelectorAll('[role="radiogroup"]');
+      for (var i = 0; i < gs.length && !min; i++) {
+        if (!/hoje eu tenho/i.test(gs[i].getAttribute("aria-label") || "")) continue;
+        var b = gs[i].querySelector('[aria-checked="true"]');
+        if (!b) continue;
+        var h = +b.getAttribute("data-h"), t = +b.getAttribute("data-t"), x = String(b.textContent || "").toLowerCase().replace(/\s+/g, ""), mm;
+        min = h > 0 ? h * 60 : t > 0 ? t : (mm = /^(\d+)min$/.exec(x)) ? +mm[1] : (mm = /^(\d+)h(\d{1,2})?$/.exec(x)) ? +mm[1] * 60 + (+mm[2] || 0) : 0;
+      }
+      if (!(min >= 15)) {
+        var v = obj(lsGet("jv_v85")), p = v && obj(v.plano), hd = p && +p.hdia;
+        min = hd > 0 ? hd * 60 : v ? 120 : 0;
+      }
+      if (!(min >= 15 && min <= 720)) return null;
+      var g = lsGet("jv_game"), f = g && g.mod && g.mod.h && Array.isArray(g.mod.h.fol) ? g.mod.h.fol : [];
+      var d0 = parseD(hoje()); d0.setDate(d0.getDate() - d0.getDay());
+      var dom = dkey(d0), dias = [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return f.indexOf(addD(dom, i)) < 0; });
+      return { min: Math.round(min), dias: dias };
+    }, null);
+  }
   function metaInfo() {
     var m = T(function () { return W.JGUXHoje && typeof W.JGUXHoje.meta === "function" ? W.JGUXHoje.meta() : null; }, null);
+    if (!m) m = motorMeta();
     var min = m && +m.min, dias = m && m.dias;
     if (!(min >= 15 && min <= 720)) {
       var mm = obj(ler("jv_ux").meta) || {};
@@ -7811,6 +8165,19 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     return { min: Math.round(min), dias: dias };
   }
   function nMaterias(min) { return min <= 60 ? 1 : min <= 150 ? 2 : 3; }
+  // v247 (ag1): nos 7 primeiros dias o motor só libera as aulas da semana 1 (JV_TRILHA.livre). O ciclo não manda o aluno
+  // para uma matéria com todas as aulas trancadas: escolhe entre as que têm aula liberada (ou que são só questões).
+  // null = sem regra dos 7 dias, sem trilha ou nenhuma aula livre ainda (aí o ciclo fica como antes).
+  function livresSemana1() {
+    return T(function () {
+      if (!(W.JV_INI && W.JV_INI() && W.JV_TRILHA && typeof W.JV_TRILHA.livre === "function")) return null;
+      var A = Array.isArray(W.AULAS) ? W.AULAS : [], ok = {}, n = 0;
+      A.forEach(function (a) { if (!a || !a.id) return; MAT.forEach(function (m) { if (!ok[m.k] && m.a.indexOf(a.m) >= 0 && W.JV_TRILHA.livre("a", a.id)) { ok[m.k] = 1; n++; } }); });
+      if (!n) return null;
+      MAT.forEach(function (m) { if (!ok[m.k] && tipoDe(m.k) === "questoes") ok[m.k] = 1; });
+      return ok;
+    }, null);
+  }
   function diarioMin(d) {
     var ux = ler("jv_ux"), x = obj(ux.d) && ux.d[d], s = 0;
     if (obj(x)) Object.keys(x).forEach(function (dev) {
@@ -7854,14 +8221,16 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var lin = ativas.map(function (m) { var dir = m.q * FATOR[pn[m.k]] / W0 * volta, fe = F.f[m.k] || 0; return { k: m.k, m: m, p: pn[m.k], dir: dir, fe: fe, sal: dir - fe }; });
     lin.sort(function (a, b) { return (b.sal - a.sal) || (RANK[a.p] - RANK[b.p]) || (b.m.q - a.m.q) || (a.m.i - b.m.i); });
     var ult = null; if (hist.length) { var um = dias[hist[hist.length - 1]].m; ult = um[um.length - 1]; }
-    var k = Math.min(nMaterias(meta.min), lin.length), esc = [], basicas = 0;
-    lin.forEach(function (l) {
+    var s1 = livresSemana1(), sel = lin;
+    if (s1) { var f1 = lin.filter(function (l) { return s1[l.k]; }); if (f1.length) sel = f1; }
+    var k = Math.min(nMaterias(meta.min), sel.length), esc = [], basicas = 0;
+    sel.forEach(function (l) {
       if (esc.length >= k) return;
-      if (!esc.length && l.k === ult && lin.length > 1) return;
+      if (!esc.length && l.k === ult && sel.length > 1) return;
       if (l.m.b && basicas >= 1) return;
       esc.push(l.k); if (l.m.b) basicas++;
     });
-    lin.forEach(function (l) { if (esc.length < k && esc.indexOf(l.k) < 0 && !(l.k === ult && !esc.length)) esc.push(l.k); });
+    sel.forEach(function (l) { if (esc.length < k && esc.indexOf(l.k) < 0 && !(l.k === ult && !esc.length)) esc.push(l.k); });
     // ordem dentro do dia: Fraco primeiro (depois Médio, Forte), mantendo o saldo como desempate; a última de ontem não abre o dia
     var pos = {}; esc.forEach(function (x, i) { pos[x] = i; });
     esc.sort(function (a, b) { return (RANK[pn[a]] - RANK[pn[b]]) || (pos[a] - pos[b]); });
@@ -7874,10 +8243,18 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var met = ler("jv_met"), hj = hoje(), meta = metaInfo(), dia = obj(met.dia) && obj(met.dia[hj]);
     // assinatura das portas (uma letra por matéria): porta mudou e ainda não estudou hoje → refaz o plano do dia
     var un = ler("jv_un"), dxT = MAT.map(function (m) { var d = obj(obj(un.dx) && un.dx[m.k]); return d && NIV[d.n] ? d.n.charAt(1) : "-"; }).join("");
+    var s1 = livresSemana1(); if (s1) dxT += "|" + Object.keys(s1).sort().join(","); // trilha da semana 1 mudou e não estudou hoje: refaz
     var soma = dia && Array.isArray(dia.s) ? dia.s.reduce(function (a, b) { return a + (+b || 0); }, 0) : 0;
     var valido = dia && Array.isArray(dia.m) && dia.m.length && dia.m.every(function (k) { return MK[k]; });
     var refaz = !valido || (diarioMin(hj) < 1 && (dia.x !== dxT || soma !== meta.min));
     var R = calcula(met, hj, meta);
+    if (!refaz && valido && soma !== meta.min) { // v247: a meta do dia mudou (motor) com o dia começado: mesmas matérias, minutos novos
+      var bs = Math.max(5, Math.floor(meta.min / dia.m.length / 5) * 5), ns = dia.m.map(function () { return bs; });
+      ns[0] += Math.max(0, meta.min - bs * ns.length);
+      dia = Object.assign({}, dia, { s: ns, t: agora() });
+      var dz = dia;
+      if (gravar !== false) mexe("jv_met", function (x) { var dd = obj(x.dia) || (x.dia = {}); dd[hj] = dz; });
+    }
     if (refaz) {
       dia = { m: R.m, s: R.s, o: R.o, v: R.v, x: dxT, t: agora() };
       if (gravar !== false) mexe("jv_met", function (x) {
@@ -8109,7 +8486,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (OV) {
       tituloOv("Já sei isso? · resultado");
       OV.body.innerHTML = '<p class="jge-sum"><b>' + h + " de " + n + "</b> acertos</p>" +
-        (ok ? jota("Você já tem base aqui. Marquei para <b>pular a leitura</b>: vá direto às questões e à lei seca.")
+        (ok ? jota("Você já tem base aqui. Marquei para <b>pular a leitura</b>: vá direto às questões" + (MK[J.mk] && MK[J.mk].b ? "." : " e à lei seca."))
           : jota("Ainda vale ler. " + (h / n >= 0.5 ? "Foque nas partes dos erros." : "Faça a unidade completa, com calma.") + " Os erros foram para a sua Revisar hoje.")) +
         '<div class="jge-acts"><button type="button" class="jge-pri" data-jge="fechar">Continuar</button></div>';
     }
@@ -8336,6 +8713,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       D.addEventListener("keydown", onKey, true);
       W.addEventListener("storage", function (e) { if (e && /^(jv_un|jv_met|jv_ux|jv_game)$/.test(e.key || "")) { render(true); checaCiclo(); } });
       W.addEventListener("jv-prefs", function () { render(true); checaCiclo(); });
+      D.addEventListener("jg:meta", function () { render(true); checaCiclo(); }); // v247: o aluno mudou o "Hoje eu tenho" ou as folgas no motor
       D.addEventListener("jv-conteudo", function () { setTimeout(function () { render(true); }, 400); });
       if (typeof MutationObserver === "function") {
         new MutationObserver(function (ms) {
@@ -8623,8 +9001,13 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   var NUMW = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20, trinta: 30, quarenta: 40, sessenta: 60, noventa: 90, cem: 100, cento: 100 };
   var RXN = /(?:^|[^\w])((\d+(?:[.,]\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem)(?:\s*\([^)]{1,20}\))?\s+(dias?|horas?|meses|m[eê]s|anos?|minutos?))(?![\w])/i;
   function unMedida(u) { u = norm(u); return /^dia/.test(u) ? "d" : /^hora/.test(u) ? "h" : /^mes/.test(u) ? "m" : /^ano/.test(u) ? "a" : /^min/.test(u) ? "n" : ""; }
+  function soPrazo(t) {
+    var v = prazoVal(t); if (!v) return false;
+    return !norm(t).replace(/[^a-z]+/g, " ").trim().split(" ").filter(function (w) { return w && !/^(dias?|horas?|meses|mes|anos?|minutos?|uteis|corridos|ate|de|no|minimo|maximo|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|sessenta|noventa|cem)$/.test(w); }).length;
+  }
   function prazoVal(txt) {
     var m = RXN.exec(String(txt || "")); if (!m) return null;
+    if (/(?:\d|\b(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta))\s*(?:\([^)]{1,20}\)\s*)?(?:a|e|ou|\+|-|–)\s*$/i.test(String(txt).slice(0, m.index + m[0].indexOf(m[1])))) return null;
     var nw = norm(m[2]).replace(",", "."), n = /^\d/.test(nw) ? parseFloat(nw) : NUMW[nw];
     if (!(n > 0)) return null;
     return { s: m[1].replace(/\s*\([^)]*\)/, "").replace(/\s+/g, " ").trim(), n: n, u: unMedida(m[3]) };
@@ -8634,6 +9017,8 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     $$(".pzc", d).forEach(function (c) {
       var b = c.querySelector("b"), sp = c.querySelector("span"); if (!b || !sp) return;
       var lab = (b.textContent || "").replace(/\s+/g, " ").trim().replace(/[:\-–—]\s*$/, ""), val = (sp.textContent || "").replace(/\s+/g, " ").trim(), v = prazoVal(val);
+      // caixa invertida: o número está no título e o nome do prazo no texto (ex.: <b>1 ano</b><span><b>Sucessão provisória</b> ...</span>)
+      if (soPrazo(lab)) { var sb = sp.querySelector("b"), nl = sb ? (sb.textContent || "").replace(/\s+/g, " ").trim().replace(/[:\-–—]\s*$/, "") : ""; if (!nl || prazoVal(nl)) return; v = prazoVal(lab); val = lab + " · " + val; lab = nl; }
       if (lab && v) out.push({ lab: lab, val: val, v: v, sec: sec });
     });
     return out;
@@ -8697,7 +9082,17 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
       if (its) { var dentro = false; lin = []; for (var i = 0; i < its.length; i++) { var it = its[i]; if (!it) continue; if (it.k === "a") { if (dentro) break; if (it.n === art) dentro = true; } else if (dentro && (it.k === "h" || it.k === "e" || it.k === "r")) break; if (dentro) lin.push(it); } if (!lin.length) lin = null; }
     }
     if (!lin) return null;
+    lin = lin.filter(function (it, ix) { var nx = lin[ix + 1]; return ix === 0 || !(rubrica(it) && (!nx || nx.k === "a" || (nx.k === "p" && (nx.l === 1 || nx.l === 2)))); });
     return lin.map(function (i) { return String(i && i.t || "").replace(ANN, "").replace(/\u2028/g, " ").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  }
+  // v247 (ag2): epígrafe do Planalto ("Furto qualificado", "Excesso de exação"...) entre artigos e parágrafos não é texto do artigo
+  var SUBL = /^(§|Par[áa]grafo|[IVXLC]+\s*[-–—]|[a-z]\)|\d+\s*[-–—.)])/;
+  function rubrica(it) {
+    if (!it) return false;
+    if (it.k === "r") return true;
+    if (it.k !== "p" || it.l) return false;
+    var t = String(it.t || "").replace(ANN, "").replace(/\s+/g, " ").trim();
+    return t.length > 3 && t.length <= 130 && !/[.:;,)%?!]$/.test(t) && !/^[(\[a-z0-9]/.test(t) && !/^Pena\b/i.test(t) && !SUBL.test(t) && !/\.{3}|\((NR|AC)\)|[”’"]/.test(t);
   }
   function marcasArt(l, a) { try { var L = lz(); return (L && L.marcas && L.marcas[l] && L.marcas[l][a]) || {}; } catch (e) { return {}; } }
   function julgadosUnidade(U) {
@@ -8742,6 +9137,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (!on) { if (b) b.remove(); return; }
     if (!b) { b = D.createElement("div"); b.id = "jgu-volta"; b.className = "jgu-volta"; b.setAttribute("data-jgu", "1"); b.setAttribute("data-jg5", "1"); b.setAttribute("role", "region"); b.setAttribute("aria-label", "Unidade de estudo em andamento"); D.body.appendChild(b); }
     b.innerHTML = '<span>Unidade: <b>' + esc(UN ? UN.U.titulo : "") + '</b></span><button type="button" class="jgu-bt p" data-jgu="restaurar">' + IC.vol + " Voltar à unidade</button>";
+    ajustaVolta();
   }
   function cab(passoAtual) {
     var e = el(), U = UN.U, it = unItem(U.id) || {}, s = it.s || {};
@@ -8960,7 +9356,8 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var secs = ids.map(secPor).filter(Boolean).sort(function (a, b) { return a.i - b.i; });
     UN.tela = "rever";
     var h = '<p class="jgu-mini">' + (modo === "duas" ? "As 2 seções para reler. Depois, refaça o Teste-se com outras questões." : "Só as seções ligadas aos seus erros. As caixas de regra, exceção e pegadinha valem atenção.") + "</p>" + artigoHtml(secs);
-    h += '<div class="jgu-acts">' + (modo === "duas" ? "" : '<button type="button" class="jgu-bt" data-jgu="seguirpend">Seguir mesmo assim</button>') + '<button type="button" class="jgu-bt p" data-jgu="refazer">Refazer o Teste-se com outras questões</button></div>';
+    if (modo === "js") { var lei = temLei(U); h += '<div class="jgu-acts"><button type="button" class="jgu-bt" data-jgu="passo" data-p="a">Fazer a unidade completa</button><button type="button" class="jgu-bt p" data-jgu="passo" data-p="' + (lei ? "l" : "t") + '">' + (lei ? "Seguir para a lei seca" : "Seguir para o Teste-se") + "</button></div>"; }
+    else h += '<div class="jgu-acts">' + (modo === "duas" ? "" : '<button type="button" class="jgu-bt" data-jgu="seguirpend">Seguir mesmo assim</button>') + '<button type="button" class="jgu-bt p" data-jgu="refazer">Refazer o Teste-se com outras questões</button></div>';
     var b = corpo(h, "t"); ligaLinks(b);
   }
   function refazer() {
@@ -8969,32 +9366,59 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   }
 
   /* ---------- "Já sei isso?" ---------- */
+  function jaSeiAqui() { quiz("js", UN.sep.js, function (res) { var ac = res.filter(function (r) { return r.ok; }).length; aplicaJaSei(ac, res.length, res); }); }
+  // a janela do "Já sei isso?" do ux-entrada (#jgeOv) fica por cima da unidade: a unidade só volta quando ela fecha
+  function depoisDaEntrada(U, fn) {
+    var n = 0, f = function () { if (!UN || UN.U !== U) return; if (D.getElementById("jgeOv") && n++ < 7200) { setTimeout(f, 250); return; } fn(); };
+    f();
+  }
   function jaSei() {
     var U = UN.U, aulaId = U.a1.id;
     if (W.JGEntrada && typeof W.JGEntrada.jaSei === "function") {
       minimizar();
-      var feito = false, cb = function (res) { if (feito) return; feito = true; var r = normRes(res); if (r) aplicaJaSei(r.ac, r.tot, null); else restaurar(); };
-      try { var p = W.JGEntrada.jaSei(aulaId, { origem: "unidade", unidade: U.id, fim: cb }); if (p && typeof p.then === "function") p.then(cb, function () {}); } catch (e) { log(e); restaurar(); }
+      var feito = false, cb = function (res) {
+        if (feito) return; feito = true;
+        if (!UN || UN.U !== U) return;
+        var r = normRes(res);
+        if (r) { gravaJaSei(U, r.ac, r.tot); depoisDaEntrada(U, function () { aplicaJaSei(r.ac, r.tot, null, true); }); return; }
+        // lá não houve teste justo (poucas questões com o tema da aula, aula não achada): fecha a janela dele e testa aqui com as questões da unidade
+        if (res && res.erro === "sem_banco") return; // o aviso dele leva às Questões: a unidade fica minimizada, com a barra "Voltar à unidade"
+        if (res && res.erro && UN.sep.js.length >= 3) { var x = D.querySelector('#jgeOv [data-jge="fechar"]'); if (x) x.click(); restaurar(); jaSeiAqui(); return; }
+        depoisDaEntrada(U, restaurar);
+      };
+      try { var p = W.JGEntrada.jaSei(aulaId, { origem: "unidade", unidade: U.id, fim: cb }); if (p && typeof p.then === "function") p.then(cb, function () { cb(null); }); } catch (e) { log(e); restaurar(); }
       return;
     }
-    quiz("js", UN.sep.js, function (res) { var ac = res.filter(function (r) { return r.ok; }).length; aplicaJaSei(ac, res.length, res); });
+    jaSeiAqui();
   }
+  // formatos aceitos: número de acertos, {acertos,total}, {ac,tot}, {h,n} (o que o ux-entrada devolve) e {ok:número,n}; {erro} não é resultado
   function normRes(r) {
     if (r == null) return null;
     if (typeof r === "number") return { ac: r, tot: 5 };
-    if (typeof r === "object") { var ac = r.acertos != null ? r.acertos : r.ac != null ? r.ac : r.ok; var tot = r.total != null ? r.total : r.tot != null ? r.tot : r.n != null ? r.n : 5; if (typeof ac === "number" && tot > 0) return { ac: ac, tot: tot }; }
+    if (typeof r === "object") {
+      if (r.erro) return null;
+      var ac = r.acertos != null ? r.acertos : r.ac != null ? r.ac : r.h != null ? r.h : typeof r.ok === "number" ? r.ok : null;
+      var tot = r.total != null ? r.total : r.tot != null ? r.tot : r.n != null ? r.n : 5;
+      if (typeof ac === "number" && ac >= 0 && tot > 0 && ac <= tot) return { ac: ac, tot: tot };
+    }
     return null;
   }
-  function aplicaJaSei(ac, tot, res) {
+  function gravaJaSei(U, ac, tot) {
+    var forte = tot >= 5 ? ac >= 4 : ac / tot >= 0.8;
+    unMexe(U.id, function (it) { it.js = { u: now(), ac: ac, tot: tot }; if (forte) { it.st = Math.max(+it.st || 0, 5); it.s = it.s || {}; it.s.a = 1; it.s.p1 = 1; it.s.c = 1; it.s.p2 = 1; } });
+  }
+  function temLei(U) { return refsUnidade(U).length > 0; }
+  function aplicaJaSei(ac, tot, res, jaGravou) {
     var U = UN.U; restaurar();
     var forte = tot >= 5 ? ac >= 4 : ac / tot >= 0.8, medio = !forte && (tot >= 5 ? ac === 3 : ac / tot >= 0.6);
-    unMexe(U.id, function (it) { it.js = { u: now(), ac: ac, tot: tot }; if (forte) { it.st = Math.max(+it.st || 0, 5); it.s = it.s || {}; it.s.a = 1; it.s.p1 = 1; it.s.c = 1; it.s.p2 = 1; } });
+    if (!jaGravou) gravaJaSei(U, ac, tot);
+    var lei = temLei(U);
     var h = '<div class="jgu-res"><div class="jgu-big">' + ac + " de " + tot + "</div>";
-    if (forte) h += "<h3>Você já tem base nesta unidade.</h3>" + jota("Marquei a leitura como feita. Vale passar pela lei seca e fechar com o Teste-se.") + '<div class="jgu-acts"><button type="button" class="jgu-bt" data-jgu="fechar">Fechar</button><button type="button" class="jgu-bt p" data-jgu="passo" data-p="l">Ir para a lei seca</button></div>';
+    if (forte) h += "<h3>Você já tem base nesta unidade.</h3>" + jota(lei ? "Marquei a leitura como feita. Vale passar pela lei seca e fechar com o Teste-se." : "Marquei a leitura como feita. Feche com o Teste-se.") + '<div class="jgu-acts"><button type="button" class="jgu-bt" data-jgu="fechar">Fechar</button><button type="button" class="jgu-bt p" data-jgu="passo" data-p="' + (lei ? "l" : "t") + '">' + (lei ? "Ir para a lei seca" : "Ir para o Teste-se") + "</button></div>";
     else if (medio && res) {
       var es = []; res.forEach(function (r) { if (!r.ok) { var s = secDaQuestao(U, r.x); if (s >= 0 && es.indexOf(s) < 0) es.push(s); } });
       UN.res = { es: es, peso: {}, pc: 60 };
-      h += "<h3>Leitura dirigida.</h3>" + jota("Você foi bem em boa parte. Leia só as seções ligadas aos erros e siga para a lei seca.") + '<div class="jgu-acts"><button type="button" class="jgu-bt" data-jgu="passo" data-p="a">Fazer a unidade completa</button><button type="button" class="jgu-bt p" data-jgu="rever" data-modo="erros">Ler as seções indicadas</button></div>';
+      h += "<h3>Leitura dirigida.</h3>" + jota("Você foi bem em boa parte. Leia só as seções ligadas aos erros e siga para " + (lei ? "a lei seca." : "o Teste-se.")) + '<div class="jgu-acts"><button type="button" class="jgu-bt" data-jgu="passo" data-p="a">Fazer a unidade completa</button><button type="button" class="jgu-bt p" data-jgu="rever" data-modo="js">Ler as seções indicadas</button></div>';
     } else if (medio) h += "<h3>Leitura mais rápida.</h3>" + jota("Você tem parte da base. Faça a unidade, mas pode ler as partes num ritmo mais rápido.") + '<div class="jgu-acts"><button type="button" class="jgu-bt p" data-jgu="passo" data-p="p1">Ir para a Parte 1</button></div>';
     else h += "<h3>Melhor fazer a unidade completa.</h3>" + jota("Sem problema: é para isso que a unidade existe. Comece pelo aquecimento.") + '<div class="jgu-acts"><button type="button" class="jgu-bt p" data-jgu="passo" data-p="a">Começar pelo aquecimento</button></div>';
     h += "</div>";
@@ -9012,7 +9436,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var R = D.getElementById("aulasRead"); if (!R) return;
     var id = aulaAberta(), nav = R.querySelector(".au-nav"), b = nav ? nav.querySelector(".jgu-aubt") : null;
     if (!id || !nav || !aulaPor(id) || travada(aulaPor(id))) { if (b) b.remove(); return; }
-    var U = unidadeDe(id); if (!U) return;
+    var U = unidadeDe(id); if (!U || unTravada(U)) { if (b) b.remove(); return; }
     if (b && b.getAttribute("data-a2") === id) return;
     if (b) b.remove();
     b = D.createElement("button"); b.type = "button"; b.className = "jgu-aubt"; b.setAttribute("data-jgu", "abrir"); b.setAttribute("data-jg5", "1"); b.setAttribute("data-a2", id);
@@ -9046,7 +9470,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     { id: "corrupcao-passiva-ativa", a: { l: "cp", art: "art-317", sel: ["cap"], r: "Corrupção passiva" }, b: { l: "cp", art: "art-333", sel: ["cap"], r: "Corrupção ativa" }, d: "Passiva: o funcionário solicita, recebe ou aceita promessa. Ativa: o particular oferece ou promete vantagem ao funcionário para praticar, omitir ou retardar ato de ofício. O verbo “dar” não está no art. 333." },
     { id: "corrupcao-prevaricacao", a: { l: "cp", art: "art-317", sel: ["cap"], r: "Corrupção passiva" }, b: { l: "cp", art: "art-319", r: "Prevaricação" }, d: "Corrupção passiva envolve vantagem indevida. Na prevaricação não há vantagem: o funcionário retarda, deixa de praticar ou pratica ato contra a lei para satisfazer interesse ou sentimento pessoal." },
     { id: "concussao-extorsao", a: { l: "cp", art: "art-316", sel: ["cap"], r: "Concussão" }, b: { l: "cp", art: "art-158", sel: ["cap"], r: "Extorsão" }, d: "Concussão: o funcionário público exige vantagem indevida em razão da função, sem precisar de violência. Extorsão: qualquer pessoa constrange alguém, com violência ou grave ameaça, para obter vantagem econômica." },
-    { id: "furto-roubo", a: { l: "cp", art: "art-155", sel: ["cap"], r: "Furto" }, b: { l: "cp", art: "art-157", sel: ["cap"], r: "Roubo" }, d: "Os dois são subtração de coisa alheia móvel. Roubo tem violência ou grave ameaça à pessoa, ou redução da vítima à impossibilidade de resistência (reclusão de 4 a 10 anos); furto não tem (reclusão de 1 a 4 anos)." },
+    { id: "furto-roubo", a: { l: "cp", art: "art-155", sel: ["cap"], r: "Furto" }, b: { l: "cp", art: "art-157", sel: ["cap"], r: "Roubo" }, d: "Os dois são subtração de coisa alheia móvel. Roubo tem violência ou grave ameaça à pessoa, ou redução da vítima à impossibilidade de resistência (reclusão de 6 a 10 anos); furto não tem (reclusão de 1 a 6 anos)." },
     { id: "roubo-extorsao", a: { l: "cp", art: "art-157", sel: ["cap"], r: "Roubo" }, b: { l: "cp", art: "art-158", sel: ["cap"], r: "Extorsão" }, d: "No roubo o agente SUBTRAI: a colaboração da vítima é dispensável. Na extorsão a vítima é CONSTRANGIDA a fazer, tolerar ou deixar de fazer algo: a colaboração dela é indispensável." },
     { id: "extorsao-sequestro", a: { l: "cp", art: "art-158", sel: ["cap"], r: "Extorsão" }, b: { l: "cp", art: "art-159", sel: ["cap"], r: "Extorsão mediante sequestro" }, d: "Extorsão: constrangimento para obter vantagem econômica (reclusão de 4 a 10 anos). Art. 159: sequestrar pessoa para obter qualquer vantagem como condição ou preço do resgate (reclusão de 8 a 15 anos); é crime hediondo." },
     { id: "furto-apropriacao", a: { l: "cp", art: "art-155", sel: ["cap"], r: "Furto" }, b: { l: "cp", art: "art-168", sel: ["cap"], r: "Apropriação indébita" }, d: "Furto: o agente tira a coisa de quem a tinha. Apropriação indébita: o agente já tinha a posse ou a detenção da coisa, de forma lícita, e passa a agir como dono." },
@@ -9077,6 +9501,8 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   ];
   JG.GEMEOS = GEMEOS;
   function gemeosVisivel() { return admin() || CFG.gemeosAlunos === true; }
+  // v247 (ag2): aluno não vê par cuja lei só existe quando o admin importa (ex.: Lei 7.960/1989); o admin continua vendo com o selo
+  function parPronto(P) { return admin() || [P.a, P.b].every(function (s) { return !s.n || !!s.l || !!leiPorNum(s.n); }); }
   function ladoLei(s) { if (s.l) { var L = leiPorId(s.l); if (L) return L; return { id: s.l, nome: leiNome(s.l), num: "" }; } return leiPorNum(s.n); }
   function ladoBate(s, leiId, leiObj) {
     if (s.l) return s.l === leiId;
@@ -9129,10 +9555,11 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     return h;
   }
   function gmEl() { return D.getElementById("jgu-gm"); }
-  function gmFechar() { var e = gmEl(); if (e) e.remove(); if (!el() || el().hidden) trava(false); }
+  var GMVOLTA = null; // v247 (ag2): devolve o foco ao botão que abriu a janela (teclado e leitor de tela)
+  function gmFechar() { var e = gmEl(); if (e) e.remove(); if (!el() || el().hidden) trava(false); var v = GMVOLTA; GMVOLTA = null; try { if (v && v.focus && D.contains(v)) v.focus({ preventScroll: true }); } catch (x) {} }
   function gmJanela(titulo, h) {
     var e = gmEl();
-    if (!e) { e = D.createElement("div"); e.id = "jgu-gm"; e.className = "jgu-mod"; e.setAttribute("data-jgu", "1"); e.setAttribute("data-jg5", "1"); e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-labelledby", "jgu-gm-t"); D.body.appendChild(e); }
+    if (!e) { GMVOLTA = D.activeElement && D.activeElement !== D.body ? D.activeElement : null; e = D.createElement("div"); e.id = "jgu-gm"; e.className = "jgu-mod"; e.setAttribute("data-jgu", "1"); e.setAttribute("data-jg5", "1"); e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-labelledby", "jgu-gm-t"); D.body.appendChild(e); }
     e.innerHTML = '<div class="jgu-mod-c jgu-gmc"><div class="jgu-mh"><div class="jgu-mht"><div class="jgu-kick">Gêmeos da lei</div><h2 id="jgu-gm-t">' + esc(titulo) + '</h2></div><button type="button" class="jgu-x" data-jgu="gmfechar" aria-label="Fechar">' + IC.x + '</button></div><div class="jgu-mb" tabindex="-1">' + h + "</div></div>";
     trava(true); try { $(".jgu-mb", e).focus({ preventScroll: true }); } catch (x) {}
     return e;
@@ -9140,7 +9567,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   function gmPar(id) { for (var i = 0; i < GEMEOS.length; i++) if (GEMEOS[i].id === id) return GEMEOS[i]; return null; }
   function gmRot(s) { var L = ladoLei(s); return (L ? (L.nome || L.id) : "Lei " + (s.n || s.l)) + ", " + artRot(s.art).toLowerCase() + (s.sel ? " (" + rotSel(s.sel) + ")" : ""); }
   function abrirGemeo(id) {
-    var P = gmPar(id); if (!P || !gemeosVisivel()) return false;
+    var P = gmPar(id); if (!P || !gemeosVisivel() || !parPronto(P)) return false;
     var A = ladoTexto(P.a), B = ladoTexto(P.b), dif = null;
     if (A.lin && B.lin) { var ta = [], tb = []; A.lin.forEach(function (x) { ta = ta.concat(tok(x.t)); }); B.lin.forEach(function (x) { tb = tb.concat(tok(x.t)); }); dif = difPalavras(ta, tb); }
     var h = (admin() && CFG.gemeosAlunos !== true ? '<p class="jgu-adm">Prévia só para o admin: confira o par antes de liberar para os alunos.</p>' : "");
@@ -9159,7 +9586,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var it = o.p[id] && typeof o.p[id] === "object" ? o.p[id] : {}; it.n = (+it.n || 0) + 1; it.u = now(); o.p[id] = it;
     lsGravar("jv_gemeos", o);
   }
-  function paresDoArtigo(leiId, leiObj, art) { var r = []; GEMEOS.forEach(function (P) { if ((ladoBate(P.a, leiId, leiObj) && P.a.art === art) || (ladoBate(P.b, leiId, leiObj) && P.b.art === art)) r.push(P); }); return r; }
+  function paresDoArtigo(leiId, leiObj, art) { var r = []; GEMEOS.forEach(function (P) { if (!parPronto(P)) return; if ((ladoBate(P.a, leiId, leiObj) && P.a.art === art) || (ladoBate(P.b, leiId, leiObj) && P.b.art === art)) r.push(P); }); return r; }
   function escolherGemeo(ids) {
     if (ids.length === 1) return abrirGemeo(ids[0]);
     var h = '<ul class="jgu-gmlist">' + ids.map(function (id) { var P = gmPar(id); return '<li><button type="button" data-jgu="gm" data-g="' + esc(id) + '"><b>' + esc(P.a.r) + " × " + esc(P.b.r) + "</b><small>" + esc(gmRot(P.a)) + " · " + esc(gmRot(P.b)) + "</small></button></li>"; }).join("") + "</ul>";
@@ -9169,7 +9596,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (!gemeosVisivel()) return;
     var vis = (lsLer("jv_gemeos") || {}).p || {};
     var h = (admin() && CFG.gemeosAlunos !== true ? '<p class="jgu-adm">' + GEMEOS.length + " pares para conferir. Só o admin vê enquanto isso. A lista completa, com a base legal, está no arquivo GEMEOS-PARA-CONFERIR.md.</p>" : "");
-    h += '<ul class="jgu-gmlist">' + GEMEOS.map(function (P) {
+    h += '<ul class="jgu-gmlist">' + GEMEOS.filter(parPronto).map(function (P) {
       var A = ladoTexto(P.a), B = ladoTexto(P.b), ok = !!(A.lin && A.lin.length && B.lin && B.lin.length);
       return '<li><button type="button" data-jgu="gm" data-g="' + esc(P.id) + '"><b>' + esc(P.a.r) + " × " + esc(P.b.r) + "</b><small>" + esc(gmRot(P.a)) + " · " + esc(gmRot(P.b)) + "</small>" + (ok ? "" : '<span class="jgu-tag w">texto não encontrado</span>') + (vis[P.id] ? '<span class="jgu-tag ok">' + IC.ok + " visto</span>" : "") + "</button></li>";
     }).join("") + "</ul>";
@@ -9195,7 +9622,7 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
 
   /* ---------- passada, observador e cliques ---------- */
   var AG = null, ULT = 0;
-  function passada() { ULT = now(); [botaoAula, cartaoHoje, aplicaLei].forEach(function (f) { try { f(); } catch (e) { log(e); } }); }
+  function passada() { ULT = now(); [botaoAula, cartaoHoje, aplicaLei, ajustaVolta].forEach(function (f) { try { f(); } catch (e) { log(e); } }); }
   function agenda() { if (AG) return; var esp = Math.max(0, 300 - (now() - ULT)); AG = setTimeout(function () { AG = null; passada(); }, esp); }
   function soMeu(rs) {
     for (var i = 0; i < rs.length; i++) {
@@ -9243,6 +9670,32 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     if (x === "treinar") { var U = UN.U; fechar(); try { if (W.QX && W.QX.treina) W.QX.treina(U.qm, U.qq, U.a1.rs || ""); } catch (er) { log(er); } return; }
     if (x === "aulanormal") { var id = UN.U.a1.id; fechar(); try { if (W.AUL && W.AUL.abre) W.AUL.abre(id, 0); else if (W.AU_ABRE) { if (W.__showTab) W.__showTab("A"); W.AU_ABRE(id, 0); } } catch (er) { log(er); } return; }
   }
+  // ux-entrada dispara jg:estudar {materia, aulas, tipo}; com tipo "unidade" abrimos a unidade (em andamento; senão a 1ª não testada), pulando as trancadas
+  function estudarCiclo(ev) {
+    var det = ev && ev.detail; if (!det || det.handled || det.tipo !== "unidade") return;
+    var cods = {}; (det.aulas || []).concat([det.materia]).forEach(function (c) { if (c) cods[String(c)] = 1; });
+    var A = aulas(), vis = {}, primeira = null, andam = null;
+    for (var i = 0; i < A.length; i++) {
+      var a = A[i]; if (!a || !cods[a.m]) continue;
+      var U = unidadeDe(a.id); if (!U || vis[U.id]) continue; vis[U.id] = 1;
+      if (unTravada(U)) continue;
+      var it = unItem(U.id), s = (it && it.s) || {};
+      if (s.t || (it && (+it.st || 0) >= 5)) continue;
+      if (Object.keys(s).length) { if (!andam || (+it.w || 0) > andam.w) andam = { U: U, w: +it.w || 0 }; }
+      else if (!primeira) primeira = U;
+    }
+    var alvo = andam ? andam.U : primeira; if (!alvo) return;
+    det.handled = true;
+    abrirUnidade(alvo.id);
+  }
+  // não cobrir a barra do "Ouvir a lei", da Revisar hoje ou da sessão curta (todas ficam embaixo, no meio da tela)
+  function ajustaVolta() {
+    var b = D.getElementById("jgu-volta"); if (!b) return;
+    var topo = 0;
+    $$(".jg5-ouv,.jg5-rvbar,.uxh-ses").forEach(function (o) { if (o.hidden || (o.closest && o.closest("[hidden]"))) return; var r = o.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0) topo = topo ? Math.min(topo, r.top) : r.top; });
+    var v = topo ? Math.max(0, Math.round((W.innerHeight || 0) - topo + 8)) + "px" : "";
+    if (b.style.bottom !== v) b.style.bottom = v;
+  }
   function tecla(e) {
     if (e.key !== "Escape") return;
     if (gmEl()) { e.preventDefault(); return gmFechar(); }
@@ -9252,6 +9705,8 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     D.addEventListener("click", safe(clique), true);
     D.addEventListener("keydown", safe(tecla), true);
     D.addEventListener("jv-conteudo", safe(function () { UCACHE = {}; PCACHE = {}; agenda(); }));
+    D.addEventListener("jg:estudar", safe(estudarCiclo));
+    W.addEventListener("resize", safe(agenda));
     W.addEventListener("jv-prefs", safe(agenda));
     W.addEventListener("storage", safe(function (ev) { if (!ev.key || /^jv_(un|a_last|admin)$/.test(ev.key)) agenda(); }));
     try { new MutationObserver(safe(function (rs) { if (!soMeu(rs)) agenda(); })).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) { log(e); }
@@ -9269,6 +9724,147 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     _int: { unidadeDe: unidadeDe, poolUnidade: poolUnidade, separa: separa, prazosUnidade: prazosUnidade, refsUnidade: refsUnidade, julgadosUnidade: julgadosUnidade, secDaQuestao: secDaQuestao, linhasArtigo: linhasArtigo, trechos: trechos, difPalavras: difPalavras, prazoVal: prazoVal, travada: travada, passada: passada, ui: function () { return UN; }, unLe: unLe }
   };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", safe(inicia)); else safe(inicia)();
+})();
+
+}</script>
+<script>/* v247 · ux-hoje2.js */if(!(window.jvOff&&window.jvOff("ux-hoje2"))){
+/* v247 · ux-hoje2 · "Revisar e treinar" · Buscador da Aprovação (JG Concursos)
+   Junta num cartão só o que hoje aparecia em dois lugares do Hoje:
+   - o bloco do motor "Revisão inteligente do dia" (Assuntos, Erradas, Lei Seca, Começar revisão);
+   - o "Treino de hoje" do ux-estudo (#jg5-hoje: Revisar hoje, Desafio relâmpago, Simulado FGV).
+   Os dois originais NÃO são apagados nem movidos: ficam no lugar, só escondidos com uma classe (uxh2-oc).
+   Os botões do cartão clicam nos botões originais (motor) ou usam o mesmo data-jg5a do ux-estudo.
+   Se um dos dois blocos não existir (motor mudou, ux-estudo desligado), não faz nada e tudo fica como antes.
+   "Ver tudo" mostra os blocos originais de novo (só nesta aba). Não grava nada no aparelho nem na conta.
+   Desliga com jvOff("ux-hoje2"). */
+(function () {
+  "use strict";
+  var W = window, D = document;
+  if (W.jvOff && W.jvOff("ux-hoje2")) return;
+  try { if (W.JGUXHoje2 && W.JGUXHoje2.v) return; } catch (e) { return; }
+
+  var VER = "247.1", OC = "uxh2-oc";
+  function T(f, d) { try { return f(); } catch (e) { return d; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function norm(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function limpa(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function chave(b) { return norm(limpa(b.textContent)).replace(/[^a-z]+/g, " ").trim(); } // "Assuntos · 83 a revisar" -> "assuntos a revisar"
+
+  var card = null, aberto = false, ultHtml = "";
+  function meu(el) { return !!(card && el && (el === card || card.contains(el))); }
+
+  /* ---------- achar o bloco "Revisão inteligente" do motor (cifrado; procura com cuidado) ---------- */
+  var PARA = /continuar de onde parou|metas de hoje|seus dias de folga|hoje eu tenho|mais do seu dia/;
+  function grandeDemais(el) {
+    if (!el || el.id === "hoje") return true;
+    if (el.querySelector && el.querySelector('select,[role="radiogroup"],.v3h-st,#jg5-hoje,#jgu-hoje,#uxHoje,#uxhMaisT,.hx-sd,#jgEntrada,#uxh2Rev,[data-hx="folga"]')) return true;
+    return PARA.test(norm(el.textContent));
+  }
+  function botoes(el) { return T(function () { return [].filter.call(el.querySelectorAll("button,a[role=button],[role=button]"), function (b) { return limpa(b.textContent); }); }, []); }
+  function blocoRev(h) {
+    return T(function () {
+      var c = [].slice.call(h.querySelectorAll(".v3h-rv"));
+      for (var i = 0; i < c.length; i++) if (!meu(c[i]) && botoes(c[i]).length && /revis/.test(norm(c[i].textContent)) && !grandeDemais(c[i])) return c[i];
+      // sem a classe: o texto "Revisão inteligente" e o maior bloco em volta dele que ainda é só dele
+      var tw = D.createTreeWalker(h, 4, null), n, ach = null;
+      while ((n = tw.nextNode())) {
+        if (/revisao inteligente/.test(norm(n.nodeValue)) && !meu(n.parentNode) && !(n.parentNode.closest && n.parentNode.closest("#uxHoje"))) { ach = n.parentNode; break; }
+      }
+      if (!ach) return null;
+      var best = null;
+      for (var p = ach; p && p !== h && p.parentNode; p = p.parentNode) {
+        if (grandeDemais(p)) break;
+        if (botoes(p).length) best = p;
+      }
+      return best;
+    }, null);
+  }
+  function treino(h) { var c = D.getElementById("jg5-hoje"); return c && h.contains(c) && c.querySelector("[data-jg5a]") ? c : null; }
+
+  /* ---------- desenho ---------- */
+  var SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6M4 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function resumoMotor(rv) {
+    var t = limpa(rv.textContent), m = /(\d+)\s*minutos?\s+para\s+fechar[^.·\n]*/i.exec(t);
+    return m ? limpa(m[0]).replace(/\s*(Assuntos|Erradas|Lei Seca|Começar).*$/i, "") : "";
+  }
+  function html(rv, tr) {
+    var bs = botoes(rv), pri = null, out = [];
+    bs.forEach(function (b, i) {
+      var k = chave(b), x = { k: k, i: i, t: limpa(b.textContent), d: !!(b.disabled || b.getAttribute("aria-disabled") === "true") };
+      if (!pri && /^comec/.test(k)) pri = x; else out.push(x);
+    });
+    var res = resumoMotor(rv);
+    var tiles = [].map.call(tr.querySelectorAll("[data-jg5a]"), function (b) {
+      var a = b.getAttribute("data-jg5a"), tt = b.querySelector("b"), sp = b.querySelector("span");
+      return '<button type="button" class="uxh2-t" data-jg5a="' + esc(a) + '"><b>' + esc(limpa(tt ? tt.textContent : b.textContent)) + "</b>" + (sp ? "<span>" + esc(limpa(sp.textContent)) + "</span>" : "") + "</button>";
+    }).join("");
+    return '<div class="uxh2-h"><span class="uxh2-ic">' + SVG + '</span><div><h3 id="uxh2T">Revisar e treinar</h3>' +
+      (res ? '<p class="uxh2-s">Revisão inteligente: ' + esc(res) + "</p>" : '<p class="uxh2-s">Revisão inteligente e treino FGV num lugar só.</p>') + "</div></div>" +
+      (pri || out.length ? '<div class="uxh2-m" role="group" aria-label="Revisão inteligente">' +
+        (pri ? '<button type="button" class="uxh2-pri" data-u2="m" data-k="' + esc(pri.k) + '" data-i="' + pri.i + '"' + (pri.d ? " disabled" : "") + ">" + esc(pri.t) + "</button>" : "") +
+        out.map(function (x) { return '<button type="button" class="uxh2-c" data-u2="m" data-k="' + esc(x.k) + '" data-i="' + x.i + '"' + (x.d ? " disabled" : "") + ">" + esc(x.t) + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="uxh2-g" role="group" aria-label="Treino">' + tiles + "</div>" +
+      '<p class="uxh2-f"><button type="button" class="uxh2-l" data-u2="ver" aria-expanded="' + aberto + '">' + (aberto ? "Esconder os blocos completos" : "Ver os blocos completos") + "</button></p>";
+  }
+  function esconde(el, sim) { if (!el) return; if (sim) { if (!el.classList.contains(OC)) el.classList.add(OC); } else if (el.classList.contains(OC)) el.classList.remove(OC); }
+  function desfaz() {
+    T(function () { [].forEach.call(D.querySelectorAll("." + OC), function (el) { el.classList.remove(OC); }); });
+    if (card && card.parentNode) card.parentNode.removeChild(card);
+    ultHtml = "";
+  }
+  function passa() {
+    return T(function () {
+      var h = D.getElementById("hoje");
+      if (!h) { desfaz(); return false; }
+      var rv = blocoRev(h), tr = treino(h);
+      if (!rv || !tr) { desfaz(); return false; } // falta um dos dois: fica tudo como antes
+      if (!card) {
+        card = D.createElement("section");
+        card.id = "uxh2Rev"; card.className = "uxh2-card";
+        card.setAttribute("data-jg5", "1"); card.setAttribute("data-u2", "c"); card.setAttribute("aria-labelledby", "uxh2T");
+      }
+      if (card.parentNode !== rv.parentNode || card.nextElementSibling !== rv) rv.parentNode.insertBefore(card, rv);
+      var x = html(rv, tr);
+      if (x !== ultHtml) { card.innerHTML = x; ultHtml = x; }
+      esconde(rv, !aberto); esconde(tr, !aberto);
+      return true;
+    }, false);
+  }
+
+  /* ---------- cliques: botão do cartão -> botão original do motor ---------- */
+  function onClick(ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("[data-u2]");
+    if (!b || !meu(b) || b === card) return;
+    var a = b.getAttribute("data-u2");
+    T(function () {
+      if (a === "ver") { aberto = !aberto; passa(); var f = card && card.querySelector('[data-u2="ver"]'); if (f) f.focus(); return; }
+      if (a !== "m") return;
+      var h = D.getElementById("hoje"), rv = h && blocoRev(h);
+      if (!rv) return;
+      var bs = botoes(rv), k = b.getAttribute("data-k"), alvo = null;
+      for (var i = 0; i < bs.length && !alvo; i++) if (chave(bs[i]) === k) alvo = bs[i];
+      if (!alvo) { var j = +b.getAttribute("data-i"); if (bs[j] && /^comec/.test(chave(bs[j])) === /^comec/.test(k)) alvo = bs[j]; }
+      if (alvo) alvo.click();
+    });
+  }
+
+  /* ---------- ligar ---------- */
+  var tm = null;
+  function agenda() { if (tm) return; tm = setTimeout(function () { tm = null; passa(); }, 200); }
+  function iniciar() {
+    T(function () {
+      D.addEventListener("click", onClick);
+      if (typeof MutationObserver === "function") {
+        new MutationObserver(function (ms) {
+          for (var i = 0; i < ms.length; i++) { if (meu(ms[i].target)) continue; agenda(); return; }
+        }).observe(D.body, { childList: true, subtree: true });
+      }
+      setInterval(function () { if (D.visibilityState !== "hidden") passa(); }, 30000);
+      passa();
+    });
+  }
+  W.JGUXHoje2 = { v: VER, passa: passa, desfaz: desfaz, _bloco: function () { var h = D.getElementById("hoje"); return h ? blocoRev(h) : null; } };
+  if (D.body) iniciar(); else D.addEventListener("DOMContentLoaded", iniciar);
 })();
 
 }</script>
@@ -9536,6 +10132,8 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
     var R = P.R, rs = respondidas(R);
     if (R.modo === "des") {
       var feito = null; try { feito = API.desafioFeitoHoje ? API.desafioFeitoHoje() : null; } catch (e) {}
+      // começou antes da meia-noite e foi entregue depois: o registro ficou no dia em que começou
+      if (!feito) { try { var sd = simLe(), lim = Math.floor(now() / 1000) - 900; feito = !!(sd && sd.d && typeof sd.d === "object" && Object.keys(sd.d).some(function (k) { var x = sd.d[k]; return Array.isArray(x) && +x[3] >= lim; })); } catch (e) {} }
       if (!feito) return;
       rs.forEach(function (x) { usoConta("q", x.id); if (x.temQ) creditaQ(x.id, x.ok); });
       return;
@@ -9552,8 +10150,10 @@ html.jgu-lock,html.jgu-lock body{overflow:hidden}
   var USO = null;
   function usoLe() {
     var d = ymd();
-    if (!USO) { try { USO = JSON.parse(W.localStorage.getItem(USO_K) || "null"); } catch (e) { USO = null; } }
+    // relê sempre (outra aba pode ter contado) e junta com o que esta aba já contou
+    var L = null; try { L = JSON.parse(W.localStorage.getItem(USO_K) || "null"); } catch (e) { L = null; }
     if (!USO || typeof USO !== "object" || USO.d !== d) USO = { d: d, a: {}, q: {} };
+    if (L && typeof L === "object" && L.d === d) ["a", "q"].forEach(function (k) { var o = L[k] && typeof L[k] === "object" ? L[k] : {}; USO[k] = USO[k] || {}; for (var id in o) USO[k][id] = 1; });
     USO.a = USO.a || {}; USO.q = USO.q || {};
     return USO;
   }
