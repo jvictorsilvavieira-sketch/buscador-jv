@@ -71,7 +71,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="248";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="248";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="249";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="249";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -167,7 +167,9 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>/* v245 (esp. 10) · o app não abre dentro de moldura (iframe) de outro site */try{if(window.top!==window.self){try{window.top.location.replace(location.href)}catch(e){document.documentElement.style.display="none"}}}catch(e){}</script>
 <title>Buscador da Aprovação · JG Concursos</title>
-<script>try{var _th=localStorage.getItem("jv_theme");document.documentElement.dataset.theme=_th||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<script>try{var _th=localStorage.getItem("jv_theme");document.documentElement.dataset.theme=_th||"light"}catch(e){document.documentElement.dataset.theme="light"}
+/* v249 (ag8): tema que chega da conta (outro aparelho) ou de outra aba vale na hora */
+(function(){function ap(){try{var t=localStorage.getItem("jv_theme"),H=document.documentElement;if((t==="dark"||t==="light")&&H.dataset.theme!==t)H.dataset.theme=t}catch(e){}}addEventListener("storage",function(e){if(!e||e.key==="jv_theme"||e.key===null)ap()});addEventListener("jv-prefs",ap)})()</script>
 <meta name="theme-color" content="#0D131A">
 <script>(function(){var m=document.querySelector('meta[name="theme-color"]');if(!m||!window.matchMedia)return;var w=matchMedia("(min-width:1000px)"),d=matchMedia("(prefers-color-scheme:dark)");
 function f(){var t=document.documentElement.dataset.theme,e=t?t==="dark":d.matches;m.content=w.matches?(e?"#0A0E13":"#eff1f4"):"#0D131A"}
@@ -607,6 +609,10 @@ body.bu-on{overflow:hidden}
  #tPrint .pr-notes div{white-space:pre-wrap;font:14px/1.5 Georgia,serif}
  #tPrint details>summary{font-weight:700}
  .t-pill,#hlbar,#hldock,.bu{display:none!important}
+ /* v249 (ag8): Ctrl+P de uma tela comum (Resumos, Lei Seca, Questões): sem o menu, a barra do topo e o que fica fixo na tela */
+ html body .side,html body #buBtn,#x8FocoX,#jvNova,#jvInst,#jvPdfAviso,.x8-ov,#hlnote{display:none!important}
+ html body:not(.t-print):not(.pr-aula) .wrap{display:block!important}html body .wrap>[id^="view"]{padding-top:0!important}
+ html:not(.jv-pdf7) body::before{display:none!important}
 }
 
 /* ===== v3: resumo esquematizado colorido ===== */
@@ -966,7 +972,7 @@ body.q-on #hldock,body.q-on #hlbar{display:none!important}
 @media(prefers-reduced-motion:reduce){#jr *,#jr{animation:none!important}}
 
 /* Jota - saudação */
-#jg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:250;width:min(440px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:#fff;color:#0B0F14;border-radius:22px;padding:12px 40px 12px 12px;box-shadow:0 16px 40px rgba(0,0,0,.28);border:1px solid #bbcde4;animation:jgin .4s cubic-bezier(.2,1.3,.4,1)}#jg.out{opacity:0;transform:translateX(-50%) translateY(10px);transition:all .2s}
+#jg{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:250;width:min(440px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:#fff;color:#0B0F14;border-radius:22px;padding:12px 40px 12px 12px;box-shadow:0 16px 40px rgba(0,0,0,.28);border:1px solid #bbcde4;animation:jgin .4s cubic-bezier(.2,1.3,.4,1)}#jg.out{opacity:0;transform:translateX(-50%) translateY(10px);transition:all .2s}
 .jg-svg{flex:none;width:64px;height:auto;animation:jrbob 1.4s ease-in-out infinite}
 .jg-t b{display:block;font:800 16px/1.2 Sora,Inter,sans-serif}.jg-t p{margin:3px 0 8px;font-size:13.5px;line-height:1.4;color:#3b4652}
 .jg-b{height:32px;padding:0 14px;border:0;border-radius:999px;background:#7DB2E8;color:#0B0F14;font:700 13px Inter,sans-serif;cursor:pointer}
@@ -1157,8 +1163,8 @@ body:not(.jv-adm):not(.jv-aulas) #tabA,body:not(.jv-adm):not(.jv-aulas) [data-au
 .gx-ra{display:flex;gap:8px;flex-wrap:wrap}.gx-b1,.gx-b2{min-height:44px;border-radius:12px;padding:0 16px;font:700 14px Inter,sans-serif;cursor:pointer;border:1px solid transparent}.gx-b1{background:var(--lima);color:#1d2f45}.gx-b2{background:transparent;color:inherit;border-color:rgba(255,255,255,.35)}
 .gx-risco .gx-b2{font-weight:600;font-size:12.5px;text-decoration:underline;border:0}
 /* toast */
-.gx-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:99996;display:flex;align-items:center;gap:6px;background:#1d2f45;color:var(--lima);border:1px solid var(--lima);border-radius:99px;padding:9px 16px;font:800 16px Sora,Inter,sans-serif;transition:opacity .25s,transform .25s}
-.gx-toast.on{opacity:1;transform:translate(-50%,0)}.gx-toast.gx-t2{bottom:140px;font:700 13.5px Inter,sans-serif}
+.gx-toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:99996;display:flex;align-items:center;gap:6px;background:#1d2f45;color:var(--lima);border:1px solid var(--lima);border-radius:99px;padding:9px 16px;font:800 16px Sora,Inter,sans-serif;transition:opacity .25s,transform .25s}
+.gx-toast.on{opacity:1;transform:translate(-50%,0)}.gx-toast.gx-t2{bottom:calc(140px + env(safe-area-inset-bottom,0px));font:700 13.5px Inter,sans-serif}
 /* modais */
 .gx-m{position:fixed;inset:0;z-index:99995;background:rgba(7,12,18,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .gx-m.lvl{background:#1d2f45;color:#fff}.gx-lvl{text-align:center;max-width:420px;width:100%}.gx-k{font:700 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lima);margin:0}.gx-bighex{color:var(--lima);display:flex;justify-content:center;margin:14px 0;animation:jgPop .7s cubic-bezier(.2,1.4,.4,1)}
@@ -1660,7 +1666,7 @@ body.pomo-desc #tToolC{background:#2563eb!important;color:#fff!important}
 .ap .gio-av svg{filter:none!important}
 .ap .gio-av{border-color:#EC6FA8;background:#1a1620}
 .ap .gio-b b{color:#E8ECF1!important}
-#gg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:251;width:min(440px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;background:#fff;color:#0B0F14;border-radius:18px;padding:14px 40px 14px 14px;box-shadow:0 16px 40px rgba(0,0,0,.28);border:1px solid #e3e7ec;animation:jgin .4s cubic-bezier(.2,1.3,.4,1)}
+#gg{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:251;width:min(440px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;background:#fff;color:#0B0F14;border-radius:18px;padding:14px 40px 14px 14px;box-shadow:0 16px 40px rgba(0,0,0,.28);border:1px solid #e3e7ec;animation:jgin .4s cubic-bezier(.2,1.3,.4,1)}
 #gg.out{opacity:0;transform:translateX(-50%) translateY(10px);transition:all .2s}
 .gg-av{flex:none;width:72px}.gg-av svg{width:100%!important;height:auto;display:block;margin:0!important;animation:jrbob 1.4s ease-in-out infinite}
 .gg-t{font-size:13.5px;line-height:1.45;min-width:0}.gg-t b{display:block;font:700 14.5px/1.3 Sora,Inter,sans-serif;margin-bottom:4px}
@@ -1701,7 +1707,7 @@ body.au-leitura .au-art{font-size:18px;line-height:1.75;border:0;box-shadow:none
 .pdf-c b{display:block;font:700 17px Inter,sans-serif;margin-bottom:6px}.pdf-c p{margin:0;font-size:13.5px;color:#4b5663}
 #prAula{display:none}
 @media print{body.pr-aula>*:not(#prAula){display:none!important}body.pr-aula #prAula{display:block!important;padding:0;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.pr-aula #prAula .au-art{border:0;box-shadow:none;padding:0}}
-.fc-ov{position:fixed;inset:0;background:rgba(11,15,20,.5);z-index:500;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.fc-ov{position:fixed;inset:0;background:rgba(11,15,20,.5);z-index:99990;/* v249 (ag6) · acima do botão do Jota (9000) e da dica (1400), abaixo das boas-vindas (100000) */display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
 .fc-m{background:var(--surface);color:var(--ink);border-radius:16px;width:100%;max-width:640px;padding:26px 28px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
 .fc-h{display:flex;justify-content:space-between;align-items:center}.fc-tag{font:700 11px Inter,sans-serif;letter-spacing:.06em;background:#cedff4;color:#153560;border-radius:999px;padding:6px 12px}
 .fc-x{border:0;background:transparent;font-size:26px;line-height:1;color:var(--muted);cursor:pointer}
@@ -2291,7 +2297,7 @@ html.pf-on{overflow:hidden}
 .jt-dica button{font:600 12.5px Inter,system-ui,sans-serif;border-radius:9px;padding:7px 12px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
 .jt-dica .jd-go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#0b1620)}
 .jt-dica .jd-x{border:0;padding:0 4px;font-size:18px;color:var(--muted);margin-left:auto}
-@media(max-width:999px){.jt-dica{left:10px;right:10px;bottom:84px;max-width:none}}
+@media(max-width:999px){.jt-dica{left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:none}}
 
 /* v197 · resolver questões no visual da 3b */
 .q-prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:2px 0 14px}.q-prog i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
@@ -2446,7 +2452,7 @@ body:not(.jv-adm) #viewJ [data-act="edit"],body:not(.jv-adm) #viewJ [data-act="d
  body.mbnav .side .tabs .tab{flex:1 1 0!important;min-width:0!important;padding:6px 2px!important;font-size:11px!important}
  body.mbnav .side .tabs :is(#tabH,#tabA,#tabT,#tabQ,#tabF,#mbMais).mb-1{order:1!important}body.mbnav .side .tabs :is(#tabH,#tabA,#tabT,#tabQ,#tabF,#mbMais).mb-2{order:2!important}body.mbnav .side .tabs :is(#tabH,#tabA,#tabT,#tabQ,#tabF,#mbMais).mb-3{order:3!important}body.mbnav .side .tabs :is(#tabH,#tabA,#tabT,#tabQ,#tabF,#mbMais).mb-4{order:4!important}body.mbnav .side .tabs :is(#tabH,#tabA,#tabT,#tabQ,#tabF,#mbMais).mb-5{order:5!important}
  #mbMais{flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:inherit}
- body.mbnav .side .tabs #buBtn{display:flex!important;order:9;position:fixed!important;right:12px;bottom:84px!important;left:auto!important;z-index:9000}
+ body.mbnav .side .tabs #buBtn{display:flex!important;order:9;position:fixed!important;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;left:auto!important;z-index:9000}
  #mbSheet{position:fixed;inset:0;z-index:100000}
  #mbSheet .mb-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
  #mbSheet .mb-sh{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#0f1b33;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:8px}
@@ -2944,6 +2950,10 @@ html[data-theme=dark] .v3a-pr,html[data-theme=dark] .v3a-g,html[data-theme=dark]
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  .jv-sk,#bootMsg::before,.empty.jv-carr::before,.t-empty.jv-carr::before,.q-empty.jv-carr::before{animation:none}
 }
+/* v249 (ag6) · tema escuro: marcas de estudado/importante (Lei Seca) e de resumo feito eram brancas sobre verde e laranja claros (~2:1) */
+:root[data-theme="dark"] .lei .ar.est .tools [data-m=e],:root[data-theme="dark"] .lei .ar.imp .tools [data-m=i],:root[data-theme="dark"] .t-nav .done,:root[data-theme="dark"] .t-card .ok{color:#0A0E13}
+/* v249 (ag6) · tema escuro: texto branco sobre o azul claro de ação (#7DB2E8, ~2,2:1) no cronômetro, no botão de julgados do artigo e na etiqueta do tribunal; e sobre o verde do STJ */
+:root[data-theme="dark"] .cr-go:not(.ghost):not(.sec):not([data-cr=retoma]),:root[data-theme="dark"] .cr-pill.on,:root[data-theme="dark"] .cr-seg button.on,:root[data-theme="dark"] .cr-lg li.eu,:root[data-theme="dark"] .lei .tools [data-m=j].on,:root[data-theme="dark"] .meta .trib,:root[data-theme="dark"] .lei .jx-m .tg{color:#0A0E13}
 /* ===== fim v245 · camada visual ===== */
 /* v247 · botão Aparelhos (ao lado de Sair) com o texto inteiro */
 html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap;padding:5px 12px;font-size:12px;overflow:visible;grid-column:1/-1;justify-self:start;margin:6px 0 2px;color:var(--accent,#1F5FA8);background:var(--surface,#fff);border:1px solid var(--line,#D6E2EE);font-weight:600}html body .side .acct #acctAp:hover{border-color:#7DB2E8}
@@ -4104,7 +4114,7 @@ function jvhShow(rect){var b=$("hlbar");b.hidden=false;var w=b.offsetWidth,x=Mat
  bar.innerHTML=JVH.cores.map(function(c){return '<button type="button" class="sw hc-'+c[0]+'" data-c="'+c[0]+'" aria-label="Cor"></button>'}).join("")+'<button type="button" class="x" data-c="u" title="Sublinhar (pode juntar com a cor)"><u>S</u></button><button type="button" class="x" data-note="1" title="Escrever uma observação neste trecho">📝 Observação</button><button type="button" class="x" data-c="x" title="Remover marcação">Remover</button>';
  var nb=document.createElement("div");nb.id="hlnote";nb.hidden=true;nb.innerHTML='<div class="hlnt"></div><textarea rows="4" maxlength="1500" placeholder="Escreva sua observação sobre este trecho…"></textarea><div class="hlna"><button type="button" class="hlns">Salvar</button><button type="button" class="hlnd">Excluir observação</button><button type="button" class="hlnc">Fechar</button></div>';document.body.appendChild(nb);
  nb.addEventListener("click",function(e){if(e.target.closest(".hlns"))jvhNoteSave(nb.querySelector("textarea").value);else if(e.target.closest(".hlnd"))jvhNoteDel();else if(e.target.closest(".hlnc")&&!JVH.tg)jvhHide();else if(e.target.closest(".hlnc"))jvhNoteSave(nb.querySelector("textarea").value||(JVH.nova?"":((JVH.d[JVH.tg.k]||[])[JVH.tg.i]||{}).n))});
- nb.addEventListener("keydown",function(e){if(e.key==="Escape")jvhHide();else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))jvhNoteSave(nb.querySelector("textarea").value)});
+ nb.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();jvhHide()}else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))jvhNoteSave(nb.querySelector("textarea").value)});
  document.body.appendChild(bar);
  bar.addEventListener("pointerdown",function(e){e.preventDefault()});
  bar.addEventListener("click",function(e){if(e.target.closest("[data-note]")){jvhNote();return}var b=e.target.closest("button[data-c]");if(b)jvhPut(b.dataset.c)});
@@ -4474,13 +4484,13 @@ function sbPrefApply(v){var ph=sbLS("sb_ph",{})||{};v=v||{};var ch=false;try{sbL
  ph._i=1;sbLW("sb_ph",ph);if(ch){try{if(window.__acctAv)window.__acctAv()}catch(e){}try{window.dispatchEvent(new Event("jv-prefs"))}catch(e){}try{if(window.tRefresh)window.tRefresh()}catch(e){}try{var f0=+localStorage.getItem("lei_fs");if(f0&&LZ.fs!==f0){LZ.fs=f0;if(LZ.laws&&!$("viewL").hidden)lzDesenha()}}catch(e){}}}
 /* v237 · flashcards criados pelo aluno (IndexedDB "jv_fc") vão para a conta como a chave "fc_meus": {c:{id:card},d:{id:ts}} */
 var FCC={v:-1,val:null};
-function fcLocal(){var F=window.FC;if(!F)return Promise.resolve(FCC.val||{});if(FCC.v===window.__fcV&&FCC.val)return Promise.resolve(FCC.val);var v0=window.__fcV;
- return F.all().catch(function(){return[]}).then(function(l){var c={},d=sbLS("jv_fc_del",{})||{},n=0;(l||[]).forEach(function(x){if(x&&x.id&&!d[x.id]){c[x.id]=x;n++}});var r=(n||Object.keys(d).length)?{c:c,d:d}:{};FCC.v=v0;FCC.val=r;return r})}
+function fcLocal(){var F=window.FC;/* v249 (ag6) · motor ainda não abriu (pacote baixando, sem internet, falha) ou IndexedDB com erro: devolve "não sei" (null), nunca "vazio". Antes devolvia {} e a 1ª sincronização de um aparelho novo subia {}: apagava os flashcards da conta */if(!F||typeof F.all!=="function")return Promise.resolve(null);if(FCC.v===window.__fcV&&FCC.val)return Promise.resolve(FCC.val);var v0=window.__fcV;
+ return Promise.resolve().then(function(){return F.all()}).then(function(l){return Array.isArray(l)?l:null},function(){return null}).then(function(l){if(!l)return null;var c={},d=sbLS("jv_fc_del",{})||{},n=0;(l||[]).forEach(function(x){if(x&&x.id&&!d[x.id]){c[x.id]=x;n++}});var r=(n||Object.keys(d).length)?{c:c,d:d}:{};/* v249 (ag6) · a conta recusa valor com mais de ~4 MB (user_data_v_check) e aí NENHUM flashcard sobe mais. Passando de 3,5 MB, as fotos maiores ficam só no aparelho que as tem (texto, agenda e exclusões continuam indo); quem recebe sem a foto nunca apaga a foto que já tem */try{var tam=JSON.stringify(r).length;if(tam>3500000){Object.keys(c).filter(function(i){return c[i].qi||c[i].ri}).sort(function(p,q){return((c[q].qi||"").length+(c[q].ri||"").length)-((c[p].qi||"").length+(c[p].ri||"").length)}).forEach(function(i){if(tam<=3500000)return;var x=c[i],y=Object.assign({},x);if(x.qi){delete y.qi;tam-=x.qi.length}if(x.ri){delete y.ri;tam-=x.ri.length}c[i]=y})}}catch(e){}FCC.v=v0;FCC.val=r;return r})}
 function fcMerge(a,b){a=a||{};b=b||{};var d=Object.assign({},a.d,b.d),c={},k;[a.c,b.c].forEach(function(t){for(k in (t||{})){if(d[k])continue;var x=t[k];if(!c[k]||(x.u||x.ts||0)>(c[k].u||c[k].ts||0))c[k]=x}});return(Object.keys(c).length||Object.keys(d).length)?{c:c,d:d}:{}}
-function fcApply(v){var F=window.FC;if(!F)return Promise.resolve();v=v||{};var d=v.d||{},c=v.c||{};sbLW("jv_fc_del",d);
+function fcApply(v){var F=window.FC;if(!F)return Promise.resolve();v=v||{};/* v249 (ag6) · junta com as exclusões feitas aqui enquanto a sincronização estava no ar (antes eram trocadas pelas da conta e o flashcard apagado voltava) */var d=Object.assign({},sbLS("jv_fc_del",{})||{},v.d||{}),c=v.c||{};sbLW("jv_fc_del",d);
  return F.all().catch(function(){return[]}).then(function(l){var cur={};(l||[]).forEach(function(x){cur[x.id]=x});var ps=[];
   Object.keys(d).forEach(function(i){if(cur[i])ps.push(F.delRaw(i))});
-  Object.keys(c).forEach(function(i){var x=c[i],o=cur[i];if(d[i])return;if(!o||(x.u||x.ts||0)>(o.u||o.ts||0))ps.push(F.putRaw(x))});
+  Object.keys(c).forEach(function(i){var x=c[i],o=cur[i];if(d[i])return;if(!o||(x.u||x.ts||0)>(o.u||o.ts||0)){if(o&&((x.qi===undefined&&o.qi)||(x.ri===undefined&&o.ri))){x=Object.assign({},x);if(x.qi===undefined&&o.qi)x.qi=o.qi;if(x.ri===undefined&&o.ri)x.ri=o.ri}ps.push(F.putRaw(x))}});
   return Promise.all(ps)}).then(function(){FCC.v=-1;try{window.dispatchEvent(new Event("jv-fc"))}catch(e){}})}
 function sbLocal(k){
  if(k==="prefs")return Promise.resolve(sbPrefBuild());
@@ -4509,7 +4519,7 @@ function sbMerge(k,a,b){a=a||{};b=b||{};
 function sbEmpty(k,v){return k==="julgados"?(!v||(sbObjEmpty(v.o)&&!(v.m||[]).length&&!(v.d||[]).length)):sbObjEmpty(v)}
 function sbMeta(){return sbLS("sb_meta:"+SBS.s.uid,{})}
 function sbDirty(){if(!SBS.s)return Promise.resolve(false);var mt=sbMeta();
- return Promise.all(SB_KEYS.map(function(k){return sbLocal(k).then(function(v){return sbH(v)!==(mt[k]&&mt[k].h)&&!(sbEmpty(k,v)&&!mt[k])})})).then(function(a){return a.some(Boolean)})}
+ return Promise.all(SB_KEYS.map(function(k){return sbLocal(k).then(function(v){return v!=null&&sbH(v)!==(mt[k]&&mt[k].h)&&!(sbEmpty(k,v)&&!mt[k])})})).then(function(a){return a.some(Boolean)})}
 /* v245 (esp. 9) · erros registrados no aparelho sobem enxutos para a conta (tabela app_erros). Sem a tabela (SQL pendente), para por 7 dias
    e o app segue igual. No navegador: até 10 linhas por envio, 1 envio a cada 10 min, 20 por dia; o teto de verdade é do servidor. */
 function jvNav(){var u=navigator.userAgent||"",m=/(Edg|OPR|SamsungBrowser|Firefox|Chrome|Version)\/(\d+)/.exec(u),b=m?({Edg:"Edge",OPR:"Opera",SamsungBrowser:"Samsung",Version:"Safari"}[m[1]]||m[1])+" "+m[2]:"?",app=false;try{app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone}catch(e){}return(b+" "+jvSo()+(app?" pwa":"")).slice(0,60)}
@@ -4536,12 +4546,12 @@ async function sbSync(forca){
   /* v243 · economia de cota: primeiro só as datas; o conteúdo (v) só das chaves que mudaram em outro aparelho */
   var hd=await sbAuthReq("/rest/v1/user_data?select=k,updated_at&user_id=eq."+uid),rem={},L={},need=[];
   hd.forEach(function(r){rem[r.k]={t:Date.parse(r.updated_at),nv:1}});
-  for(var i0=0;i0<SB_KEYS.length;i0++){var k0=SB_KEYS[i0],r0=rem[k0],m0=mt[k0];L[k0]=await sbLocal(k0);
+  for(var i0=0;i0<SB_KEYS.length;i0++){var k0=SB_KEYS[i0],r0=rem[k0],m0=mt[k0];L[k0]=await sbLocal(k0);if(L[k0]==null){delete L[k0];continue}/* v249 (ag6) · chave que este aparelho ainda não sabe ler (flashcards antes do motor abrir) fica para a próxima: não sobe, não aplica, não avança a marca */
    if(r0&&(!m0||r0.t>m0.t||(sbEmpty(k0,L[k0])&&sbH(L[k0])!==m0.h)))need.push(k0)}
   if(need.length){var rows=await sbAuthReq("/rest/v1/user_data?select=k,v,updated_at&user_id=eq."+uid+"&k=in.("+need.join(",")+")");
    rows.forEach(function(r){rem[r.k]={v:r.v,t:Date.parse(r.updated_at)}})}
   var up=[];
-  for(var i=0;i<SB_KEYS.length;i++){var k=SB_KEYS[i],loc=L[k],lh=sbH(loc),m=mt[k],r=rem[k];
+  for(var i=0;i<SB_KEYS.length;i++){if(!(SB_KEYS[i] in L))continue;var k=SB_KEYS[i],loc=L[k],lh=sbH(loc),m=mt[k],r=rem[k];
    if(!r){if(!sbEmpty(k,loc))up.push([k,loc]);continue}
    if(!m){var mg=sbMerge(k,loc,r.v);
      if(sbH(mg)!==lh){await sbApply(k,mg);mg=await sbLocal(k)}
@@ -4551,17 +4561,17 @@ async function sbSync(forca){
    /* v206 · um aparelho vazio nunca sobrescreve o que já está salvo na conta */
    if(k!=="julgados"&&!r.nv&&sbEmpty(k,loc)&&!sbEmpty(k,r.v)){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t};continue}
    if(r.t>m.t){var q0=window.__jvQuota||0,mem=r.v;
-     if(lh===m.h&&k!=="prefs"){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t}}
+     if(lh===m.h&&k!=="prefs"){await sbApply(k,r.v);var la=await sbLocal(k);mt[k]={h:sbH(la),t:r.t};/* v249 (ag6) · ficou exclusão de flashcard feita aqui durante a sincronização: sobe já */if(k==="fc_meus"&&la&&Object.keys(la.d||{}).length>Object.keys((r.v&&r.v.d)||{}).length)up.push([k,la])}
      else{var mg2=(k==="prefs"||k==="fc_meus")?sbMerge(k,loc,r.v):sbMerge(k,r.v,loc);mem=mg2;await sbApply(k,mg2);mg2=await sbLocal(k);if(k==="prefs"&&sbPrefEq(mg2,r.v))mt[k]={h:sbH(mg2),t:r.t};else up.push([k,mg2])}/* v245 · prefs sempre junta: se a conta perdeu uma chave (aparelho com versão velha), este aparelho devolve *//* v243 · os dois aparelhos mudaram: junta sempre (no mesmo item vence este aparelho), nunca apaga o progresso do outro */
    /* v247 (ag5) · armazenamento cheio: a junção não coube neste aparelho. Antes subia a cópia velha do aparelho, que apagava na conta o que veio do outro aparelho (e o outro aparelho, sem mudança local, aplicava essa cópia e perdia também), num vai e volta. Agora sobe a junção feita na memória (se a conta ainda não a tem) e marca a chave (t:0) para juntar de novo na próxima vez, nunca subir a cópia local sozinha. */
    if((window.__jvQuota||0)!==q0&&(k==="prefs"||SB_LSK[k])){for(var iu=up.length-1;iu>=0;iu--)if(up[iu][0]===k)up.splice(iu,1);if(k==="prefs"?!sbPrefEq(mem,r.v):sbH(mem)!==sbH(r.v))up.push([k,mem,1]);mt[k]={h:sbH(await sbLocal(k)),t:0}}
    }else if(lh!==m.h)up.push([k,loc])}
-  for(var j=0;j<up.length;j++){var kk=up[j][0],vv=up[j][1];
+  for(var j=0;j<up.length;j++){var kk=up[j][0],vv=up[j][1];if(vv==null)continue;
    var res;try{res=await sbAuthReq("/rest/v1/user_data?on_conflict=user_id,k&select=k,updated_at",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=representation"},b:[{user_id:uid,k:kk,v:vv}]})}catch(e5){if((kk==="questoes"||kk==="flash"||kk==="prefs"||kk==="fc_meus")&&/check|constraint|violat/i.test(String(e5.message))){if(window.jvLog)jvLog("sync","chave recusada: "+kk);SB_KEYS.splice(SB_KEYS.indexOf(kk),1);continue}throw e5}
    if(!up[j][2])mt[kk]={h:sbH(vv),t:Date.parse(res&&res[0]&&res[0].updated_at)||Date.now()};sbLW("sb_meta:"+uid,mt);/* v245 · relógio confiável: diferença para a hora do servidor (limitada a ±1 dia) */try{var ut=Date.parse(res&&res[0]&&res[0].updated_at);if(ut)localStorage.setItem("jv_skew",String(Math.round(Math.max(-864e5,Math.min(864e5,ut-Date.now())))))}catch(e6){}}
   sbLW("sb_meta:"+uid,mt);SBS.last=Date.now();
-  sbStatus("✓ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");SBS.falhas=0;SBS.prox=0;try{jvLogEnvia(false)}catch(e7){}
- }catch(e){/* v245 (esp. 9) · Supabase com erro: espera que dobra (15 s, 30 s, 1 min… até 30 min); zera no sucesso e quando a internet volta */SBS.falhas=(SBS.falhas||0)+1;SBS.prox=Date.now()+Math.min(15000*Math.pow(2,SBS.falhas),18e5);var semRede=navigator.onLine===false||/fetch|Network|Load failed/i.test(String(e.message));sbStatus(semRede?"Sem conexão — salvo neste aparelho":SBS.falhas>1?"Sem conexão com a sua conta agora. Seu estudo está salvo neste aparelho e sobe sozinho quando voltar.":"Erro ao sincronizar: "+sbErr(e),"bad");if(!semRede&&window.jvLog&&Date.now()-(SBS.logT||0)>36e5){SBS.logT=Date.now();jvLog("sync",(e.status?"HTTP "+e.status+" ":"")+String(e.message||"").slice(0,120))}}
+  sbStatus("✓ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");SBS.falhas=0;SBS.prox=0;SBS.semRede=false;try{jvLogEnvia(false)}catch(e7){}
+ }catch(e){/* v245 (esp. 9) · Supabase com erro: espera que dobra (15 s, 30 s, 1 min… até 30 min); zera no sucesso e quando a internet volta */SBS.falhas=(SBS.falhas||0)+1;SBS.prox=Date.now()+Math.min(15000*Math.pow(2,SBS.falhas),18e5);var semRede=navigator.onLine===false||/fetch|Network|Load failed/i.test(String(e.message));SBS.semRede=semRede;sbStatus(semRede?"Sem conexão — salvo neste aparelho":SBS.falhas>1?"Sem conexão com a sua conta agora. Seu estudo está salvo neste aparelho e sobe sozinho quando voltar.":"Erro ao sincronizar: "+sbErr(e),"bad");if(!semRede&&window.jvLog&&Date.now()-(SBS.logT||0)>36e5){SBS.logT=Date.now();jvLog("sync",(e.status?"HTTP "+e.status+" ":"")+String(e.message||"").slice(0,120))}}
  SBS.busy=false}
 /* v243 · no máximo uma gravação a cada 15 s e conferência da conta a cada 2 min; ao esconder/fechar a aba, envia o que faltou */
 function sbTick(){if(!SBS.s||SBS.busy||document.hidden||!db.length)return;var n=Date.now();if(n-(SBS.at||0)<15000)return;if(SBS.prox&&n<SBS.prox)return;
@@ -4572,7 +4582,10 @@ function sbFlush(){var s=SBS.s;if(!s||SBS.busy||!db.length||window.__jvWiping||s
   var v=cur[k]?cur[k]():(sbLS(SB_LSK[k],{})||{});if(v==null||sbEmpty(k,v))return;var h=sbH(v);if(h===m.h||SBS.fl[k]===h)return;
   var b=JSON.stringify({v:v});if(tot+b.length>28000)return;tot+=b.length;SBS.fl[k]=h;
   /* só grava se a conta não mudou desde a última sincronização deste aparelho (updated_at): nunca apaga o que outro aparelho enviou */
-  try{fetch(SB_URL+"/rest/v1/user_data?user_id=eq."+s.uid+"&k=eq."+k+"&updated_at=lt."+encodeURIComponent(new Date(m.t+1).toISOString()),{method:"PATCH",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+s.access_token,Prefer:"return=minimal"},body:b}).catch(function(){})}catch(e){}})}
+  try{fetch(SB_URL+"/rest/v1/user_data?user_id=eq."+s.uid+"&k=eq."+k+"&updated_at=lt."+encodeURIComponent(new Date(m.t+1).toISOString()),{method:"PATCH",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+s.access_token,Prefer:"return=minimal"},body:b}).catch(function(){})}catch(e){}});
+ /* v249 (ag6) · flashcards criados nos últimos segundos também sobem ao trocar de app ou fechar (antes só na próxima abertura deste aparelho): leitura rápida do IndexedDB e o mesmo PATCH condicional, que nunca apaga o que outro aparelho enviou */
+ var mf=mt.fc_meus;if(mf&&mf.t&&SB_KEYS.indexOf("fc_meus")>=0&&window.FC)fcLocal().then(function(v){if(v==null||sbEmpty("fc_meus",v)||SBS.busy)return;var h=sbH(v);if(h===mf.h||SBS.fl.fc_meus===h)return;var b=JSON.stringify({v:v});if(tot+b.length>60000)return;SBS.fl.fc_meus=h;
+  fetch(SB_URL+"/rest/v1/user_data?user_id=eq."+s.uid+"&k=eq.fc_meus&updated_at=lt."+encodeURIComponent(new Date(mf.t+1).toISOString()),{method:"PATCH",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+s.access_token,Prefer:"return=minimal"},body:b}).catch(function(){})}).catch(function(){})}
 /* ---- telas ---- */
 function sbAcct(){var a=$("acct");if(!a)return;a.hidden=!SBS.s;if(SBS.s){$("acctMail").textContent=SBS.s.nome||String(SBS.s.email||"").split("@")[0];if(window.__acctAv)window.__acctAv()}}
 function sbAuthShow(mode,msg){SBS.mode=mode;var el=$("auth");el.hidden=false;document.body.classList.add("auth-on");
@@ -4629,7 +4642,7 @@ function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorag
  SBS.s=sbLS("sb_session",null);
  if(SBS.s){sbAcct();setTimeout(sbSync,2500);sbAcesso()}else if(lnkErr)sbAuthShow("rec","Esse link expirou ou já foi usado. Digite seu e-mail para receber um novo.");else if(SB_OBRIG)sbAuthShow(/^#cadastro/.test(h)?"up":"in");else sbAcct()}
  setInterval(function(){if(window.requestIdleCallback)requestIdleCallback(sbTick,{timeout:3000});else sbTick()},6000);
- document.addEventListener("visibilitychange",function(){if(document.hidden)sbFlush();else if(SBS.s&&!SBS.busy&&Date.now()-SBS.last>30000){SBS.at=Date.now();sbSync()}else sbTick()});
+ document.addEventListener("visibilitychange",function(){if(document.hidden){sbFlush();return}/* v249 (ag6) · no celular o app em segundo plano fica congelado e perde o evento "online": ao voltar com internet, a espera das falhas sem rede (até 30 min) zera */if(SBS.semRede&&navigator.onLine!==false){SBS.falhas=0;SBS.prox=0}if(SBS.s&&!SBS.busy&&Date.now()-SBS.last>30000){SBS.at=Date.now();sbSync()}else sbTick()});
  addEventListener("pagehide",sbFlush);
  addEventListener("online",function(){SBS.falhas=0;SBS.prox=0;sbSync(true)});
  /* v243 · outra aba renovou o token, saiu ou trocou de conta */
@@ -4984,9 +4997,11 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
   ".x8-card .x8-f{display:flex;justify-content:flex-end;margin-top:16px}.x8-card .x8-f button{height:42px;padding:0 20px;border-radius:12px;border:0;background:var(--accent,#1F5FA8);color:var(--accent-ink,#fff);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}";
  document.head.appendChild(st);
  function digitando(t){t=t||document.activeElement;if(!t||!t.tagName)return false;var n=t.tagName.toLowerCase();return n==="input"||n==="textarea"||n==="select"||!!t.isContentEditable}
- function abas(){return [].filter.call(document.querySelectorAll(".side .tabs .tab"),function(b){return b.id!=="buBtn"&&b.id!=="mbMais"&&!b.classList.contains("bu-btn")&&!b.hidden&&b.offsetParent!==null})}
+ function abas(){var F=document.body.classList.contains("x8-foco");/* v249 (ag8): na ordem do menu (CSS order) e também no modo foco, com o menu escondido */
+ return [].filter.call(document.querySelectorAll(".side .tabs .tab"),function(b){if(b.id==="buBtn"||b.id==="mbMais"||b.classList.contains("bu-btn")||b.hidden)return false;if(b.offsetParent!==null)return true;if(!F)return false;try{return getComputedStyle(b).display!=="none"}catch(x){return false}})
+  .map(function(b,i){var o=NaN;try{o=parseInt(getComputedStyle(b).order,10)}catch(x){}return[isNaN(o)?0:o,i,b]}).sort(function(a,c){return a[0]-c[0]||a[1]-c[1]}).map(function(x){return x[2]})}
  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
- function fecha(){if(ov)ov.hidden=true}
+ var volta=null;function fecha(){if(ov&&!ov.hidden){ov.hidden=true;var v=volta;volta=null;try{if(v&&v.focus&&document.contains(v))v.focus()}catch(x){}}}
  function ajuda(){if(!ov){ov=document.createElement("div");ov.className="x8-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Atalhos de teclado");document.body.appendChild(ov);
    ov.addEventListener("click",function(e){if(e.target===ov||(e.target.closest&&e.target.closest("[data-x8-fecha]")))fecha()})}
   var li=abas().map(function(b,i){return i<9?'<li><span>'+esc((b.textContent||"").trim()||"Aba "+(i+1))+'</span><kbd>'+ALT+' + '+(i+1)+'</kbd></li>':""}).join("");
@@ -4996,12 +5011,17 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
   if(window.__x8Foco)li+='<li><span>Modo foco (Lei Seca, Resumos, Questões, Jurisprudência)</span><kbd>'+ALT+' + Shift + F</kbd></li>';
   li+='<li><span>Fechar janela / sair do modo foco</span><kbd>Esc</kbd></li><li><span>Mostrar estes atalhos</span><kbd>?</kbd></li>';
   ov.innerHTML='<div class="x8-card"><h2>Atalhos de teclado</h2><p>Funcionam no computador, fora das caixas de texto.</p><ul>'+li+'</ul><div class="x8-f"><button type="button" data-x8-fecha>Entendi</button></div></div>';
+  var a0=document.activeElement;if(a0&&a0!==document.body&&!ov.contains(a0))volta=a0;
   ov.hidden=false;var b=ov.querySelector("[data-x8-fecha]");if(b)b.focus()}
  window.__x8Atalhos=ajuda;
+ /* v249 (ag8): a ajuda é a camada de cima: o Esc fecha só ela (as janelas de baixo ouvem na captura); Ctrl+K fecha a ajuda para a busca não abrir por baixo dela */
+ window.addEventListener("keydown",function(e){if(!ov||ov.hidden)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();fecha()}else if((e.ctrlKey||e.metaKey)&&String(e.key||"").toLowerCase()==="k")fecha()},true);
+ /* v249 (ag8): com uma janela aberta (unidade, Minha meta, teste, busca…), ? e Alt+1…9 não agem por trás dela */
+ function janela(){return !!document.querySelector('[aria-modal="true"]:not([hidden]):not(.x8-ov),dialog[open],.bs-ov,.jq-ov')}
  document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&ov&&!ov.hidden){e.preventDefault();fecha();return}
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||digitando(e.target))return;
-  if(document.body.classList.contains("auth-on")||document.documentElement.classList.contains("pf-on"))return;
+  if(document.body.classList.contains("auth-on")||document.documentElement.classList.contains("pf-on")||janela())return;
   if(e.altKey&&!e.shiftKey&&/^Digit[1-9]$/.test(e.code||"")){var l=abas(),b=l[+e.code.slice(5)-1];if(b){e.preventDefault();fecha();b.click();try{window.scrollTo(0,0)}catch(x){}}return}
   if(!e.altKey&&e.key==="?"){e.preventDefault();ajuda()}
  })})();</script>
@@ -5027,8 +5047,9 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
  function ativo(){return D.body.classList.contains("x8-foco")}
  window.__x8Foco=function(on){liga(on===undefined?!ativo():on)};
  function monta(){var tt=D.getElementById("tTools");
+  var bs=D.getElementById("bsBtn");if(bs&&!bs.__x8b){bs.__x8b=1;bs.addEventListener("click",function(e){if(D.querySelector(".bs-ov"))e.stopPropagation()})} /* v249 (ag8) */
   if(tt&&(!B||!tt.contains(B))){B=D.getElementById("x8FocoB")||D.createElement("button");B.id="x8FocoB";B.type="button";B.innerHTML='<span aria-hidden="true">◎</span> Foco';B.onclick=function(e){if(e){e.stopPropagation();e.preventDefault()}window.__x8Foco()};var c=D.getElementById("tToolC");if(c&&c.parentNode===tt)tt.insertBefore(B,c);else tt.appendChild(B)}
-  if(!P){P=D.createElement("button");P.id="x8FocoX";P.type="button";P.innerHTML='← Sair do foco <kbd>Esc</kbd>';P.onclick=function(e){if(e){e.stopPropagation();e.preventDefault()}liga(false)};D.body.appendChild(P)}
+  if(!P){P=D.createElement("button");P.id="x8FocoX";P.type="button";P.innerHTML='← Sair do foco <kbd>Esc</kbd>';P.onclick=function(e){if(e){e.stopPropagation();e.preventDefault()}liga(false);try{if(B&&!B.hidden)B.focus()}catch(x){}};D.body.appendChild(P)}
   var v=vis();if(B)B.hidden=!v;if(ativo()&&(!v||D.body.classList.contains("au-leitura")))liga(false);else if(B)B.setAttribute("aria-pressed",ativo())}
  setInterval(monta,1200);monta();
  D.addEventListener("keydown",function(e){
@@ -5186,7 +5207,7 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
 
 /* janelas (meta e lembrete) */
 .uxh-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,19,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
-.uxh-dlg{background:var(--uxs);color:var(--uxi);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 18px 48px rgba(15,26,38,.25);font:400 15px/1.5 var(--uxf)}
+.uxh-dlg{background:var(--uxs);color:var(--uxi);width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 18px 48px rgba(15,26,38,.25);font:400 15px/1.5 var(--uxf)}
 .uxh-dlg-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .uxh-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--uxl);background:var(--uxso);color:var(--uxi);font-size:22px!important;line-height:1}
 .uxh-livre{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
@@ -5472,6 +5493,8 @@ html.jge-lock,html.jge-lock body{overflow:hidden}
 .jge-seg button.on.jge-s-forte{background:var(--jgok);border-color:var(--jgok);color:#fff}
 .jge-seg button.on.jge-s-medio{background:var(--jga);border-color:var(--jga);color:var(--jgai)}
 .jge-seg button.on.jge-s-fraco{background:var(--jgwa);border-color:var(--jgwa);color:#fff}
+/* v249 (ag6) · tema escuro: verde e laranja claros pedem texto escuro (branco ficava com contraste ~2:1) */
+:root[data-theme="dark"] .jge-seg button.on.jge-s-forte,:root[data-theme="dark"] .jge-seg button.on.jge-s-fraco{color:var(--jgai)}
 
 /* questionário */
 .jge-prog{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--jgm);font-weight:600}
@@ -5637,6 +5660,8 @@ body:has(#jg5-ouv):has(#jg5-rvbar) .jgu-volta{bottom:calc(184px + env(safe-area-
 .jgu-eq{color:var(--muted)}
 .jgu-dif{background:#ffe48a;color:#1b2533;border-radius:3px;padding:0 2px}
 :root[data-theme=dark] .jgu-dif{background:#8a6d12;color:#fff}
+/* v249 (ag6) · tema escuro: marca de feito (branco sobre verde claro, ~2:1) */
+:root[data-theme=dark] .jgu-pas button.ok i,:root[data-theme=dark] .jgu-rot li.ok i{color:#0A0E13}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jgu-dif{background:#8a6d12;color:#fff}}
 .jgu-gmlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .jgu-gmlist button{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
@@ -5878,6 +5903,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   function viewVisivel() {
     if (D.body && D.body.classList.contains("au-leitura")) return "A";
     var un = D.getElementById("jgu-un"); if (un && !un.hidden) return "A"; // v247: Unidade de estudo aberta (ux-unidade) é leitura de aula
+    if (D.querySelector('.jg5-mod [data-jg5k], #jgeOv [data-jge="q-prox"]')) return "Q"; // v249 (ag7): questão aberta na janela do treino/desafio/simulado (ux-estudo) ou do Raio-X/"Já sei isso?" (ux-entrada)
     for (var i = 0; i < VIEWS.length; i++) {
       var el = D.getElementById("view" + VIEWS[i]);
       if (el && !el.hidden && !(el.closest && el.closest("[hidden]")) && el.style.display !== "none") return VIEWS[i];
@@ -5888,7 +5914,8 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     var b = D.getElementById("tToolC");
     if (!b || !b.classList.contains("run")) return false;
     var c = D.getElementById("tToolCt") || b;
-    return !/⏸/.test(c.textContent || "");
+    if (D.body && D.body.classList.contains("pomo-desc")) return false; // v249 (ag7): pausa do Pomodoro não é estudo
+    return !/⏸|descanso/i.test(c.textContent || "");
   }
   function ativo(now) {
     if (D.visibilityState && D.visibilityState !== "visible") return false;
@@ -6102,8 +6129,11 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     }, null);
     return { id: id, nome: nome };
   }
-  function seqInfo() {
-    var g = lsGet("jv_game"), s = g && obj(g.seq);
+  function seqInfo(gravado) {
+    // v249 (ag7): o motor confere a sequência ao abrir (dias sem estudo zeram ou gastam escudos) e só regrava o jv_game na
+    // próxima atividade. Mostra o estado vivo do motor (JG.estado), como o selo dele; "gravado" = último dia real de estudo.
+    var gv = gravado ? null : T(function () { return W.JG && typeof W.JG.estado === "function" ? W.JG.estado() : null; }, null);
+    var g = lsGet("jv_game"), s = (gv && obj(gv.seq)) || (g && obj(g.seq));
     return s ? { dias: +s.dias || 0, prot: +s.prot || 0, maior: +s.maior || 0, ult: dataDe(s.ult) } : { dias: 0, prot: 0, maior: 0, ult: null };
   }
   function ultimoEstudo() {
@@ -6111,7 +6141,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     function v(d) { if (d && d < hj && (!best || d > best)) best = d; }
     var q = lsGet("jv_q"), qd = (q && q._d) || {};
     Object.keys(qd).forEach(function (d) { if (Array.isArray(qd[d]) && +qd[d][0] > 0) v(d); });
-    v(seqInfo().ult);
+    v(seqInfo(true).ult);
     var ux = ler("jv_ux");
     Object.keys(obj(ux.d) || {}).forEach(function (d) { var t = diaTot(ux, d); if (t.L + t.Q >= 120) v(d); });
     return best;
@@ -6143,7 +6173,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     }
     if (e.Lc < e.meta.L) {
       var falta = Math.ceil(e.meta.L - e.Lc);
-      if (ce && !ce.fechado) return { k: "C", t: "Estudar " + ce.nome + " · " + ce.acao, s: faltam(falta) + " de leitura · matéria do seu ciclo", b: "Estudar " + ce.nome, dep: "Depois: questões de " + ce.nome };
+      if (ce && !ce.fechado && ce.tipo !== "questoes") return { k: "C", t: "Estudar " + ce.nome + " · " + ce.acao, s: faltam(falta) + " de leitura · matéria do seu ciclo", b: "Estudar " + ce.nome, dep: "Depois: questões de " + ce.nome };
       return { k: "L", t: lei && lei.nome ? "Continuar " + lei.nome : "Ler lei seca de onde parou", s: faltam(falta) + " de leitura · trecho curto, até 25 min", b: "Continuar leitura", dep: "Depois: questões do mesmo assunto" };
     }
     if (e.Qc < e.meta.Q) {
@@ -6692,7 +6722,8 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   }
   function abrirLembrete() {
     var ret = ler("jv_ret"), nt = obj(ret.nt) || {};
-    lemSel = { h: /^\d{2}:\d{2}$/.test(nt.h || "") ? nt.h : "19:00", dias: metaAtual().dias.slice() };
+    var mt = metaAtual(); // v249 (ag7): folga do motor vale só para aquela semana; o lembrete se repete toda semana
+    lemSel = { h: /^\d{2}:\d{2}$/.test(nt.h || "") ? nt.h : "19:00", dias: mt.motor ? [0, 1, 2, 3, 4, 5, 6] : mt.dias.slice() };
     abrirOv(htmlLembrete(), "uxhLemT");
   }
   function lerHora() { var i = D.getElementById("uxhLemH"); if (i && /^\d{2}:\d{2}$/.test(i.value)) lemSel.h = i.value; }
@@ -6712,7 +6743,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     T(function () {
       switch (a) {
         case "next": irPasso(b.getAttribute("data-k")); setTimeout(function () { render(true); }, 50); break;
-        case "meta": abrirMeta(); break;
+        case "meta": if (metaAtual().motor && irMeta()) break; abrirMeta(); break; // v249 (ag7): uma meta só (a do motor)
         case "meta-motor": if (!irMeta()) abrirMeta(); break;
         case "m-min": metaSel.min = +v; redesenhaMeta(); break;
         case "m-div": metaSel.div = v; redesenhaMeta(); break;
@@ -6772,7 +6803,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
       ["pointerdown", "keydown", "touchstart", "wheel", "scroll", "mousemove", "input"].forEach(function (t) { D.addEventListener(t, marcaInput, { capture: true, passive: true }); });
       D.addEventListener("click", onClick);
       D.addEventListener("input", onInput);
-      D.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov) fecharOv(); });
+      D.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov && !e.defaultPrevented && !D.querySelector(".bs-ov,.x8-ov:not([hidden])")) fecharOv(); }); // v249 (ag8): Esc da busca/ajuda não fecha a Minha meta
       D.addEventListener("visibilitychange", function () {
         if (D.visibilityState === "hidden") { tick(); commit(); atualizaBadge(); }
         else { ultTick = agora(); ultInput = agora(); render(true); }
@@ -7168,7 +7199,8 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     el.querySelector("h2").textContent = titulo;
     el.addEventListener("click", function (e) { if (e.target === el) fecharModal(); });
     D.body.appendChild(el); D.documentElement.classList.add("jg5-lock");
-    var kd = function (e) { try { if (e.key === "Escape") { e.stopPropagation(); fecharModal(); return; } if (RUN && MOD && e.target && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) teclaRun(e); } catch (x) { log(x); } };
+    var kd = function (e) { try { if (e.key === "Escape") { if (D.querySelector(".bs-ov,.x8-ov:not([hidden])")) return; e.stopPropagation(); fecharModal(); return; } // v249 (ag8)
+       if (RUN && MOD && e.target && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) teclaRun(e); } catch (x) { log(x); } };
     D.addEventListener("keydown", kd, true);
     MOD = { el: el, body: el.querySelector(".jg5-mb"), onClose: onClose, kd: kd, ret: D.activeElement };
     try { el.querySelector(".jg5-x").focus(); } catch (e) {}
@@ -7270,7 +7302,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   function certStat(v, c, ok) { if (c !== 1 && c !== 2) return; var d = hojeS(), a = v.c[d] = v.c[d] || [0, 0, 0, 0]; if (c === 1) { a[1]++; if (ok) a[0]++; } else { a[3]++; if (ok) a[2]++; } }
   function teclaRun(e) {
     if (!RUN) return; var k = e.key;
-    if (/^[1-5]$/.test(k)) { escolher(+k - 1); e.preventDefault(); return; }
+    if (/^[1-5]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { escolher(+k - 1); e.preventDefault(); return; } // v249 (ag8)
     if (/^[a-eA-E]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { escolher("abcde".indexOf(k.toLowerCase())); e.preventDefault(); return; }
     if (k === "Enter" && e.target && e.target.tagName !== "BUTTON") { var b = MOD.el.querySelector('[data-jg5a="qconf"]:not([disabled]),[data-jg5a="qprox"],[data-jg5a="qentrega"]'); if (b) { b.click(); e.preventDefault(); } }
     if (RUN.prova && k === "ArrowRight" && RUN.i < RUN.ids.length - 1) { RUN.i++; desenhaQ(); }
@@ -8698,7 +8730,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   function onKey(e) {
     if (!OV) return;
     T(function () {
-      if (e.key === "Escape") { e.stopPropagation(); fecharOv(); return; }
+      if (e.key === "Escape") { if (D.querySelector(".bs-ov,.x8-ov:not([hidden])")) return; e.stopPropagation(); fecharOv(); return; } // v249 (ag8)
       if (!RUN || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
       var k = String(e.key || "").toUpperCase(), i = "ABCDE".indexOf(k);
       if (i >= 0 && k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { var q = qPor(RUN.ids[RUN.i]); if (q && i < q.o.length) { e.preventDefault(); e.stopPropagation(); responde(i); } }
@@ -9117,11 +9149,13 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   /* ---------- janela da unidade ---------- */
   var UN = null; // {U, tela, quiz, ...}
   var PASSOS = [["a", "Aquecer"], ["p1", "Parte 1"], ["p2", "Parte 2"], ["l", "Lei seca"], ["j", "Julgados"], ["t", "Teste-se"]];
+  var UNVOLTA = null; // v249 (ag8): quem abriu a unidade (o foco volta para ele ao fechar)
   function el() { return D.getElementById("jgu-un"); }
   function trava(on) { try { D.documentElement.classList.toggle("jgu-lock", !!on); } catch (e) {} }
   function abrirJanela() {
     var e = el();
     if (!e) {
+      try { var a0 = D.activeElement; UNVOLTA = a0 && a0 !== D.body && !(a0.closest && a0.closest(".jgu-mod")) ? a0 : null; } catch (x) { UNVOLTA = null; }
       e = D.createElement("div"); e.id = "jgu-un"; e.className = "jgu-mod"; e.setAttribute("data-jgu", "1"); e.setAttribute("data-jg5", "1");
       e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-labelledby", "jgu-un-t");
       e.innerHTML = '<div class="jgu-mod-c"><div class="jgu-mh"><div class="jgu-mht"><div class="jgu-kick" id="jgu-un-k"></div><h2 id="jgu-un-t"></h2></div><button type="button" class="jgu-x" data-jgu="fechar" aria-label="Fechar a unidade">' + IC.x + '</button></div><nav class="jgu-pas" aria-label="Passos da unidade"></nav><div class="jgu-mb" tabindex="-1"></div></div>';
@@ -9130,7 +9164,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     e.hidden = false; trava(true); voltaBarra(false);
     return e;
   }
-  function fechar() { var e = el(); if (e) e.remove(); trava(false); voltaBarra(false); UN = null; agenda(); }
+  function fechar() { var e = el(); if (e) e.remove(); trava(false); voltaBarra(false); UN = null; agenda(); var v = UNVOLTA; UNVOLTA = null; try { if (v && v.focus && D.contains(v)) v.focus({ preventScroll: true }); } catch (x) {} }
   function minimizar() { var e = el(); if (e) e.hidden = true; trava(false); voltaBarra(true); }
   function restaurar() { if (!UN) return voltaBarra(false); var e = el(); if (e) { e.hidden = false; trava(true); } voltaBarra(false); }
   function voltaBarra(on) {
@@ -9699,6 +9733,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   }
   function tecla(e) {
     if (e.key !== "Escape") return;
+    if (D.querySelector(".bs-ov,.x8-ov:not([hidden])")) return; // v249 (ag8): busca/ajuda por cima: o Esc é delas
     if (gmEl()) { e.preventDefault(); return gmFechar(); }
     var u = el(); if (u && !u.hidden) { e.preventDefault(); fechar(); }
   }
@@ -10113,9 +10148,12 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   var onRv = safe(function () {
     var R = run(); if (!R || !Array.isArray(R.ids)) return;
     if (R.modo === "tre" || R.modo === "rv1") {
+      var pg = R.__jgPg || (R.__jgPg = {}); // v249 (ag7): cada questão deste treino rende 1 vez, mesmo se o dia virar no meio
       Object.keys(R.fb || {}).forEach(function (i) {
         var sel = R.r[i], id = R.ids[i]; if (sel == null || id == null) return;
+        if (pg[i]) return;
         var q = qPor(id); if (!q) return;
+        if (jogo()) pg[i] = 1;
         usoConta("q", id);
         creditaQ(id, +sel === +q.g);
       });
