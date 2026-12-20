@@ -71,7 +71,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="249";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="249";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="250";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="250";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2957,6 +2957,10 @@ html[data-theme=dark] .v3a-pr,html[data-theme=dark] .v3a-g,html[data-theme=dark]
 /* ===== fim v245 · camada visual ===== */
 /* v247 · botão Aparelhos (ao lado de Sair) com o texto inteiro */
 html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap;padding:5px 12px;font-size:12px;overflow:visible;grid-column:1/-1;justify-self:start;margin:6px 0 2px;color:var(--accent,#1F5FA8);background:var(--surface,#fff);border:1px solid var(--line,#D6E2EE);font-weight:600}html body .side .acct #acctAp:hover{border-color:#7DB2E8}
+/* v250 · celular: o botão redondo do Jota mostrava só o círculo; uma regra antiga (v209) escondia o ícone do robô */
+@media (max-width:699px){html body.mbnav .side .tabs #buBtn>svg.v3i{display:block!important;width:26px;height:26px;margin:auto;color:#fff}}
+/* v250 · celular: a linha da conta (nome, Aparelhos, Sair) cabe na tela; o cargo encolhe com reticências */
+@media (max-width:999px){html body .side .acct{min-width:0;max-width:100%;box-sizing:border-box}html body .side .acct .ac-tx{min-width:0;flex:1 1 auto;overflow:hidden}html body .side .acct #acctMail{flex:0 0 auto}html body .side .acct .ac-tx small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .side .acct #acctAp{margin:0;padding:4px 10px;flex:0 0 auto}html body .side .acct #acctOut{flex:0 0 auto}}
 
 </style>
 </head>
@@ -3693,7 +3697,7 @@ $("lLib").addEventListener("click",function(e){var c=e.target.closest("button[da
  $("lFold").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;st[b.dataset.f]=!st[b.dataset.f];ap()});ap()})();
 $("lSum").addEventListener("click",function(e){var a=e.target.closest("a[data-k]");if(a){e.preventDefault();lzIr(a.dataset.k)}});
 $("lCab").addEventListener("click",function(e){if(e.target.closest("#lBack")){LZ.lib=true;$("lq").value="";lzDesenha()}});
-function lzIr(id){var el=document.getElementById(id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800);return true}return false}
+function lzIr(id){var el=document.getElementById(id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});/* v250 · a página da lei ainda cresce enquanto rola (o artigo parava a ~500 px, ou nem rolava ao vir do Jota): confere e ajusta */[700,1500,2600].forEach(function(ms){setTimeout(function(){var e2=document.getElementById(id);if(!e2||!e2.offsetParent)return;var t=e2.getBoundingClientRect().top;if(t<-40||t>160)e2.scrollIntoView({block:"start"})},ms)});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800);return true}return false}
 function lzLigar(){var p=$("lPura");if(p)p.onchange=function(){LZ.pura=p.checked;lzDesenha()};var f=$("lFil");if(f)f.onchange=function(){LZ.fil=f.value;lzDesenha()};
  function fs(d){return function(){LZ.fs=Math.min(26,Math.max(14,LZ.fs+d));try{localStorage.setItem("lei_fs",String(LZ.fs))}catch(e){}lzDesenha()}}
  var a=$("lFm"),b=$("lFp");if(a)a.onclick=fs(-1);if(b)b.onclick=fs(1);
@@ -4653,7 +4657,7 @@ function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorag
  window.__jvSyncLogo=function(){clearTimeout(SBS.lt);SBS.lt=setTimeout(function(){try{sbTick()}catch(e){}},1500)};window.jvLogEnvia=jvLogEnvia}
 sbInit();
 /* ---- ponte para a aba Teoria (busca única, links cruzados) ---- */
-window.__showTab=showTab;window.JVX={db:function(){return db},laws:function(){return LZ.laws||[]},
+/* v250 · abas que o core não desenha (Aulas, Hoje, Flashcards…) vão pelo botão da aba; antes o "Abrir a aula completa" do Jota caía na Jurisprudência */window.__showTab=function(t){if(typeof t==="string"&&!/^[JLTQ]$/.test(t)&&!(window.jvOff&&window.jvOff("abre-certo"))){var b=document.getElementById("tab"+t);if(b){if(window.__jvTabDentro)return;window.__jvTabDentro=1;try{b.click()}finally{window.__jvTabDentro=0}return}}return showTab.apply(this,arguments)};window.JVX={db:function(){return db},laws:function(){return LZ.laws||[]},
  goJ:function(q){showTab("J");["fTrib","fTipo","fRamo","fTopico","fStatus"].forEach(function(i){var e=$(i);if(e)e.value=""});$("q").value=q;render();try{window.scrollTo(0,0)}catch(e){}},
  goL:function(id,art){LZ.cur=id;LZ.lib=false;LZ.fil="todos";var go=function(){var q=$("lq");if(q)q.value="";lzDesenha();if(art)setTimeout(function(){if(!lzIr(art))lzStatus&&lzStatus("Artigo não encontrado nesta lei.")},200)};showTab("L");if(LZ.laws)go();else setTimeout(go,600)}};
 
@@ -5056,6 +5060,17 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
   if(e.key==="Escape"&&ativo()&&!e.defaultPrevented&&!D.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')){liga(false);return}
   if(e.altKey&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.code==="KeyF"){var t=e.target,n=t&&t.tagName?t.tagName.toLowerCase():"";if(n==="input"||n==="textarea"||n==="select"||(t&&t.isContentEditable))return;e.preventDefault();window.__x8Foco()}
  })})();</script>
+<script>/* v250 · o "Hoje" do motor salva o XP a cada 6 s mesmo sem mudança, e cada salvamento lê e grava no servidor (2 pedidos). Só deixa passar quando o estado do XP mudou de verdade: ~20 pedidos por minuto viram quase nenhum, sem perder nada */
+(function(){if(window.jvOff&&window.jvOff("jg-salva"))return;
+ setInterval(function(){var J=window.JG;if(!J||typeof J.salva!=="function"||typeof J.estado!=="function"||J.salva.__v250)return;
+  var o=J.salva,ult=null;var f=function(){var s=null;try{s=JSON.stringify(J.estado(),function(k,v){return k==="t"?undefined:v})}catch(e){}if(s!==null&&s===ult)return;ult=s;return o.apply(this,arguments)};f.__v250=1;J.salva=f},1500)})();</script>
+<script>/* v250 · "Abrir o resumo" (Jota, Hoje, unidade, busca) abria o último resumo lido, e não o pedido: o motor de Resumos, ao abrir a aba pela 1ª vez, retoma o último aberto. Marca o pedido como "último aberto" antes, e o motor abre o certo */
+(function(){if(window.jvOff&&window.jvOff("abre-certo"))return;var D=document;
+ function marca(id){if(id)try{localStorage.setItem("jv_t_open",String(id))}catch(e){}}
+ D.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest("[data-bt]");if(b){var p=String(b.getAttribute("data-bt")||"").split("|");if(p.length>1&&p[1])marca(p[1]);return}var j=t.closest('[data-jx="resumo"][data-a]');if(j)marca(j.getAttribute("data-a"))},true);
+ function emb(o,k){var f=o&&o[k];if(typeof f!=="function"||f.__v250)return;var g=function(m,id){marca(id);return f.apply(this,arguments)};g.__v250=1;o[k]=g}
+ function liga(){emb(window.TEO,"abre");emb(window,"tAbre")}
+ liga();setInterval(liga,1500)})();</script>
 <script>/* v243 · com o cronômetro correndo: o tempo aparece no título da aba e a tela do celular/PC não apaga */
 (function(){
  var T0=null,wl=null,last="",ultV="",ultT=0;
