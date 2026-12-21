@@ -73,7 +73,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="258";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="258";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="259";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="259";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2985,6 +2985,37 @@ body .hl.hc-c:not(.hu){background:#C4EFEC!important;border-bottom:2px solid #128
 /* v258 · do tablet em diante (1000 px ou mais) a barra de cima (busca, cronômetro, tema) é fixa e tem 84 px de altura.
    Rota e Flashcards começavam a 30 px e 0 px do topo e ficavam cortados por ela: agora começam abaixo, como as outras abas. */
 @media (min-width:1000px){html body #viewR,html body #viewF{padding-top:92px!important}}
+
+/* v259 · aba Questões, escolha do Victor: no topo, abas sublinhadas (A); na questão aberta, barra cinza com cores (C). */
+:root{--jq-sel:#1F5FA8;--jq-bar:#F1F4F8;--jq-barb:#E2E8F0;--jq-ok:#E7F6EC;--jq-okt:#1E7A43;--jq-dv:#FFF4DB;--jq-dvt:#9A6400}
+:root[data-theme="dark"]{--jq-sel:#7DB2E8;--jq-bar:#17212D;--jq-barb:#263445;--jq-ok:rgba(60,170,100,.18);--jq-okt:#6FD39A;--jq-dv:rgba(230,170,30,.18);--jq-dvt:#F2C35B}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--jq-sel:#7DB2E8;--jq-bar:#17212D;--jq-barb:#263445;--jq-ok:rgba(60,170,100,.18);--jq-okt:#6FD39A;--jq-dv:rgba(230,170,30,.18);--jq-dvt:#F2C35B}}
+/* topo: Resolver, Simulado, Caderno de erros… como abas sublinhadas, sem ícones */
+#viewQ #qSub button svg,#viewQ #qSub button i{display:none!important}
+#viewQ #qSub{gap:22px!important;border-bottom:1px solid var(--line)}
+#viewQ #qSub button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 2px!important;font:600 15px Inter,system-ui,sans-serif!important;color:var(--muted)!important;border-bottom:3px solid transparent!important;margin-bottom:-1px}
+#viewQ #qSub button:hover{color:var(--ink)!important}
+#viewQ #qSub button.on{color:var(--ink)!important;border-bottom-color:var(--jq-sel)!important}
+#viewQ #qSub .q-chip{background:none!important;border:0!important;color:var(--muted)!important;font-weight:500}
+#viewQ .v3q-ch{background:none!important;border:0!important;border-radius:0!important;padding:6px 2px!important;margin-right:14px;color:var(--muted)!important;font-weight:600}
+#viewQ .v3q-ch.on{color:var(--jq-sel)!important;box-shadow:inset 0 -2px 0 var(--jq-sel)}
+#viewQ .qtabs{background:none!important;border-bottom:1px solid var(--line);border-radius:0!important}
+#viewQ .qtabs button{background:none!important;border-radius:0!important;color:var(--muted)!important;font-weight:600!important;border-bottom:3px solid transparent!important}
+#viewQ .qtabs button.on,#viewQ .qtabs button[aria-selected="true"]{color:var(--ink)!important;border-bottom-color:var(--jq-sel)!important}
+#viewQ .q-go{border-radius:8px!important}
+/* questão aberta: barra cinza; Tenho certeza em verde e Na dúvida em amarelo */
+#viewQ .q-tools{gap:4px!important;background:var(--jq-bar);border:1px solid var(--jq-barb);border-radius:14px;padding:6px!important;width:max-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+#viewQ .q-tools button{border:0!important;background:transparent!important;border-radius:10px!important;box-shadow:none!important;color:var(--ink)!important;font-weight:600!important;padding:8px 12px!important}
+#viewQ .q-tools button:hover:not(:disabled){background:var(--surface)!important}
+#viewQ .q-tools #qConf{background:#1F5FA8!important;color:#fff!important;padding:8px 24px!important;box-shadow:0 2px 6px rgba(31,95,168,.35)!important}
+#viewQ .q-tools .q-arr{color:var(--jq-sel)!important}
+.jg5-cert button{border-radius:10px!important;border:1.5px solid transparent!important;font-weight:700!important}
+.jg5-cert button:nth-of-type(1){background:var(--jq-ok)!important;color:var(--jq-okt)!important}
+.jg5-cert button:nth-of-type(1)::before{content:"✓ "}
+.jg5-cert button:nth-of-type(2){background:var(--jq-dv)!important;color:var(--jq-dvt)!important}
+.jg5-cert button:nth-of-type(2)::before{content:"? "}
+.jg5-cert button:nth-of-type(1).on{background:#1E7A43!important;color:#fff!important}
+.jg5-cert button:nth-of-type(2).on{background:#9A6400!important;color:#fff!important}
 
 </style>
 </head>
