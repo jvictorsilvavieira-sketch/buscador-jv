@@ -75,7 +75,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="262";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="262";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="263";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="263";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11441,14 +11441,14 @@ function achaSumula(p){var l=db();for(var i=0;i<l.length;i++){var j=l[i];if(Stri
 function normasPedidas(q){var n=norm(q).replace(/\s+/g," "),m=n.match(/\b(ec|emenda constitucional|emendas constitucionais|lei|leis)\s*(?:n[o.]*\s*)?((?:\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)(?:\s*(?:,|e)\s*(?:n[o.]*\s*)?\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)+)/);if(!m)return null;var tipo=/^e/.test(m[1])?"EC":"Lei";var nums=m[2].split(/\s*(?:,|\be\b)\s*/).map(function(x){return x.replace(/n[o.]*\s*/,"").trim()}).filter(Boolean);return nums.length>1?{tipo:tipo,nums:nums}:null}
 function trata(msg){if(!msg||msg.getAttribute("data-jgj"))return;msg.setAttribute("data-jgj","1");var bb=msg.querySelector(".bu-bb");if(!bb)return;var u=msg.previousElementSibling;while(u&&!(u.classList.contains("bu-m")&&u.classList.contains("u")))u=u.previousElementSibling;if(!u)return;var q=u.textContent||"";var resp=norm(bb.textContent||"");
  try{var p=sumulaPedida(q);if(p){var j=achaSumula(p),box=D.createElement("div");box.className="bu-dir jg-dir";
-  if(j&&resp.indexOf(norm(String(j.tese||"").slice(0,60)))<0){box.innerHTML='<div class="bu-dk">Resposta direta · '+esc(j.tribunal)+' · '+esc(j.numero)+'</div><div class="bu-dt">'+esc(j.tese)+'</div><small class="bu-ds">Fonte: jurisprudência da plataforma.</small>';bb.insertBefore(box,bb.firstChild)}
+  var pri=bb.firstElementChild,ja=pri&&norm(pri.textContent||"").indexOf(norm(String(j&&j.tese||"").slice(0,60)))>=0;if(j&&!ja){box.innerHTML='<div class="bu-dk">Resposta direta · '+esc(j.tribunal)+' · '+esc(j.numero)+'</div><div class="bu-dt">'+esc(j.tese)+'</div><small class="bu-ds">Fonte: jurisprudência da plataforma.</small>';bb.insertBefore(box,bb.firstChild)}
   else if(!j){box.innerHTML='<div class="bu-dt">Não achei a '+esc(p.nome)+' na base da plataforma. Abaixo vêm os resultados mais próximos.</div>';bb.insertBefore(box,bb.firstChild)}}}catch(e){}
  try{var ns=normasPedidas(q);if(ns){ns.nums.forEach(function(num){var base=num.replace(/\/.*/,""),rx=new RegExp("(^|[^0-9.])"+base.replace(/\./g,"\\.?")+"(?![0-9])");if(rx.test(resp))return;var html="",nv=null;try{nv=W.JVNORMA_ACHA&&W.JVNORMA_ACHA(ns.tipo+" "+num)}catch(e){}if(nv&&W.JVNORMA_HTML){try{html=W.JVNORMA_HTML(nv)}catch(e){html=""}}
   var d=D.createElement("div");d.className="jg-norma2";d.innerHTML='<p><b>E sobre a '+esc(ns.tipo+" "+num)+':</b></p>'+(html||'<p>Não achei a '+esc(ns.tipo+" "+num)+' na base da plataforma. Confira o número.</p>');bb.appendChild(d)})}}catch(e){}}
 function varreJota(){[].forEach.call(D.querySelectorAll("#buMsgs .bu-m.j:not([data-jgj])"),trata)}
 
 /* 3 · Questões: explica as contagens dos filtros e o resultado vazio */
-function notaFiltros(){var l=D.querySelector("#qMain .q-left");if(!l||l.querySelector(".jg-fnota"))return;var p=D.createElement("p");p.className="jg-fnota";p.textContent="O número ao lado de cada filtro conta as questões daquele filtro sozinho. Com vários filtros juntos, vale o total de “questões encontradas”.";p.style.cssText="font-size:12.5px;color:var(--muted,#667);margin:10px 2px 0;line-height:1.4";l.appendChild(p)}
+function notaFiltros(){var l=D.querySelector("#qMain .q-left");if(!l||l.querySelector(".jg-fnota"))return;var p=D.createElement("p");p.className="jg-fnota";p.textContent="O número ao lado de cada matéria é o total dela no seu cargo. Com filtros, vale o total de “questões encontradas”.";p.style.cssText="font-size:12.5px;color:var(--muted,#667);margin:10px 2px 0;line-height:1.4";l.appendChild(p)}
 function vazio(){var c=D.getElementById("qCnt");if(!c)return;var t=(c.textContent||"").trim();if(/^(0 questões encontradas|Nenhuma questão encontrada)$/.test(t)&&!c.getAttribute("data-jgz")){c.setAttribute("data-jgz","1");c.textContent="Nenhuma questão com esses filtros juntos. Tire um filtro para ver mais."}else if(c.getAttribute("data-jgz")&&!/^Nenhuma questão com esses/.test(t))c.removeAttribute("data-jgz")}
 
 
@@ -11462,6 +11462,52 @@ function alinhaQ(){var m=metQ();if(!m)return;[].forEach.call(D.querySelectorAll(
 
 var tm=0;function roda(){tm=0;try{limpaChips(D)}catch(e){}try{varreJota()}catch(e){}try{notaFiltros();vazio()}catch(e){}try{alinhaQ()}catch(e){}}
 function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,150)}).observe(D.body,{childList:true,subtree:true})}catch(e){}}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+})();
+
+}</script>
+<script>/* v263 · ux-auditoria3.js */if(!(window.jvOff&&window.jvOff("auditoria3"))){
+/* v263 · auditoria (3): filtros de Questões contam com os outros filtros, Limpar limpa tudo, alternativa riscada não marca, Encerrar sem resposta avisa, plano não fica "Carregando…", rótulos claros. Por cima do motor; se algo não bater, não faz nada. */
+(function(){
+var W=window,D=document;
+function num(t){var m=String(t||"").match(/\((\d+)\)\s*$/);return m?+m[1]:null}
+function troca(o,n){var t=o.textContent,nt=/\(\d+\)\s*$/.test(t)?t.replace(/\(\d+\)\s*$/,"("+n+")"):t;if(nt!==t)o.textContent=nt}
+
+/* 1 · Contagens dos filtros respeitando os outros filtros marcados */
+function filtros(){var box=D.querySelector("#qMain .qf2");if(!box||!Array.isArray(W.QB))return;var S={};["m","tp","bn","an"].forEach(function(k){S[k]=box.querySelector('select[data-f="'+k+'"]')});if(!S.m||!S.tp||!S.bn||!S.an)return;
+ var f={m:S.m.value,tp:S.tp.value,bn:S.bn.value,an:S.an.value},sig=[f.m,f.tp,f.bn,f.an,W.QB.length,S.tp.options.length,S.bn.options.length,S.an.options.length].join("|");if(box.getAttribute("data-jgsig")===sig)return;
+ var so=false;try{so=!!(W.QBK&&W.QBK.soBanco&&W.QBK.soBanco())}catch(e){}
+ var ms={};[].forEach.call(S.m.options,function(o){if(o.value)ms[o.value]=1});
+ var V=W.QB.filter(function(q){return q&&(!so||q._db)&&ms[q.m]});
+ /* confere com o motor: total de cada matéria tem que bater; se não bater, não mexe */
+ var cm={};V.forEach(function(q){cm[q.m]=(cm[q.m]||0)+1});var ok=true;[].forEach.call(S.m.options,function(o){if(!o.value)return;var n=num(o.textContent);if(n!=null&&n!==(cm[o.value]||0))ok=false});if(!ok){box.setAttribute("data-jgsig",sig);return}
+ function passa(q,sem){return(!f.m||sem==="m"||q.m===f.m)&&(!f.tp||sem==="tp"||sem==="m"||q.t===f.tp)&&(!f.bn||sem==="bn"||q.b===f.bn)&&(!f.an||sem==="an"||String(q.y)===String(f.an))}
+ function conta(sem,campo){var c={};V.forEach(function(q){if(passa(q,sem)){var k=String(q[campo]);c[k]=(c[k]||0)+1}});return c}
+ var cT=conta("tp","t"),cB=conta("bn","b"),cA=conta("an","y"),cM=conta("m","m");
+ [[S.tp,cT],[S.bn,cB],[S.an,cA],[S.m,cM]].forEach(function(p){[].forEach.call(p[0].options,function(o){if(o.value)troca(o,p[1][o.value]||0)})});
+ box.setAttribute("data-jgsig",sig);
+ if(!box.querySelector(".jg-fnota2")){var n=D.createElement("p");n.className="jg-fnota2";n.textContent="O número de cada opção já considera os outros filtros escolhidos.";n.style.cssText="font-size:12.5px;color:var(--muted,#667);margin:8px 2px 0";box.appendChild(n)}}
+
+/* 2 · Limpar também tira a matéria */
+D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('#qMain [data-act="limpar"]');if(!b)return;setTimeout(function(){var s=D.querySelector('#qMain select[data-f="m"]');if(s&&s.value){s.value="";try{s.dispatchEvent(new Event("change",{bubbles:true}))}catch(x){}}},0)},false);
+
+/* 3 · Alternativa riscada não pode ser marcada */
+D.addEventListener("click",function(e){var o=e.target.closest&&e.target.closest(".q-op.cx");if(!o||e.target.closest(".cut"))return;e.preventDefault();e.stopPropagation();aviso("Esta alternativa está riscada. Toque na tesoura para desfazer o risco.")},true);
+
+/* 4 · Encerrar sem nenhuma resposta: avisa em vez de não fazer nada */
+D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('#qMain [data-act="fimq"]');if(!b)return;setTimeout(function(){if(D.body.contains(b))aviso("Você ainda não respondeu nenhuma questão nesta sessão. Responda pelo menos uma para ver o resumo.")},350)},false);
+function aviso(t){try{if(W.JG&&W.JG.toast){W.JG.toast(t);return}}catch(e){}var d=D.createElement("div");d.className="gx-toast gx-t2 on";d.setAttribute("role","status");d.textContent=t;D.body.appendChild(d);setTimeout(function(){d.remove()},3200)}
+
+/* 5 · Configurações: o plano não fica em "Carregando…" para sempre */
+var pfT=0;function plano(){var c=D.getElementById("pfCfg");if(!c||c.hidden){pfT=0;return}[].forEach.call(c.querySelectorAll(".pf-bd + small"),function(s){if(/Carregando/.test(s.textContent||"")){if(!pfT)pfT=Date.now();else if(Date.now()-pfT>6000)s.textContent="Acesso ativo"}})}
+
+/* 6 · Rótulos que diziam uma coisa e mediam outra */
+function rotulos(){var r=D.getElementById("rotaN");if(r)[].forEach.call(r.querySelectorAll("*"),function(e){if(e.children.length)return;var t=e.textContent;if(/artigos da lei seca lidos/.test(t))e.textContent=t.replace("artigos da lei seca lidos","artigos do edital lidos")});
+ [].forEach.call(D.querySelectorAll(".fl-dia .fl-kk"),function(e){if(/^REVISÃO DO DIA$/.test(e.textContent.trim()))e.textContent="META DE CARTÕES DO DIA"});
+ [].forEach.call(D.querySelectorAll(".fl-dia small"),function(e){if(e.children.length)return;var t=e.textContent;if(/cartão\(ões\)/.test(t))e.textContent=t.replace(/(\d+) cartão\(ões\) esperando revisão/,function(m,n){return n==="1"?"1 cartão esperando revisão":n+" cartões esperando revisão"})})}
+
+var tm=0;function roda(){tm=0;try{filtros()}catch(e){}try{plano()}catch(e){}try{rotulos()}catch(e){}}
+function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,150)}).observe(D.body,{childList:true,subtree:true})}catch(e){}setInterval(plano,2000)}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
 
