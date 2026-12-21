@@ -75,7 +75,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="263";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="263";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="264";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="264";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11439,13 +11439,13 @@ function sumulaPedida(q){var n=norm(q),m=n.match(/sumula\s+vinculante\s*(?:n[o.]
  m=n.match(/sumula\s*(?:n[o.]*\s*)?(\d{1,3})\s*(?:do\s+|da\s+)?(stj|stf)\b/)||n.match(/sumula\s+(?:do\s+|da\s+)?(stj|stf)\s*(?:n[o.]*\s*)?(\d{1,3})\b/);if(m){var num=/\d/.test(m[1])?m[1]:m[2],tr=(/\d/.test(m[1])?m[2]:m[1]).toUpperCase();return{t:tr,nome:"Súmula "+num+" do "+tr,rx:new RegExp("^sumula (n[o.]*\\s*)?"+num+"$")}}return null}
 function achaSumula(p){var l=db();for(var i=0;i<l.length;i++){var j=l[i];if(String(j.tribunal||"").toUpperCase()===p.t&&p.rx.test(norm(j.numero||"").trim()))return j}return null}
 function normasPedidas(q){var n=norm(q).replace(/\s+/g," "),m=n.match(/\b(ec|emenda constitucional|emendas constitucionais|lei|leis)\s*(?:n[o.]*\s*)?((?:\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)(?:\s*(?:,|e)\s*(?:n[o.]*\s*)?\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)+)/);if(!m)return null;var tipo=/^e/.test(m[1])?"EC":"Lei";var nums=m[2].split(/\s*(?:,|\be\b)\s*/).map(function(x){return x.replace(/n[o.]*\s*/,"").trim()}).filter(Boolean);return nums.length>1?{tipo:tipo,nums:nums}:null}
-function trata(msg){if(!msg||msg.getAttribute("data-jgj"))return;msg.setAttribute("data-jgj","1");var bb=msg.querySelector(".bu-bb");if(!bb)return;var u=msg.previousElementSibling;while(u&&!(u.classList.contains("bu-m")&&u.classList.contains("u")))u=u.previousElementSibling;if(!u)return;var q=u.textContent||"";var resp=norm(bb.textContent||"");
- try{var p=sumulaPedida(q);if(p){var j=achaSumula(p),box=D.createElement("div");box.className="bu-dir jg-dir";
+function trata(msg){if(!msg)return;var bb=msg.querySelector(".bu-bb");if(!bb||!(bb.textContent||"").trim())return;var u=msg.previousElementSibling;while(u&&!(u.classList.contains("bu-m")&&u.classList.contains("u")))u=u.previousElementSibling;if(!u)return;var q=u.textContent||"";var resp=norm(bb.textContent||"");
+ try{var p=sumulaPedida(q);if(p&&!bb.querySelector(".jg-dir")){var j=achaSumula(p),box=D.createElement("div");box.className="bu-dir jg-dir";
   var pri=bb.firstElementChild,ja=pri&&norm(pri.textContent||"").indexOf(norm(String(j&&j.tese||"").slice(0,60)))>=0;if(j&&!ja){box.innerHTML='<div class="bu-dk">Resposta direta · '+esc(j.tribunal)+' · '+esc(j.numero)+'</div><div class="bu-dt">'+esc(j.tese)+'</div><small class="bu-ds">Fonte: jurisprudência da plataforma.</small>';bb.insertBefore(box,bb.firstChild)}
   else if(!j){box.innerHTML='<div class="bu-dt">Não achei a '+esc(p.nome)+' na base da plataforma. Abaixo vêm os resultados mais próximos.</div>';bb.insertBefore(box,bb.firstChild)}}}catch(e){}
- try{var ns=normasPedidas(q);if(ns){ns.nums.forEach(function(num){var base=num.replace(/\/.*/,""),rx=new RegExp("(^|[^0-9.])"+base.replace(/\./g,"\\.?")+"(?![0-9])");if(rx.test(resp))return;var html="",nv=null;try{nv=W.JVNORMA_ACHA&&W.JVNORMA_ACHA(ns.tipo+" "+num)}catch(e){}if(nv&&W.JVNORMA_HTML){try{html=W.JVNORMA_HTML(nv)}catch(e){html=""}}
-  var d=D.createElement("div");d.className="jg-norma2";d.innerHTML='<p><b>E sobre a '+esc(ns.tipo+" "+num)+':</b></p>'+(html||'<p>Não achei a '+esc(ns.tipo+" "+num)+' na base da plataforma. Confira o número.</p>');bb.appendChild(d)})}}catch(e){}}
-function varreJota(){[].forEach.call(D.querySelectorAll("#buMsgs .bu-m.j:not([data-jgj])"),trata)}
+ try{var ns=normasPedidas(q);if(ns){ns.nums.forEach(function(num){var base=num.replace(/\/.*/,""),rx=new RegExp("(^|[^0-9.])"+base.replace(/\./g,"\\.?")+"(?![0-9])");if(rx.test(resp))return;if(bb.querySelector('.jg-norma2[data-n="'+base+'"]'))return;var html="",nv=null;try{nv=W.JVNORMA_ACHA&&W.JVNORMA_ACHA(ns.tipo+" "+num)}catch(e){}if(nv&&W.JVNORMA_HTML){try{html=W.JVNORMA_HTML(nv)}catch(e){html=""}}
+  var d=D.createElement("div");d.className="jg-norma2";d.setAttribute("data-n",base);d.innerHTML='<p><b>E sobre a '+esc(ns.tipo+" "+num)+':</b></p>'+(html||'<p>Não achei a '+esc(ns.tipo+" "+num)+' na base da plataforma. Confira o número.</p>');bb.appendChild(d)})}}catch(e){}}
+function varreJota(){[].forEach.call(D.querySelectorAll("#buMsgs .bu-m.j"),trata)}
 
 /* 3 · Questões: explica as contagens dos filtros e o resultado vazio */
 function notaFiltros(){var l=D.querySelector("#qMain .q-left");if(!l||l.querySelector(".jg-fnota"))return;var p=D.createElement("p");p.className="jg-fnota";p.textContent="O número ao lado de cada matéria é o total dela no seu cargo. Com filtros, vale o total de “questões encontradas”.";p.style.cssText="font-size:12.5px;color:var(--muted,#667);margin:10px 2px 0;line-height:1.4";l.appendChild(p)}
@@ -11508,6 +11508,33 @@ function rotulos(){var r=D.getElementById("rotaN");if(r)[].forEach.call(r.queryS
 
 var tm=0;function roda(){tm=0;try{filtros()}catch(e){}try{plano()}catch(e){}try{rotulos()}catch(e){}}
 function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,150)}).observe(D.body,{childList:true,subtree:true})}catch(e){}setInterval(plano,2000)}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+})();
+
+}</script>
+<script>/* v264 · ux-auditoria4.js */if(!(window.jvOff&&window.jvOff("auditoria4"))){
+/* v264 · auditoria (4): busca geral sem resultado explica e oferece o Jota; trechos sem código cru; resumos sem prometer "5 min". Por cima do motor; se a tela for outra, não faz nada. */
+(function(){
+var W=window,D=document;
+function limpa(t){return String(t||"").replace(/<\/?[a-z][^>]*>/gi," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/\*\*/g,"").replace(/\s{2,}/g," ").trim()}
+
+/* 1 · Busca geral (Ctrl+K) */
+function busca(){var box=D.getElementById("bsK"),inp=D.getElementById("bsI");if(!box||!inp)return;var u=box.querySelector("ul");if(!u)return;var q=(inp.value||"").trim();
+ [].forEach.call(u.querySelectorAll("li:not(.jg-vazio) small"),function(s){var t=s.textContent,n=limpa(t);if(n!==t)s.textContent=n});
+ var vz=u.querySelector(".jg-vazio"),tem=u.querySelector("li:not(.jg-vazio)");
+ if(!q||tem){if(vz)vz.remove();return}
+ if(vz&&vz.getAttribute("data-q")===q)return;if(vz)vz.remove();
+ var li=D.createElement("li");li.className="jg-vazio";li.setAttribute("data-q",q);li.setAttribute("role","status");li.style.cssText="padding:12px 14px;color:var(--muted,#667);font-size:14px;line-height:1.45;list-style:none";
+ var p=D.createElement("div");p.textContent="Nada encontrado para “"+q+"”. Tente outra palavra ou o número do artigo.";li.appendChild(p);
+ if(W.JOTA){var b=D.createElement("button");b.type="button";b.className="jg-bsjota";b.textContent="Perguntar ao Jota";b.style.cssText="margin-top:8px";b.onclick=function(){try{var bk=D.getElementById("bsK");if(bk)bk.remove()}catch(e){}try{W.JOTA();setTimeout(function(){var i=D.getElementById("buQ"),f=D.getElementById("buF");if(i&&f){i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}},300)}catch(e){}};li.appendChild(b)}
+ u.appendChild(li)}
+
+/* 2 · Resumos: o tempo real varia; não promete "5 min" */
+function resumos(n){if(!n)return;if(n.nodeType===3){if(n.nodeValue&&n.nodeValue.indexOf("Resumo de 5 min")>=0)n.nodeValue=n.nodeValue.replace(/Resumo de 5 min/g,"Resumo rápido");return}if(n.nodeType!==1)return;var w=D.createTreeWalker(n,4),t;while((t=w.nextNode())){var v=t.nodeValue;if(v&&v.indexOf("Resumo de 5 min")>=0)t.nodeValue=v.replace(/Resumo de 5 min/g,"Resumo rápido")}}
+
+var tm=0,pend=[];function roda(){tm=0;var l=pend;pend=[];try{busca()}catch(e){}l.forEach(function(n){try{resumos(n)}catch(e){}})}
+function iniciar(){resumos(D.body);try{new MutationObserver(function(ms){ms.forEach(function(m){for(var k=0;k<m.addedNodes.length;k++)pend.push(m.addedNodes[k])});if(!tm)tm=setTimeout(roda,60)}).observe(D.body,{childList:true,subtree:true})}catch(e){}
+ D.addEventListener("input",function(e){if(e.target&&e.target.id==="bsI")setTimeout(busca,0)},true)}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
 
