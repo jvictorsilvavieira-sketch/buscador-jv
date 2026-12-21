@@ -73,7 +73,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="254";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="254";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="255";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="255";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2964,6 +2964,24 @@ html body .side .acct #acctAp{width:auto!important;min-width:0!important;flex:0 
 /* v250 · celular: a linha da conta (nome, Aparelhos, Sair) cabe na tela; o cargo encolhe com reticências */
 @media (max-width:999px){html body .side .acct{min-width:0;max-width:100%;box-sizing:border-box}html body .side .acct .ac-tx{min-width:0;flex:1 1 auto;overflow:hidden}html body .side .acct #acctMail{flex:0 0 auto}html body .side .acct .ac-tx small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .side .acct #acctAp{margin:0;padding:4px 10px;flex:0 0 auto}html body .side .acct #acctOut{flex:0 0 auto}}
 
+/* v255 · marca-texto com 9 cores: as 3 novas (amarelo, rosa, turquesa) no mesmo padrão das outras (fundo claro + linha embaixo);
+   verde e laranja já tinham estilo e agora aparecem na paleta. As bolinhas da paleta são da cor cheia, como as 4 antigas. Tema escuro: fundo translúcido, texto claro. */
+.hc-y{background:#FFF1A0}.hc-k{background:#F7CDEB}.hc-c{background:#C4EFEC}
+#hldock .sw.hc-v,#hlbar .sw.hc-v,.sw.hc-v{background:#2E9A57}#hldock .sw.hc-l,#hlbar .sw.hc-l,.sw.hc-l{background:#E07A1F}#hldock .sw.hc-y,#hlbar .sw.hc-y,.sw.hc-y{background:#E6C200}#hldock .sw.hc-k,#hlbar .sw.hc-k,.sw.hc-k{background:#D6409A}#hldock .sw.hc-c,#hlbar .sw.hc-c,.sw.hc-c{background:#14A89D}
+body .hl.hc-y:not(.hu){background:#FFF1A0!important;border-bottom:2px solid #B89400}
+body .hl.hc-k:not(.hu){background:#F7CDEB!important;border-bottom:2px solid #C2307E}
+body .hl.hc-c:not(.hu){background:#C4EFEC!important;border-bottom:2px solid #128C84}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) body .hl.hc-y:not(.hu){background:rgba(230,207,58,.32)!important;border-bottom-color:#E6CF3A}
+ :root:not([data-theme="light"]) body .hl.hc-k:not(.hu){background:rgba(228,106,174,.34)!important;border-bottom-color:#F07FC0}
+ :root:not([data-theme="light"]) body .hl.hc-c:not(.hu){background:rgba(54,194,182,.32)!important;border-bottom-color:#44D3C6}}
+:root[data-theme="dark"] body .hl.hc-y:not(.hu){background:rgba(230,207,58,.32)!important;border-bottom-color:#E6CF3A}
+:root[data-theme="dark"] body .hl.hc-k:not(.hu){background:rgba(228,106,174,.34)!important;border-bottom-color:#F07FC0}
+:root[data-theme="dark"] body .hl.hc-c:not(.hu){background:rgba(54,194,182,.32)!important;border-bottom-color:#44D3C6}
+/* com 9 cores a paleta quebra linha em tela estreita, em vez de sair da tela */
+#hlbar{flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box}
+@media (max-width:640px){#hlbar{border-radius:18px;justify-content:center}#hldock.on .hlsw{flex-wrap:wrap;max-width:calc(100vw - 92px);border-radius:18px;justify-content:flex-end;box-sizing:border-box}}
+
 </style>
 </head>
 <script>/* v221 · dono dos dados: se a sessão é de outra conta, apaga o que sobrou da anterior ANTES de qualquer módulo ler */(function(){try{var L=localStorage,S=JSON.parse(L.getItem("sb_session")||"null"),u=S&&S.uid;if(!u)return;var own=L.getItem("sb_data_uid"),lu=null;try{lu=JSON.parse(L.getItem("sb_last_uid"))}catch(e){}
@@ -4081,7 +4099,8 @@ $("list").addEventListener("click",function(e){var a=e.target.closest("a.vinc");
  function go(){LZ.cur=a.dataset.l;LZ.lib=false;LZ.fil="todos";var q=$("lq");if(q)q.value="";lzDesenha();var ok=lzIr(a.dataset.a);setTimeout(function(){var ar=document.getElementById(a.dataset.a);if(!ok||!ar)return;var b=[].slice.call(ar.querySelectorAll("button.jbtn")).filter(function(x){return x.dataset.jk.split(",").indexOf(a.dataset.d)>=0})[0]||ar.querySelector("button[data-m=j]");if(b&&!b.classList.contains("on"))b.click()},350)}
  showTab("L");if(LZ.laws)go();else setTimeout(go,500)});
 // ---------- marcação de textos (6 cores) ----------
-var JVH={d:{},tg:null,cores:[["z","Azul · regra"],["a","Âmbar · prazo"],["r","Vermelho · exceção"],["p","Roxo · pegadinha"],["u","Sublinhado · azul"],["ur","Sublinhado · vermelho"],["ub","Sublinhado · preto"]]};
+/* v255 · mais 5 cores (verde, laranja, amarelo, rosa, turquesa); as 4 antigas e os códigos já gravados continuam iguais */
+var JVH={d:{},tg:null,cores:[["z","Azul · regra"],["a","Âmbar · prazo"],["r","Vermelho · exceção"],["p","Roxo · pegadinha"],["v","Verde"],["l","Laranja"],["y","Amarelo"],["k","Rosa"],["c","Turquesa"],["u","Sublinhado · azul"],["ur","Sublinhado · vermelho"],["ub","Sublinhado · preto"]]};
 function jvhSave(){idbSet("marcas_txt",JVH.d).catch(function(){})}
 function jvhNodes(b){var out=[],o=0,w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest("button,.jx,.tools"))continue;out.push({n:n,s:o,e:o+n.data.length});o+=n.data.length}return out}
 function jvhTxt(ns){return ns.map(function(x){return x.n.data}).join("")}
