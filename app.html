@@ -75,7 +75,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="261";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="261";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="262";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="262";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11412,6 +11412,56 @@ function roda(){tm=0;var l=pend;pend=[];l.forEach(varre);volta();embToast()}
 function iniciar(){varre(D.body);volta();embToast();assenta();
  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="characterData")pend.push(m.target);else for(var k=0;k<m.addedNodes.length;k++)pend.push(m.addedNodes[k])}if(!tm)tm=setTimeout(roda,120)}).observe(D.body,{childList:true,subtree:true,characterData:true})}catch(e){}
  var n=0,iv=setInterval(function(){embToast();if(++n>30)clearInterval(iv)},1000)}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+})();
+
+}</script>
+<script>/* v262 · ux-auditoria2.js */if(!(window.jvOff&&window.jvOff("auditoria2"))){
+/* v262 · auditoria (2): links "Lei seca" da jurisprudência, respostas do Jota e filtros de Questões. Tudo por cima do motor; se o motor for diferente, não faz nada. */
+(function(){
+var W=window,D=document;
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* 1 · Jurisprudência: tira o atalho "Lei seca" quando o próprio julgado diz que o artigo é de outra lei */
+var LEIS=[["cpp",/\bcpp\b|codigo de processo penal/],["cpc",/\bcpc\b|codigo de processo civil/],["cp",/\bcp\b|codigo penal/],["cf",/\bcf\b|\bcr\b|\bcrfb\b|constituicao/],["cc",/\bcc\b|codigo civil/],["lep",/\blep\b|execucao penal|7\.?210/],["ctb",/\bctb\b|codigo de transito|9\.?503/],["eca",/\beca\b|8\.?069/],["dr",/11\.?343|lei de drogas/],["clt",/\bclt\b/],["ctn",/\bctn\b|codigo tributario/],["cdc",/\bcdc\b|consumidor|8\.?078/]];
+function leiDe(trecho){var t=norm(trecho);for(var i=0;i<LEIS.length;i++)if(LEIS[i][1].test(t))return LEIS[i][0];return""}
+/* acha "art(s). ... N ... do/da LEI" e devolve as leis citadas junto do número N */
+function leisDoArt(txt,n){var t=norm(txt),out={},re=/arts?\.?\s/g,m;while((m=re.exec(t))){var seg=t.slice(m.index,m.index+160),fim=seg.slice(4).search(/\barts?\.?\s/);if(fim>=0)seg=seg.slice(0,fim+4);if(!new RegExp("(^|[^0-9])"+n+"(?![0-9])").test(seg))continue;var dp=seg.search(/\b(do|da|dos|das|de)\s/);var l=leiDe(dp>=0?seg.slice(dp,dp+60):seg);if(l)out[l]=1}return Object.keys(out)}
+function limpaChips(raiz){[].forEach.call((raiz||D).querySelectorAll?(raiz||D).querySelectorAll(".vincs:not([data-jgv])"):[],function(v){try{v.setAttribute("data-jgv","1");var card=v.parentNode;if(!card)return;var cl=card.cloneNode(true);[].forEach.call(cl.querySelectorAll(".vincs"),function(x){x.remove()});var txt=cl.textContent||"";
+ [].forEach.call(v.querySelectorAll("a.vinc"),function(a){var l=a.getAttribute("data-l")||"",n=String(a.getAttribute("data-a")||"").replace(/^art-/,"").replace(/-.*/,"").replace(/\D/g,"");if(!l||!n)return;var ls=leisDoArt(txt,n);if(ls.length&&ls.indexOf(l)<0)a.remove()});
+ if(!v.querySelector("a.vinc"))v.remove()}catch(e){}})}
+W.__jgLeisDoArt=leisDoArt;
+
+/* 2 · Jota: súmula pedida vem primeiro; pergunta com duas normas responde as duas */
+function db(){try{return(W.JVPONTE&&W.JVPONTE.db())||[]}catch(e){return[]}}
+function sumulaPedida(q){var n=norm(q),m=n.match(/sumula\s+vinculante\s*(?:n[o.]*\s*)?(\d{1,3})\b|\bsv\s*(\d{1,3})\b/);if(m)return{t:"STF",nome:"Súmula Vinculante "+(m[1]||m[2]),rx:new RegExp("^sumula vinculante (n[o.]*\\s*)?"+(m[1]||m[2])+"$")};
+ m=n.match(/sumula\s*(?:n[o.]*\s*)?(\d{1,3})\s*(?:do\s+|da\s+)?(stj|stf)\b/)||n.match(/sumula\s+(?:do\s+|da\s+)?(stj|stf)\s*(?:n[o.]*\s*)?(\d{1,3})\b/);if(m){var num=/\d/.test(m[1])?m[1]:m[2],tr=(/\d/.test(m[1])?m[2]:m[1]).toUpperCase();return{t:tr,nome:"Súmula "+num+" do "+tr,rx:new RegExp("^sumula (n[o.]*\\s*)?"+num+"$")}}return null}
+function achaSumula(p){var l=db();for(var i=0;i<l.length;i++){var j=l[i];if(String(j.tribunal||"").toUpperCase()===p.t&&p.rx.test(norm(j.numero||"").trim()))return j}return null}
+function normasPedidas(q){var n=norm(q).replace(/\s+/g," "),m=n.match(/\b(ec|emenda constitucional|emendas constitucionais|lei|leis)\s*(?:n[o.]*\s*)?((?:\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)(?:\s*(?:,|e)\s*(?:n[o.]*\s*)?\d{1,3}(?:\.\d{3})*(?:\/\d{2,4})?)+)/);if(!m)return null;var tipo=/^e/.test(m[1])?"EC":"Lei";var nums=m[2].split(/\s*(?:,|\be\b)\s*/).map(function(x){return x.replace(/n[o.]*\s*/,"").trim()}).filter(Boolean);return nums.length>1?{tipo:tipo,nums:nums}:null}
+function trata(msg){if(!msg||msg.getAttribute("data-jgj"))return;msg.setAttribute("data-jgj","1");var bb=msg.querySelector(".bu-bb");if(!bb)return;var u=msg.previousElementSibling;while(u&&!(u.classList.contains("bu-m")&&u.classList.contains("u")))u=u.previousElementSibling;if(!u)return;var q=u.textContent||"";var resp=norm(bb.textContent||"");
+ try{var p=sumulaPedida(q);if(p){var j=achaSumula(p),box=D.createElement("div");box.className="bu-dir jg-dir";
+  if(j&&resp.indexOf(norm(String(j.tese||"").slice(0,60)))<0){box.innerHTML='<div class="bu-dk">Resposta direta · '+esc(j.tribunal)+' · '+esc(j.numero)+'</div><div class="bu-dt">'+esc(j.tese)+'</div><small class="bu-ds">Fonte: jurisprudência da plataforma.</small>';bb.insertBefore(box,bb.firstChild)}
+  else if(!j){box.innerHTML='<div class="bu-dt">Não achei a '+esc(p.nome)+' na base da plataforma. Abaixo vêm os resultados mais próximos.</div>';bb.insertBefore(box,bb.firstChild)}}}catch(e){}
+ try{var ns=normasPedidas(q);if(ns){ns.nums.forEach(function(num){var base=num.replace(/\/.*/,""),rx=new RegExp("(^|[^0-9.])"+base.replace(/\./g,"\\.?")+"(?![0-9])");if(rx.test(resp))return;var html="",nv=null;try{nv=W.JVNORMA_ACHA&&W.JVNORMA_ACHA(ns.tipo+" "+num)}catch(e){}if(nv&&W.JVNORMA_HTML){try{html=W.JVNORMA_HTML(nv)}catch(e){html=""}}
+  var d=D.createElement("div");d.className="jg-norma2";d.innerHTML='<p><b>E sobre a '+esc(ns.tipo+" "+num)+':</b></p>'+(html||'<p>Não achei a '+esc(ns.tipo+" "+num)+' na base da plataforma. Confira o número.</p>');bb.appendChild(d)})}}catch(e){}}
+function varreJota(){[].forEach.call(D.querySelectorAll("#buMsgs .bu-m.j:not([data-jgj])"),trata)}
+
+/* 3 · Questões: explica as contagens dos filtros e o resultado vazio */
+function notaFiltros(){var l=D.querySelector("#qMain .q-left");if(!l||l.querySelector(".jg-fnota"))return;var p=D.createElement("p");p.className="jg-fnota";p.textContent="O número ao lado de cada filtro conta as questões daquele filtro sozinho. Com vários filtros juntos, vale o total de “questões encontradas”.";p.style.cssText="font-size:12.5px;color:var(--muted,#667);margin:10px 2px 0;line-height:1.4";l.appendChild(p)}
+function vazio(){var c=D.getElementById("qCnt");if(!c)return;var t=(c.textContent||"").trim();if(/^(0 questões encontradas|Nenhuma questão encontrada)$/.test(t)&&!c.getAttribute("data-jgz")){c.setAttribute("data-jgz","1");c.textContent="Nenhuma questão com esses filtros juntos. Tire um filtro para ver mais."}else if(c.getAttribute("data-jgz")&&!/^Nenhuma questão com esses/.test(t))c.removeAttribute("data-jgz")}
+
+
+/* 4 · Métricas de Questões numa fonte só (a mesma do card "Seu desempenho": questões do seu cargo) */
+function metQ(){var X=W.QX;if(!X||!X.stat||!X.mats)return null;var t=0,f=0,h=0;Object.keys(X.mats).forEach(function(k){try{var s=X.stat(k);if(s){t+=+s.t||0;f+=+s.f||0;h+=+s.h||0}}catch(e){}});return{t:t,f:f,h:h,p:f?Math.round(100*h/f):0}}
+W.JGMET={q:metQ};
+function alinhaQ(){var m=metQ();if(!m)return;[].forEach.call(D.querySelectorAll(".q-d2"),function(d){var bs=d.querySelectorAll(":scope > div > b"),sp=d.querySelectorAll(":scope > div > span");for(var i=0;i<bs.length;i++){var lab=(sp[i]&&sp[i].textContent)||"";
+  if(/acertos seguidos/.test(lab)){var v=parseInt(bs[i].textContent,10);if(!isNaN(v)&&v>m.h)bs[i].textContent=String(m.h)}
+  else if(/precis/.test(lab)){var nv=m.p+"%";if(bs[i].textContent!==nv)bs[i].textContent=nv}}});
+ [].forEach.call(D.querySelectorAll("#buMsgs li"),function(li){if(/^\s*Questões respondidas:/.test(li.textContent||"")){var b=li.querySelector("b");if(b&&b.textContent!==String(m.f))b.textContent=String(m.f)}})}
+
+var tm=0;function roda(){tm=0;try{limpaChips(D)}catch(e){}try{varreJota()}catch(e){}try{notaFiltros();vazio()}catch(e){}try{alinhaQ()}catch(e){}}
+function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,150)}).observe(D.body,{childList:true,subtree:true})}catch(e){}}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
 
