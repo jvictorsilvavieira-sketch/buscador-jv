@@ -73,7 +73,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="255";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="255";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="256";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="256";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11146,6 +11146,116 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     setInterval(agenda, 60000);
   }
   W.JGRecomeco = { v: VER, regra: REGRA, acumulo: acumulo, abrir: abre, _int: { botaoRota: botaoRota, ofertaHoje: ofertaHoje, apagar: apagar, ultimoEstudo: ultimoEstudo } };
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+
+}</script>
+<script>/* v256 · ux-hoje3.js */if(!(window.jvOff&&window.jvOff("hoje3"))){
+/* v256 · Hoje com a meta no centro · Buscador da Aprovação (JG Concursos)
+ * A aba Hoje vira um cartão só, "Meta de hoje", no topo. Dentro dele, nesta ordem:
+ *   1. Fazer agora (quanto falta, o próximo passo e os dois relógios: o único relógio da meta)
+ *   2. Metas de hoje (missão do dia, "Hoje eu tenho", data da prova e as metas: lei seca, treinar, fixar)
+ *   3. Revisar e treinar   4. Unidade de estudo   5. Dia corrido? (10/25/50) e Julgado do dia
+ *   6. Seus dias de folga  7. Relatório da semana e lembrete no calendário
+ *   8. "Mais do seu dia" (recolhido): Raio-X de entrada, continuar de onde parou, números do dia,
+ *      edital verticalizado e a explicação do plano pelo Jota.
+ * Como: só CSS (ordem e display:contents) + 1 botão. Nenhum bloco do motor ou dos módulos é movido ou redesenhado,
+ * então nada pisca e o motor continua achando tudo onde estava. Aberto/fechado vai junto com a conta (jv_dica_hojemais).
+ * Se algo dentro do "Mais do seu dia" for chamado (rolagem até ele), o grupo abre sozinho.
+ * Desligável: versao.json off:["hoje3"].
+ */
+(function () {
+  "use strict";
+  var W = window, D = document;
+  if (W.JGHoje3) return;
+  var VER = "256.1", K = "jv_dica_hojemais";
+  function T(fn, d) { try { return fn(); } catch (e) { try { console.warn("[JG hoje3]", e); } catch (_) {} return d; } }
+  function off() { return T(function () { return !!(W.jvOff && W.jvOff("hoje3")); }, false); }
+  function aberto() { return T(function () { return W.localStorage.getItem(K) === "1"; }, false); }
+  /* o que fica recolhido em "Mais do seu dia" */
+  var MAIS = "#hoje>#jgEntrada,#hoje>.hx-sd,#hoje>.v3h-hero,#hoje>.v3h-st,#hoje .h3b-a>*,#hoje .h3b-m>.rn-jrev";
+  var CSS = [
+    "body.jgm-on #hoje{display:flex!important;flex-direction:column;gap:14px;box-sizing:border-box;padding:14px;border:2px solid #9DC1EA;border-radius:22px;background:var(--surface,#fff)}",
+    ":root[data-theme=\"dark\"] body.jgm-on #hoje{border-color:#2D4F78}",
+    "@media(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) body.jgm-on #hoje{border-color:#2D4F78}}",
+    /* os blocos que só agrupam somem como caixa: os filhos entram direto na ordem da meta */
+    "body.jgm-on #hoje>#uxHoje,body.jgm-on #hoje>.h3b,body.jgm-on #hoje>.h3b>.h3b-m,body.jgm-on #hoje>.h3b>.h3b-a{display:contents!important}",
+    "body.jgm-on #hoje>*,body.jgm-on #hoje>#uxHoje>*,body.jgm-on #hoje>.h3b>.h3b-m>*,body.jgm-on #hoje>.h3b>.h3b-a>*{order:20;margin-top:0!important;margin-bottom:0!important;min-width:0}",
+    "body.jgm-on #hoje>#jgm-tit{order:0}",
+    "body.jgm-on #hoje #uxHoje>.uxh-agora{order:1}",
+    "body.jgm-on #hoje .h3b-m>#pmBox{order:2}",
+    "body.jgm-on #hoje>#uxh2Rev{order:3}",
+    "body.jgm-on #hoje>#jgu-hoje{order:4}",
+    "body.jgm-on #hoje #uxHoje>.uxh-duo{order:5}",
+    "body.jgm-on #hoje .h3b-m>.hx-card{order:6}",
+    "body.jgm-on #hoje #uxHoje>.uxh-rod{order:7}",
+    "body.jgm-on #hoje>#jgm-mais{order:8}",
+    "body.jgm-on #hoje>#uxhMaisT{display:none!important}",
+    "body.jgm-on:not(.jgm-mais) #hoje>#jgEntrada,body.jgm-on:not(.jgm-mais) #hoje>.hx-sd,body.jgm-on:not(.jgm-mais) #hoje>.v3h-hero,body.jgm-on:not(.jgm-mais) #hoje>.v3h-st,body.jgm-on:not(.jgm-mais) #hoje .h3b-a>*,body.jgm-on:not(.jgm-mais) #hoje .h3b-m>.rn-jrev{display:none!important}",
+    /* título da meta, em destaque, no topo do cartão */
+    "#jgm-tit{order:0;display:flex;align-items:center;gap:10px;margin:2px 4px 0;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1F5FA8}",
+    ":root[data-theme=\"dark\"] #jgm-tit{color:#7DB2E8}@media(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]) #jgm-tit{color:#7DB2E8}}",
+    "#jgm-tit::before{content:\"\";width:10px;height:10px;border-radius:50%;background:currentColor}",
+    "#jgm-mais{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;padding:12px 16px;border-radius:14px;border:1px dashed var(--line,#c5cfdc);background:transparent;color:var(--ink,#132A47);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;text-align:left;min-height:44px}",
+    "#jgm-mais small{display:block;font-weight:400;font-size:12.5px;color:var(--muted,#5b6b80);margin-top:2px}",
+    "#jgm-mais::after{content:\"▾\";font-size:14px;color:var(--muted,#5b6b80);transition:transform .2s}",
+    "body.jgm-mais #jgm-mais::after{transform:rotate(180deg)}",
+    "#jgm-mais:focus-visible{outline:3px solid #2F6FB5;outline-offset:2px}",
+    "body:not(.jgm-on) #jgm-mais,body:not(.jgm-on) #jgm-tit{display:none!important}",
+    "@media (max-width:699px){body.jgm-on #hoje{padding:10px;gap:12px;border-radius:18px}}",
+    "@media (prefers-reduced-motion:reduce){#jgm-mais::after{transition:none}}",
+    "@media print{#jgm-mais{display:none!important}body.jgm-on #hoje{border:0;padding:0}}"
+  ].join("\n");
+  function estilo() { if (D.getElementById("jgm-css")) return; var s = D.createElement("style"); s.id = "jgm-css"; s.textContent = CSS; (D.head || D.documentElement).appendChild(s); }
+  var BT = null, TIT = null;
+  function nos() {
+    if (!TIT) { TIT = D.createElement("div"); TIT.id = "jgm-tit"; TIT.textContent = "Meta de hoje"; TIT.setAttribute("role", "heading"); TIT.setAttribute("aria-level", "2"); }
+    if (!BT) {
+      BT = D.createElement("button"); BT.type = "button"; BT.id = "jgm-mais";
+      BT.innerHTML = "<span>Mais do seu dia<small>Raio-X de entrada, continuar de onde parou, seus números e o edital verticalizado</small></span>";
+      BT.addEventListener("click", function () { var ab = !aberto(); T(function () { if (ab) W.localStorage.setItem(K, "1"); else W.localStorage.removeItem(K); }); aplica(); });
+    }
+  }
+  function aplica() {
+    var on = !off();
+    D.body.classList.toggle("jgm-on", on);
+    D.body.classList.toggle("jgm-mais", on && aberto());
+    if (BT) BT.setAttribute("aria-expanded", String(on && aberto()));
+  }
+  function poe() {
+    var h = D.getElementById("hoje"); if (!h || !D.body) return;
+    estilo(); nos(); aplica();
+    if (off()) return;
+    if (TIT.parentNode !== h) h.insertBefore(TIT, h.firstChild);
+    if (BT.parentNode !== h) h.appendChild(BT);
+  }
+  /* rolagem até algo recolhido: abre o grupo antes */
+  T(function () {
+    var orig = Element.prototype.scrollIntoView;
+    if (orig && !orig.__jgm) {
+      var nova = function () {
+        T(function () {
+          if (D.body && D.body.classList.contains("jgm-on") && !D.body.classList.contains("jgm-mais") && this.closest && this.closest("#hoje")) {
+            var dentro = false, el = this;
+            T(function () { MAIS.split(",").forEach(function (s) { var c = el.closest(s.trim()); if (c) dentro = true; }); });
+            if (dentro) { W.localStorage.setItem(K, "1"); aplica(); }
+          }
+        }.bind(this));
+        return orig.apply(this, arguments);
+      };
+      nova.__jgm = 1; Element.prototype.scrollIntoView = nova;
+    }
+  });
+  function iniciar() {
+    poe();
+    /* o motor redesenha o #hoje ao abrir a aba: o título e o botão voltam na mesma hora (antes de a tela ser pintada) */
+    T(function () {
+      new MutationObserver(function () { var h = D.getElementById("hoje"); if (h && (!TIT || TIT.parentNode !== h || !BT || BT.parentNode !== h)) poe(); }).observe(D.body, { childList: true, subtree: true });
+    });
+    W.addEventListener("jv-prefs", aplica);
+    W.addEventListener("storage", function (e) { if (!e || e.key === K) aplica(); });
+  }
+  W.JGHoje3 = { v: VER, poe: poe, aplica: aplica, MAIS: MAIS };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();
 
