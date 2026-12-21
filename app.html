@@ -73,7 +73,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="256";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="256";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="257";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="257";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11257,6 +11257,48 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   }
   W.JGHoje3 = { v: VER, poe: poe, aplica: aplica, MAIS: MAIS };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})();
+
+}</script>
+<script>/* v257 · ux-metadia.js */if(!(window.jvOff&&window.jvOff("metadia"))){
+/* v257 · a meta do dia fecha · Buscador da Aprovação (JG Concursos)
+ * Problema: o plano do dia é refeito com as aulas já concluídas; ao marcar a aula da meta como lida, o plano de hoje
+ * puxava a próxima aula e a meta nunca fechava. Agora as aulas concluídas HOJE não mudam o plano de hoje:
+ * na 1ª vez no dia guardamos quais aulas já estavam concluídas (jv_dica_metadia, vai junto com a conta) e o plano
+ * de hoje é montado com essa lista. A aula marcada hoje continua na meta, com ✓. Amanhã o plano anda normalmente.
+ * Desligável: versao.json off:["metadia"].
+ */
+(function () {
+  "use strict";
+  var W = window, K = "jv_dica_metadia";
+  if (W.JGMetaDia) return;
+  function T(fn, d) { try { return fn(); } catch (e) { try { console.warn("[JG metadia]", e); } catch (_) {} return d; } }
+  function off() { return T(function () { return !!(W.jvOff && W.jvOff("metadia")); }, false); }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function hoje() { var d = W.JGMetaDia && W.JGMetaDia._now ? new Date(W.JGMetaDia._now()) : new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function le() { return T(function () { var o = JSON.parse(W.localStorage.getItem(K) || "null"); return o && typeof o.d === "string" && Array.isArray(o.c) ? o : null; }, null); }
+  function grava(o) { T(function () { W.localStorage.setItem(K, JSON.stringify(o)); }); }
+  /* lista de aulas concluídas que vale para o plano de hoje */
+  function doDia(conc) {
+    var hj = hoje(), f = le();
+    if (!f || f.d !== hj) { f = { d: hj, c: conc.slice() }; grava(f); return conc; }
+    var tem = {}; conc.forEach(function (id) { tem[id] = 1; });
+    return f.c.filter(function (id) { return tem[id]; }); // desmarcou ou recomeçou: sai da lista
+  }
+  function embrulha() {
+    var M = W.MentorPCMG; if (!M || typeof M.gerarPlano !== "function" || M.gerarPlano.__jgmd) return !!(M && M.gerarPlano && M.gerarPlano.__jgmd);
+    var orig = M.gerarPlano;
+    var nova = function (cat, op) {
+      if (!off() && op && Array.isArray(op.concluidas) && op.inicio === hoje()) {
+        var c = T(function () { return doDia(op.concluidas); }, null);
+        if (c) op = Object.assign({}, op, { concluidas: c });
+      }
+      return orig.call(this, cat, op);
+    };
+    nova.__jgmd = 1; M.gerarPlano = nova; return true;
+  }
+  W.JGMetaDia = { embrulha: embrulha, doDia: doDia };
+  if (!embrulha()) { var n = 0, iv = setInterval(function () { if (embrulha() || ++n > 240) clearInterval(iv); }, 500); }
 })();
 
 }</script>
