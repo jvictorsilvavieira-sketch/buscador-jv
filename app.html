@@ -75,7 +75,56 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="271";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="271";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>/* v272 · trava272.js */if(!(window.jvOff&&window.jvOff("trava272"))){
+/* v272 · abertura leve: (1) a barra inferior do motor (v205) refazia as classes de todas as abas a cada 2,5 s, tirando e pondo
+   "mbnav" no body (recalculo de estilo da página inteira, 0,5 s ou mais por vez); agora ela só roda quando algo que muda a barra
+   mudou (largura da tela, classes do body/html, abas visíveis). (2) aviso "storage" vindo de outra aba não refaz a tela enquanto
+   esta aba está escondida e chega no máximo um a cada 1,5 s por chave. (3) na abertura, nada troca de aba sozinho
+   depois que o aluno clicou ou tocou. */
+(function(){
+var W=window,D=document,SI=W.setInterval,ST=W.setTimeout;
+function sig(){var b=D.body;if(!b)return"";var t=D.querySelector(".side .tabs");if(!t)return"";
+ var s=(W.innerWidth<700?"m":"d")+"|"+D.documentElement.className+"|"+b.className.replace(/(^|\s)mbnav(?=\s|$)/g,"")+"|"+D.styleSheets.length;
+ var e=t.children;for(var i=0;i<e.length;i++){var x=e[i];s+="|"+x.id+":"+(x.className||"").replace(/(^|\s)mb-(x|\d)(?=\s|$)/g,"")+":"+(x.hidden?1:0)+":"+(x.style?x.style.cssText:"")}
+ return s}
+var C=W.__jv272={run:0,pula:0,achou:0,m2:0,m2p:0};
+function vis(id){var e=D.getElementById(id);return!!(e&&!e.hidden&&(e.offsetParent||e.getClientRects().length))}
+function regra(f,ms){if(typeof f!=="function"||f.__jv272)return 0;
+ if(ms===2500||ms===300||ms===1500){var t=String(f);if(t.length<4000&&/remove\(["']mbnav["']\)/.test(t)&&/add\(["']mbnav["']\)/.test(t))return 1;
+  if(ms===2500&&t.length<80&&/^function\s*\(\)\s*\{\s*monta2\(\);\s*obs\(\)\s*\}$/.test(t))return 2}
+ return 0}
+/* (1) barra inferior: só quando algo dela mudou */
+function guardaSync(f){var ult=null;C.achou++;var g=function(){var s=sig();if(s&&s===ult&&D.getElementById("mbMais")){C.pula++;return}C.run++;f.apply(this,arguments);ult=sig()};g.__jv272=1;return g}
+/* (1b) painel de pontos da Lei seca e da Jurisprudência (motor, a cada 2,5 s): só com uma dessas telas aberta; o clique continua atualizando na hora */
+function guardaM2(f){var n=0;var g=function(){if(n<2||vis("viewJ")||vis("viewL")){n++;C.m2++;return f.apply(this,arguments)}C.m2p++};g.__jv272=1;return g}
+function troca(a){var r=regra(a[0],a[1]);if(r){a=[].slice.call(a);a[0]=r===1?guardaSync(a[0]):guardaM2(a[0])}return a}
+W.setInterval=function(){return SI.apply(this,troca(arguments))};
+W.setTimeout=function(){return ST.apply(this,troca(arguments))};
+/* (1c) lista da Jurisprudência e índice da Lei seca (motor): cada carga de dados redesenhava a lista inteira, mesmo com a tela fechada
+   (cerca de 3 s por vez, 3 vezes na abertura). Agora, com Jurisprudência e Lei seca fechadas, o redesenho espera: roda uma vez,
+   na hora em que uma das duas abre (antes de aparecer na tela). Com uma delas aberta, roda na hora, como antes. */
+(function(){var orig=null,pend=0,liga=0;
+ function aberta(){return vis("viewJ")||vis("viewL")}
+ function roda(){if(!pend||!orig)return;pend=0;C.jrRodou=(C.jrRodou||0)+1;try{orig()}catch(e){}}
+ function vigia(){if(liga)return;var j=D.getElementById("viewJ"),l=D.getElementById("viewL");if(!j&&!l)return;liga=1;
+  try{var mo=new MutationObserver(function(){if(pend&&aberta())roda()});if(j)mo.observe(j,{attributes:true,attributeFilter:["hidden","style","class"]});if(l)mo.observe(l,{attributes:true,attributeFilter:["hidden","style","class"]})}catch(e){liga=0}}
+ function confere(){if(pend&&aberta())roda()}D.addEventListener("click",function(){ST(confere,0);ST(confere,400)},true);W.addEventListener("hashchange",function(){ST(confere,0)});
+ var emb=function(){vigia();if(!liga||aberta()){pend=1;return roda()}pend=1;C.jrAdiou=(C.jrAdiou||0)+1};
+ try{Object.defineProperty(W,"__jvRender",{configurable:true,get:function(){return orig?emb:undefined},set:function(f){orig=typeof f==="function"?f:null}})}catch(e){}
+})();
+/* (2) aviso de outra aba */
+var AEL=W.addEventListener,REL=W.removeEventListener,MAPA=typeof WeakMap==="function"?new WeakMap():null,LIVRE=/^(sb_|jv_theme|jv_off|jv_ck)/;
+W.addEventListener=function(tp,fn,o){if(tp!=="storage"||typeof fn!=="function")return AEL.apply(this,arguments);
+ var pend={},vez={};var g=function(e){var k=e&&e.key||"";if(LIVRE.test(k))return fn.call(this,e);var self=this;
+  if(D.visibilityState==="hidden"){pend[k]=e;return}var ag=Date.now();if(ag-(vez[k]||0)<1500){if(!pend[k]){pend[k]=e;ST(function(){var x=pend[k];delete pend[k];if(x){vez[k]=Date.now();try{fn.call(self,x)}catch(_){}}},1500)}else pend[k]=e;return}
+  vez[k]=ag;return fn.call(this,e)};
+ D.addEventListener("visibilitychange",function(){if(D.visibilityState==="hidden")return;var ks=Object.keys(pend);ks.forEach(function(k){var x=pend[k];delete pend[k];vez[k]=Date.now();try{fn.call(W,x)}catch(_){}})});
+ if(MAPA)MAPA.set(fn,g);return AEL.call(this,tp,g,o)};
+W.removeEventListener=function(tp,fn,o){if(tp==="storage"&&MAPA&&typeof fn==="function"&&MAPA.has(fn))return REL.call(this,tp,MAPA.get(fn),o);return REL.apply(this,arguments)};
+})();
+
+}</script>
+<script>window.__jvB="272";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="272";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -6775,7 +6824,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
         var pai = h.parentNode;
         if (!pai) return false;
         if (root.parentNode !== pai || root.nextElementSibling !== titulo || titulo.nextElementSibling !== h) { pai.insertBefore(root, h); pai.insertBefore(titulo, h); mudou = true; }
-        if (mudou || !root.firstChild) render(true);
+        if (!root.firstChild) render(true); else if (mudou) renderJunto();
         return true;
       }
       if (root.parentNode !== h || h.firstElementChild !== root) {
@@ -6788,10 +6837,12 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
       if (outros) {
         if (titulo.parentNode !== h || root.nextElementSibling !== titulo) h.insertBefore(titulo, root.nextSibling);
       } else if (titulo.parentNode) titulo.remove();
-      if (mudou || !root.firstChild) render(true);
+      if (!root.firstChild) render(true); else if (mudou) renderJunto(); // v272: o quadro volta com o conteúdo que já tinha; redesenha no máximo 1 vez a cada 1,5 s
       return true;
     }, false);
   }
+  var pendR = 0;
+  function renderJunto() { if (agora() - ultRender >= 1500) { render(true); return; } if (!pendR) pendR = setTimeout(function () { pendR = 0; render(true); }, 1600); }
   function render(forca) {
     return T(function () {
       if (!root) return false;
@@ -7009,6 +7060,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
             if (root && (t === root || root.contains(t))) continue;
             if (ov && ov.contains(t)) continue;
             if (t && t.closest && t.closest("#uxhSessao")) continue;
+            if (root && !root.isConnected && D.getElementById("hoje")) { ensure(); return; } // v272: o motor redesenhou a Hoje; o quadro volta antes de a tela pintar (não some nem pula)
             agendaEnsure(); return;
           }
         }).observe(D.body, { childList: true, subtree: true });
@@ -11895,7 +11947,7 @@ function semBanca(){var bn=D.querySelector('#qMain select[data-f="bn"]'),an=D.qu
  if(n>0){if(!o){o=D.createElement("option");o.className="jg-sb";o.disabled=true;bn.appendChild(o)}var tx="Sem banca informada: "+n+" (aparecem com “Todas as bancas”)";if(o.textContent!==tx)o.textContent=tx}else if(o)o.remove()}
 
 /* ===== 8 · ao trocar de aba a tela começa do topo (Resumos abria no meio, com a rolagem da aba anterior) ===== */
-D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".tabs .tab[id^=tab]");if(!b||b.classList.contains("on"))return;setTimeout(function(){try{W.scrollTo(0,0);var v=D.querySelector('[id^="view"]:not([hidden])');if(v&&v.scrollTop)v.scrollTop=0}catch(x){}},60)},false);
+D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".tabs .tab[id^=tab]");if(!b||b.classList.contains("on"))return;setTimeout(function(){try{W.scrollTo(0,0);var v=D.querySelector('[id^="view"]:not([hidden])');if(v&&v.scrollTop)v.scrollTop=0}catch(x){}},60)},true);/* v272: na fase de captura, antes de a aba virar "on" (no clique normal o motor marcava "on" primeiro e a rolagem nunca voltava ao topo) */
 
 /* estilos do v271 */
 (function(){if(D.getElementById("jg271css"))return;var st=D.createElement("style");st.id="jg271css";st.textContent=
@@ -12076,6 +12128,27 @@ var AG=0;function agenda(){if(AG)return;AG=setTimeout(function(){AG=0;varre()},2
 var varre=safe(function(){envolveFLT();ajustaFC();lerSim();if(resTela())gravaGab();histGab();aviso();paraContinuar();vigiaCargo();cssJ();jmCont();sintese()});
 function inicia(){varre();try{new MutationObserver(agenda).observe(D.body,{childList:true,subtree:true})}catch(e){}D.addEventListener("jv-conteudo",function(){setTimeout(varre,500)});setTimeout(varre,4500);setTimeout(varre,9e3)}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",inicia);else inicia();
+})();
+
+(function(){var W=window,D=document;
+/* ===== v272 · Jurisprudência: casos internacionais (Corte IDH, CIDH, Comitê CEDAW) estavam em inglês =====
+   Tradução livre para o português dos quatro casos da base extra. Só troca o texto se ele ainda for o original em inglês
+   (se o admin editar o caso depois, a edição dele vale). A lista da Jurisprudência redesenha quando estiver aberta. */
+var JPT={
+ xt9f9bg:{k:"THE COURT IS OF THE OPINION",numero:"Opinião Consultiva OC-5/85 — Filiação obrigatória de jornalistas a associação prevista em lei para o exercício do jornalismo (arts. 13 e 29 da Convenção Americana sobre Direitos Humanos) [La Colegiación obligatoria de periodistas] — Série A nº 5",
+  tese:"A CORTE É DE OPINIÃO: Primeiro, por unanimidade, que a filiação obrigatória de jornalistas (colegiação) é incompatível com o artigo 13 da Convenção Americana sobre Direitos Humanos quando impede qualquer pessoa de usar plenamente os meios de comunicação social para expressar opiniões ou transmitir informações. Segundo, por unanimidade, que a Lei nº 4.420, de 22 de setembro de 1969 (Lei Orgânica do Colégio de Jornalistas da Costa Rica), objeto desta consulta, é incompatível com o artigo 13 da Convenção Americana, porque impede certas pessoas de ingressar no Colégio de Jornalistas e, por consequência, de usar plenamente os meios de comunicação social para se expressar ou transmitir informações. (Tradução livre.)"},
+ xr0tq8f:{k:"In the Judgment notified today",tese:"Na sentença notificada nesta data no Caso Leite de Souza e outros vs. Brasil, a Corte Interamericana de Direitos Humanos declarou o Estado brasileiro internacionalmente responsável pelo desaparecimento forçado de 11 jovens negros, moradores da favela de Acari, em 26 de julho de 1990, bem como pelas graves falhas nas investigações desses fatos e pelo assassinato de familiares que buscavam a apuração dos desaparecimentos. (Tradução livre do comunicado de imprensa da Corte.)"},
+ xf9xk3l:{k:"Acting under article 7",numero:"Comunicação nº 17/2008 — Alyne da Silva Pimentel Teixeira (falecida) vs. Brasil — CEDAW/C/49/D/17/2008",orgao:"Comitê CEDAW (ONU) — Comitê para a Eliminação da Discriminação contra a Mulher (49ª sessão)",
+  tese:"Atuando nos termos do artigo 7º, parágrafo 3º, do Protocolo Facultativo à Convenção sobre a Eliminação de Todas as Formas de Discriminação contra a Mulher, e à luz de todas as considerações acima, o Comitê entende que o Estado-parte violou suas obrigações previstas no artigo 12 (quanto ao acesso à saúde), no artigo 2º, alínea c (quanto ao acesso à justiça) e no artigo 2º, alínea e (quanto ao dever de devida diligência do Estado-parte de regular as atividades de prestadores privados de serviços de saúde), em conjunto com o artigo 1º da Convenção, lidos com as Recomendações Gerais nº 24 e nº 28, e faz recomendações ao Estado-parte. (Tradução livre.)"},
+ xibnauo:{k:"VII. CONCLUSIONS",numero:"Relatório nº 54/01 — Caso 12.051 — Maria da Penha Maia Fernandes (Brasil)",
+  tese:"VII. CONCLUSÕES. A Comissão Interamericana de Direitos Humanos reitera ao Estado as seguintes conclusões: 1. É competente para conhecer deste caso, e a petição é admissível nos termos dos artigos 46(2)(c) e 47 da Convenção Americana e do artigo 12 da Convenção de Belém do Pará, quanto à violação dos direitos e deveres previstos nos artigos 1(1) (obrigação de respeitar os direitos), 8 (garantias judiciais), 24 (igualdade perante a lei) e 25 (proteção judicial) da Convenção Americana, em relação aos artigos II e XVIII da Declaração Americana, bem como ao artigo 7 da Convenção de Belém do Pará. 2. Com base nos fatos, não contestados, e na análise feita, a República Federativa do Brasil é responsável pela violação dos direitos às garantias judiciais e à proteção judicial (artigos 8 e 25 da Convenção Americana), em conjunto com a obrigação geral de respeitar e garantir os direitos (artigo 1(1)), em razão da demora injustificada e da tramitação negligente deste caso de violência doméstica. 3. O Estado adotou medidas para reduzir a violência doméstica e a tolerância estatal a ela, mas essas medidas ainda não tiveram impacto significativo no padrão de tolerância do Estado à violência contra a mulher, em especial pela ineficácia da ação policial e judicial no Brasil. 4. O Estado violou os direitos da Sra. Fernandes e descumpriu o dever assumido no artigo 7 da Convenção de Belém do Pará e nos artigos 8 e 25 da Convenção Americana, ambos em relação ao artigo 1(1), por sua própria omissão e tolerância diante da violência sofrida. (Tradução livre.)"}
+};
+function jurisPT(){var db=null;try{db=W.__jvDB&&W.__jvDB()}catch(e){}if(!db||!db.length)return 0;var n=0;
+ for(var i=0;i<db.length;i++){var j=db[i],t=j&&JPT[j.id];if(!t)continue;var orig=String(j.tese||"");if(orig.indexOf(t.k)!==0)continue;
+  for(var f in t){if(f!=="k"&&j[f]!==t[f]){j[f]=t[f];n++}}}
+ if(n){try{var v=D.getElementById("viewJ");if(v&&!v.hidden&&W.__jvRender)W.__jvRender()}catch(e){}}return n}
+(function(){var k=0;function vez(){try{jurisPT()}catch(e){}if(++k<40)setTimeout(vez,1500)}setTimeout(vez,1000);D.addEventListener("jv-conteudo",function(){setTimeout(function(){try{jurisPT()}catch(e){}},300)})})();
+W.jvJurisPT=jurisPT;
 })();
 
 }</script>
