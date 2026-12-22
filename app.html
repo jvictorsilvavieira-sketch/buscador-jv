@@ -159,7 +159,7 @@ W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||
  P.setItem=function(k,v){if(k==="jv_ae"&&this===LS)return;return S.apply(this,arguments)}}catch(e){}})();
 
 }</script>
-<script>window.__jvB="277";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="277";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="278";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="278";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -3285,7 +3285,7 @@ function fmt(d){if(!d)return"";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 var RAMO_REN={"Direito Administrativo Licença":"Direito Administrativo","Direito Administrativo Organização Político":"Direito Administrativo","Processo Penal":"Direito Processual Penal","Direito Processual Penal Militar":"Direito Penal Militar"};
 function renRamo(){db.forEach(function(j){var r=RAMO_REN[j.ramo];if(r)j.ramo=r})}
 function jfPronto(){return !!window.JVJF||jxAdm()||!!window.jvConteudoOk||SB_OBRIG===false}
-function render(){renRamo();if(!jfPronto()){$("count").textContent="";$("tree").innerHTML="";$("list").innerHTML='<div class="empty">Carregando a jurisprudência do seu edital…</div>';return}renderTree();
+function render(){var sg=["q","fTrib","fTipo","fRamo","fTopico","fStatus","fOrd"].map(function(i){return $(i).value}).join("|"),igual=RS&&RS.sg===sg,ft0=igual?jvFoto($("list"),"article.card","data-id"):null,ab0=igual?[].map.call($("list").querySelectorAll("article.card"),function(c){var e=c.querySelector(".tese.ec.open"),d=c.querySelector("details[open]");return e||d?[c.dataset.id,!!e,!!d]:0}).filter(Boolean):[];renRamo();if(!jfPronto()){$("count").textContent="";$("tree").innerHTML="";$("list").innerHTML='<div class="empty">Carregando a jurisprudência do seu edital…</div>';return}renderTree();
  var q=parseQ($("q").value),ft=$("fTrib").value,fp=$("fTipo").value,fr=$("fRamo").value,fs=$("fStatus").value,o=$("fOrd").value;
  var rows=db.filter(function(j){
   if(window.JVJF&&!window.JVJF(j))return false;
@@ -3297,8 +3297,8 @@ function render(){renRamo();if(!jfPronto()){$("count").textContent="";$("tree").
   if(o==="rev")return (b.criado||0)-(a.criado||0);return String(b.data||"").localeCompare(String(a.data||""))});
  var totEd=db.filter(function(j){try{return !window.JVJF||window.JVJF(j)}catch(e){return true}}).length;$("count").textContent=rows.length+(rows.length===totEd?" julgados do seu edital":" de "+totEd+" julgados do seu edital");
  if(!rows.length){$("list").innerHTML='<div class="empty">'+(db.length?"Nenhum julgado com esses filtros. Tente remover algum termo.":(jxAdm()?"Nada cadastrado ainda. Use “Novo julgado” para começar.":"A jurisprudência do seu edital ainda está sendo carregada. Se continuar vazio, recarregue a página."))+"</div>";return}
- RS={rows:rows,q:q,n:Math.min(PG,rows.length)};
- $("list").innerHTML=rows.slice(0,RS.n).map(function(j){return cardHtml(j,q)}).join("")+moreHtml();watchMore();
+ /* v278 · com os mesmos filtros, o redesenho mantém os julgados que já estavam carregados na tela e o que estava aberto (voltava a 40 e a lista encolhia embaixo do aluno) */RS={rows:rows,q:q,n:Math.min(Math.max(PG,igual?RS.n||0:0),rows.length),sg:sg};
+ $("list").innerHTML=rows.slice(0,RS.n).map(function(j){return cardHtml(j,q)}).join("")+moreHtml();ab0.forEach(function(x){var c=$("list").querySelector('article.card[data-id="'+x[0]+'"]');if(!c)return;if(x[1]){var e=c.querySelector(".tese.ec"),b=c.querySelector('[data-act="more"]');if(e)e.classList.add("open");if(b)b.textContent="Recolher ▴"}if(x[2]){var d=c.querySelector("details");if(d)d.open=true}});watchMore();if(ft0)ft0();
 }
 var PG=40,RS={rows:[],q:{inc:[],exc:[]},n:0},IOJ=null;
 function jxNum(t){var re=/(^|\s)(\d{1,2})\.\s+(?=\S)/g,m,exp=1,last=0,out="";
@@ -3802,7 +3802,25 @@ function lzEstrut(id,RI){var M=LZ_ESTR[id];if(!M||!RI||!RI.length)return RI;var 
    var p=out.length;while(p>desde&&out[p-1].k==="h")p--;out.splice.apply(out,[p,0].concat(ins))}
   out.push(it);if(it.k==="a")desde=out.length}
  return out}
-function lzDesenha(){var L=LZ.laws;if(!L)return;
+/* v278 · causa raiz: redesenhar uma tela trocava o conteúdo e deixava a rolagem no mesmo número de pixels. Na lei, cada artigo ainda não visto volta a medir 140 px (content-visibility), a página encolhe e o mesmo número cai dezenas de artigos adiante. jvFoto guarda qual item o aluno está lendo e a que altura da tela; a função que ela devolve põe esse item no mesmo lugar depois do redesenho. */
+function jvFoto(raiz,sel,at){try{if(!raiz||!raiz.offsetParent||!(window.scrollY>0)||(window.jvOff&&window.jvOff("lugar")))return null;var its=raiz.querySelectorAll(sel),v=[];for(var i=0;i<its.length&&v.length<12;i++){var r=its[i].getBoundingClientRect();if(r.bottom>90&&r.height)v.push([at?its[i].getAttribute(at):i,r.top])}
+ if(!v.length||v[0][1]>window.innerHeight)return null;
+ return function(){try{for(var j=0;j<v.length;j++){var n=!at?raiz.querySelectorAll(sel)[v[j][0]]:raiz.querySelector(sel+"["+at+'="'+String(v[j][0]).replace(/["\\]/g,"\\$&")+'"]');if(!n)continue;var aj=function(){var d=n.isConnected?n.getBoundingClientRect().top-v[j][1]:0;if(Math.abs(d)>=1)window.scrollTo(0,window.scrollY+d);return window.scrollY};
+  var y=aj(),k=0,de=document.documentElement,fim=function(){de.style.overflowAnchor=""},mais=function(){if(++k>14||!n.isConnected){fim();return}var y1=window.scrollY,d=Math.abs(n.getBoundingClientRect().top-v[j][1]);/* o que está acima ainda cresce por alguns quadros; se a rolagem mudou e o item saiu do lugar, foi o aluno (ou um "ir para o artigo"): solta */if(d>=1&&Math.abs(y1-y)>=2){fim();return}y=d>=1?aj():y1;setTimeout(mais,60)};/* o ajuste automático do navegador escolhe outro ponto de apoio: enquanto este confere, só este mexe */de.style.overflowAnchor="none";requestAnimationFrame(mais);return}}catch(e){}}}catch(e){return null}}
+/* v278 · o resumo aberto é refeito quando chega novidade da conta: mesmo parágrafo, mesma altura, e as caixas abertas continuam abertas */
+function tNoLugar(){if(!window.tRefresh)return;var R=$("tRead"),A="#tRead .t-art details",id=function(){try{return localStorage.getItem("jv_t_open")}catch(e){return""}},i0=id(),f=null,ab=[];
+ if(R&&R.offsetParent){f=jvFoto(R,".t-art p,.t-art li,.t-art h2,.t-art h3,.t-art h4,.t-art tr",null);document.querySelectorAll(A).forEach(function(d,i){if(d.open)ab.push(i)})}
+ window.tRefresh();if(!R||!R.offsetParent||id()!==i0)return;if(ab.length){var l=document.querySelectorAll(A);ab.forEach(function(i){if(l[i])l[i].open=true})}if(f)f()}
+/* v278 · altura real de cada artigo, para o redesenho da mesma lei não devolver ninguém aos 140 px */
+function lzAlt(){var H={},P={};$("lTexto").querySelectorAll(".ar[id]").forEach(function(a){var c=a.className,p=P[c];if(p==null){var z=getComputedStyle(a);p=P[c]=(parseFloat(z.paddingTop)||0)+(parseFloat(z.paddingBottom)||0)+(parseFloat(z.borderTopWidth)||0)+(parseFloat(z.borderBottomWidth)||0)}var h=a.getBoundingClientRect().height-p;if(h>0)H[a.id]=Math.round(h*100)/100});return H}
+function lzDesenha(){var v=$("viewL"),tx=$("lTexto"),sg=[LZ.cur,LZ.fil||"",($("lq").value||"").trim()].join("|"),md=[LZ.fs,!!LZ.pura,window.innerWidth].join("|"),f=null,H=null;
+ if(LZ.laws&&!LZ.lib&&LZ.sg===sg&&v&&!v.hidden){f=jvFoto(tx,".ar[id]","id");if(LZ.md===md&&tx.offsetParent&&!(window.jvOff&&window.jvOff("lugar")))try{H=lzAlt()}catch(e){}}
+ LZ.sg=LZ.laws&&!LZ.lib?sg:"";LZ.md=md;lzPinta();
+ if(H)tx.querySelectorAll(".ar[id]").forEach(function(a){if(H[a.id])a.style.containIntrinsicSize="auto "+H[a.id]+"px"});
+ if(f)f()}
+/* v278 · marca que chegou de outro aparelho: muda só a marca no artigo, sem refazer a lei (o que estava aberto continua aberto) */
+function lzMarcaTela(){if(LZ.lib||!LZ.arts||!$("lTexto").querySelector(".ar[id]")||/^(imp|nao|est)$/.test(LZ.fil||""))return false;var mc=LZ.marcas[LZ.cur]=LZ.marcas[LZ.cur]||{};$("lTexto").querySelectorAll(".ar[id]").forEach(function(a){var m=mc[a.id]||{};a.classList.toggle("est",!!m.e);a.classList.toggle("imp",!!m.i)});lzProgAtual();return true}
+function lzPinta(){var L=LZ.laws;if(!L)return;
  if(lzLib())return;
  $("lLista").innerHTML=L.filter(lzOk).map(function(l){var rec=l.mudou&&Date.now()-l.mudou.quando<30*DIA,ic=l.erro&&!l.items?"!":rec?"●":l.items?"✓":"…";return '<button class="tnode'+(l.id===LZ.cur?" on":"")+'" data-id="'+l.id+'"><b style="color:'+(rec?"var(--accent)":"inherit")+'">'+ic+"</b> "+esc(l.nome)+'<br><small style="opacity:.75">'+esc(l.num||"")+"</small></button>"}).join("");
  var law=L.filter(function(l){return l.id===LZ.cur})[0];if(!law)return;
@@ -4664,7 +4682,7 @@ function sbPrefApply(v){var ph=sbLS("sb_ph",{})||{};v=v||{};var ch=false;try{sbL
   /* v245 · chaves novas (jv_ux, jv_rv, jv_ret, jv_met, jv_un, jv_sim, jv_ouvir, jv_seg): junta item a item, como o jv_v85m */
   if(sbJunta(k)&&raw!=null){try{var mj=JG245.juntar(k,raw,x.v);if(mj!==raw){localStorage.setItem(k,mj);ch=true}if(mj===x.v)ph[k]={h:sbH(x.v),t:x.t||0}}catch(e){}return}
   if(ph[k]&&(ph[k].t||0)>(x.t||0))return;try{localStorage.setItem(k,x.v);ph[k]={h:sbH(x.v),t:x.t||0};ch=true}catch(e){}});
- ph._i=1;sbLW("sb_ph",ph);if(ch){try{if(window.__acctAv)window.__acctAv()}catch(e){}try{window.dispatchEvent(new Event("jv-prefs"))}catch(e){}try{if(window.tRefresh)window.tRefresh()}catch(e){}try{var f0=+localStorage.getItem("lei_fs");if(f0&&LZ.fs!==f0){LZ.fs=f0;if(LZ.laws&&!$("viewL").hidden)lzDesenha()}}catch(e){}}}
+ ph._i=1;sbLW("sb_ph",ph);if(ch){try{if(window.__acctAv)window.__acctAv()}catch(e){}try{window.dispatchEvent(new Event("jv-prefs"))}catch(e){}try{tNoLugar()}catch(e){}try{var f0=+localStorage.getItem("lei_fs");if(f0&&LZ.fs!==f0){LZ.fs=f0;if(LZ.laws&&!$("viewL").hidden)lzDesenha()}}catch(e){}}}
 /* v237 · flashcards criados pelo aluno (IndexedDB "jv_fc") vão para a conta como a chave "fc_meus": {c:{id:card},d:{id:ts}} */
 var FCC={v:-1,val:null};
 function fcLocal(){var F=window.FC;/* v249 (ag6) · motor ainda não abriu (pacote baixando, sem internet, falha) ou IndexedDB com erro: devolve "não sei" (null), nunca "vazio". Antes devolvia {} e a 1ª sincronização de um aparelho novo subia {}: apagava os flashcards da conta */if(!F||typeof F.all!=="function")return Promise.resolve(null);if(FCC.v===window.__fcV&&FCC.val)return Promise.resolve(FCC.val);var v0=window.__fcV;
@@ -4685,10 +4703,10 @@ function sbApply(k,v){
  if(k==="julgados"){sbJApply(v);return Promise.resolve()}
  if(k==="prefs"){sbPrefApply(v);return Promise.resolve()}
  if(k==="fc_meus")return fcApply(v);
- if(SB_LSK[k]){sbLW(SB_LSK[k],v||{});if(window.tRefresh)window.tRefresh();if(window.qRefresh)window.qRefresh();return Promise.resolve()}
+ if(SB_LSK[k]){sbLW(SB_LSK[k],v||{});tNoLugar();if(window.qRefresh)window.qRefresh();return Promise.resolve()}
  var relo=function(){try{if(LZ.laws&&!$("viewL").hidden)lzDesenha()}catch(e){}};
- if(k==="leis_marcas"){LZ.marcas=v||{};return idbSet(k,LZ.marcas).catch(function(){}).then(relo)}
- if(k==="marcas_txt"){JVH.d=v||{};return idbSet(k,JVH.d).catch(function(){}).then(relo)}}
+ if(k==="leis_marcas"){LZ.marcas=v||{};return idbSet(k,LZ.marcas).catch(function(){}).then(function(){try{if(LZ.laws&&!$("viewL").hidden&&lzMarcaTela())return}catch(e){}relo()})}
+ if(k==="marcas_txt"){JVH.d=v||{};return idbSet(k,JVH.d).catch(function(){}).then(function(){try{jvhAll()}catch(e){relo()}})}}
 /* v277 · causa raiz C: o placar do dia (_d) é um contador à parte das respostas. Na junção as respostas dos dois aparelhos se somam, mas o placar ficava com o maior dos dois, e "feitas hoje" dizia menos do que o aluno respondeu. O placar nunca pode ser menor que as respostas daquele dia. */
 function sbDiaQ(r){var n={},x,p2=function(v){return("0"+v).slice(-2)};for(x in r){var o=r[x];if(x==="_d"||!o||!o.n||!o.t)continue;var d=new Date(o.t),z=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),e=n[z]||(n[z]=[0,0]);e[0]++;if(o.c===1)e[1]++}
  for(x in n){r._d=r._d||{};var u=r._d[x]||[0,0];if(n[x][0]>u[0]||n[x][1]>u[1])r._d[x]=[Math.max(u[0],n[x][0]),Math.max(u[1],n[x][1])]}}
@@ -4930,7 +4948,14 @@ function sbInit(){try{if(localStorage.getItem("sb_need_wipe")==="1"){localStorag
  addEventListener("online",function(){SBS.falhas=0;SBS.prox=0;sbSync(true)});
  /* v243 · outra aba renovou o token, saiu ou trocou de conta */
  addEventListener("storage",function(e){if(e.key!=="sb_session")return;var n=null;try{n=JSON.parse(e.newValue||"null")}catch(x){}if(!n){if(SBS.s)location.reload();return}if(!SBS.s){if(!SBS.rec)location.reload();return}if(n.uid!==SBS.s.uid){location.reload();return}SBS.s=n});
- window.__sb={rest:function(p,o){/* v254 · antes de gravar o XP, confere se a conta recomeçou em outro aparelho */if(o&&o.m==="POST"&&/^\/rest\/v1\/game_state/.test(p))return rzPorta().then(function(){return sbAuthReq(p,o)});return sbAuthReq(p,o)},sync:sbSync,dirty:sbDirty,state:function(){return SBS},recomeca:rzRecomeca,rzMarca:function(){return SBS.s?rzMarca(SBS.s.uid):0}};
+ /* v278 · causa raiz: ao voltar para a plataforma depois de 3 minutos, o motor confere as regras de conteúdo e, mesmo sem nada novo, "clica" sozinho na aba aberta. Isso refazia a lei inteira, levava a lista de Aulas ao topo, encerrava a sessão de flashcards e fechava a conversa do Jota. Resposta igual à anterior não é novidade: o motor não a recebe. Quando a regra muda mesmo, o clique passa, menos por cima de cartões ou do Jota abertos (vale na próxima troca de tela), e a rolagem fica onde estava. */
+ var RG={s:null,on:0};
+ function rgRest(p,o){return sbAuthReq(p,o).then(function(rows){var c="";try{c=window.__v85.S().cargo||""}catch(e){}var s=c+JSON.stringify(rows||[]);if(RG.s===s)throw new Error("regras sem mudança");RG.s=s;RG.on=1;setTimeout(function(){RG.on=0},0);return rows})}
+ addEventListener("click",function(e){if(!RG.on||e.isTrusted)return;var t=e.target;if(!t||!/^tab/.test(t.id||"")||!t.classList.contains("on"))return;RG.on=0;
+  var vis=function(q){var x=document.querySelector(q);return!!(x&&x.getClientRects().length)};
+  if(vis("#buMsgs")||(t.id==="tabF"&&vis("#viewF")&&!vis('#viewF [data-fl="meus"]'))){e.stopImmediatePropagation();e.preventDefault();return}
+  var y=window.scrollY;if(y>0&&t.id!=="tabL")setTimeout(function(){if(t.classList.contains("on"))window.scrollTo(0,y)},0)},true);
+ window.__sb={rest:function(p,o){if(/^\/rest\/v1\/conteudo_regras\?select=/.test(p)&&!(o&&o.m&&o.m!=="GET")&&!(window.jvOff&&window.jvOff("lugar")))return rgRest(p,o);/* v254 · antes de gravar o XP, confere se a conta recomeçou em outro aparelho */if(o&&o.m==="POST"&&/^\/rest\/v1\/game_state/.test(p))return rzPorta().then(function(){return sbAuthReq(p,o)});return sbAuthReq(p,o)},sync:sbSync,dirty:sbDirty,state:function(){return SBS},recomeca:rzRecomeca,rzMarca:function(){return SBS.s?rzMarca(SBS.s.uid):0}};
  /* v245 · salvar antes de recarregar/atualizar; JG245.salvar pede um envio logo (respeita o intervalo de 15 s e a espera depois de falha) */
  window.jvSalvaTudo=function(){try{flushSave()}catch(e){}try{sbFlush()}catch(e){}};window.jvSalvaJa=function(){try{flushSave()}catch(e){}SBS.at=0;try{sbSync()}catch(e){}};
  window.__jvSyncLogo=function(){clearTimeout(SBS.lt);SBS.lt=setTimeout(function(){try{sbTick()}catch(e){}},1500)};window.jvLogEnvia=jvLogEnvia}
@@ -5420,6 +5445,20 @@ document.querySelectorAll(SEL).forEach(limpa)})();</script>
   if(o.d0===h&&Date.now()-t0<5*6e4)return;/* 1º dia: só depois de 5 min estudando */
   mostra()}
  setInterval(confere,20000)})();</script>
+<script>/* v278 · o celular (e o Chrome no computador) descarrega a aba parada para poupar memória e, na volta, a página abre de novo: a tela certa voltava, mas no topo. Ao sair, guarda nesta aba (sessionStorage) o trecho que estava sendo lido; se a página reabrir na mesma tela, volta a ele. O primeiro toque do aluno cancela. */
+(function(){if(window.jvOff&&window.jvOff("lugar"))return;var D=document,W=window,K="jv_volta",TG="p,li,h2,h3,h4,.ar[id],article.card,tr,button",vindo=null,fim=0;
+ function txt(e){return e.id&&/^art-/.test(e.id)?"#"+e.id:(e.textContent||"").replace(/\s+/g," ").trim().slice(0,80)}
+ function tela(){return[].filter.call(D.querySelectorAll('[id^="view"]'),function(v){return v.offsetParent})[0]}
+ function guarda(){try{if(vindo&&!fim)return;var v=tela(),o=null;if(v&&W.scrollY>0){var X=(function(r){return r.left+r.width/2})((D.getElementById("lTexto")||{}).offsetParent&&v.id==="viewL"?D.getElementById("lTexto").getBoundingClientRect():v.getBoundingClientRect());
+   for(var y=100;y<W.innerHeight&&!o;y+=16){var l=D.elementsFromPoint(X,y);for(var i=0;i<l.length;i++){var e=l[i];if(!v.contains(e)||!e.matches(TG))continue;var a=e.closest(".ar[id]");if(a)e=a;var t=txt(e);if(t.length<4)continue;o={h:location.hash,v:v.id,t:t,g:e.tagName,p:Math.round(e.getBoundingClientRect().top),y:W.scrollY,q:Date.now()};break}}}
+   if(o)sessionStorage.setItem(K,JSON.stringify(o));else sessionStorage.removeItem(K)}catch(e){}}
+ D.addEventListener("visibilitychange",function(){if(D.visibilityState==="hidden")guarda()});W.addEventListener("pagehide",guarda);
+ try{var nv=performance.getEntriesByType("navigation")[0],rec=D.wasDiscarded||(nv&&nv.type==="reload");vindo=JSON.parse(sessionStorage.getItem(K)||"null");if(!rec||!vindo||Date.now()-vindo.q>432e5)vindo=null}catch(e){vindo=null}
+ if(!vindo)return;
+ var EV=["wheel","touchstart","pointerdown","keydown"];function para(){fim=1;clearInterval(T);EV.forEach(function(n){W.removeEventListener(n,para,true)})}
+ EV.forEach(function(n){W.addEventListener(n,para,{capture:true,passive:true})});
+ function acha(v){if(vindo.t.charAt(0)==="#")return D.getElementById(vindo.t.slice(1));var m=null,md=1e9;[].forEach.call(v.getElementsByTagName(vindo.g),function(e){if(!e.offsetParent||txt(e)!==vindo.t)return;var d=Math.abs(e.getBoundingClientRect().top+W.scrollY-vindo.p-vindo.y);if(d<md){md=d;m=e}});return m}
+ var n=0,ok=0,T=setInterval(function(){try{if(++n>120){para();return}if(!W.jvConteudoOk||location.hash!==vindo.h)return;var v=tela();if(!v||v.id!==vindo.v)return;var e=acha(v);if(!e)return;var d=e.getBoundingClientRect().top-vindo.p;if(Math.abs(d)>=2){/* depois de assentar, só desfaz a volta ao topo que o próprio app faz ao abrir a lei de novo; outra rolagem é do aluno (barra de rolagem) */if(ok>=8&&W.scrollY>2){para();return}W.scrollTo(0,W.scrollY+d);if(ok<8)ok=0}else if(++ok>=50)para()}catch(x){para()}},250)})();</script>
 <style id="jv245ux">
 /* v245 · JGUX Hoje e retenção · prefixo uxh- (não toca em nada do app) */
 .uxh-root,.uxh-maist,.uxh-ov,.uxh-ses{
