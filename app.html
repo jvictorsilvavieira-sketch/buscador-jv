@@ -91,13 +91,16 @@ var C=W.__jv272={run:0,pula:0,achou:0,m2:0,m2p:0};
 function vis(id){var e=D.getElementById(id);return!!(e&&!e.hidden&&(e.offsetParent||e.getClientRects().length))}
 function regra(f,ms){if(typeof f!=="function"||f.__jv272)return 0;
  if(ms===2500||ms===300||ms===1500){var t=String(f);if(t.length<4000&&/remove\(["']mbnav["']\)/.test(t)&&/add\(["']mbnav["']\)/.test(t))return 1;
-  if(ms===2500&&t.length<80&&/^function\s*\(\)\s*\{\s*monta2\(\);\s*obs\(\)\s*\}$/.test(t))return 2}
+  if((ms===2500||ms===300)&&t.length<80&&/^function\s*\(\)\s*\{\s*monta2\(\);\s*obs\(\)\s*\}$/.test(t))return 2}
+ /* v275: metas da Hoje do motor (a cada 6 s, ~0,2 s cada): com a Hoje fechada, no máximo a cada 30 s */
+ if(ms===6000){var t2=String(f);if(t2.length<160&&/fl\(\);\s*verifica\(\)/.test(t2))return 3}
  return 0}
 /* (1) barra inferior: só quando algo dela mudou */
 function guardaSync(f){var ult=null;C.achou++;var g=function(){var s=sig();if(s&&s===ult&&D.getElementById("mbMais")){C.pula++;return}C.run++;f.apply(this,arguments);ult=sig()};g.__jv272=1;return g}
 /* (1b) painel de pontos da Lei seca e da Jurisprudência (motor, a cada 2,5 s): só com uma dessas telas aberta; o clique continua atualizando na hora */
 function guardaM2(f){var g=function(){if(vis("viewJ")||vis("viewL")){C.m2++;return f.apply(this,arguments)}C.m2p++};g.__jv272=1;return g}
-function troca(a){var r=regra(a[0],a[1]);if(r){a=[].slice.call(a);a[0]=r===1?guardaSync(a[0]):guardaM2(a[0])}return a}
+function guardaFl(f){var ult=0;var g=function(){var n=Date.now();if(!vis("viewH")&&n-ult<30000){C.flp=(C.flp||0)+1;return}ult=n;return f.apply(this,arguments)};g.__jv272=1;return g}
+function troca(a){var r=regra(a[0],a[1]);if(r){a=[].slice.call(a);a[0]=r===1?guardaSync(a[0]):r===3?guardaFl(a[0]):guardaM2(a[0])}return a}
 W.setInterval=function(){return SI.apply(this,troca(arguments))};
 W.setTimeout=function(){return ST.apply(this,troca(arguments))};
 /* (1c) lista da Jurisprudência e índice da Lei seca (motor): cada carga de dados redesenhava a lista inteira, mesmo com a tela fechada
@@ -134,9 +137,15 @@ W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||
  e.stopImmediatePropagation();e.preventDefault();W.__jv272&&(W.__jv272.qfix=(W.__jv272.qfix||0)+1);
  setTimeout(function(){try{var b=D.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-act","voltarb");v.appendChild(b);b.click();b.remove()}catch(_){}},0)}catch(_){}},true);
 })();
+/* v275 · abertura: o motor guardava as 308 edições das aulas também no localStorage (jv_ae, ~3,4 MB) e, ao abrir, aplicava essa cópia
+   inteira (montar e limpar o HTML de cada aula, ~1,3 s) para logo depois aplicar tudo de novo com a cópia do aparelho (IndexedDB, v270).
+   Agora a cópia do localStorage não é lida nem gravada: as edições chegam uma vez só, pelo caminho do IndexedDB/servidor. Libera ~3,4 MB. */
+(function(){try{var LS=window.localStorage,P=Storage.prototype,G=P.getItem,S=P.setItem;try{LS.removeItem("jv_ae")}catch(e){}
+ P.getItem=function(k){if(k==="jv_ae"&&this===LS)return null;return G.apply(this,arguments)};
+ P.setItem=function(k,v){if(k==="jv_ae"&&this===LS)return;return S.apply(this,arguments)}}catch(e){}})();
 
 }</script>
-<script>window.__jvB="274";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="274";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="275";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="275";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -4978,8 +4987,18 @@ window.jvDesbloqueia=function(hex,hex2){if(on||!hex||window.jvConteudoOk)return;
  function abre(){fase="rede";var kb=new Uint8Array(32);for(var i=0;i<32;i++)kb[i]=parseInt(k.substr(i*2,2),16);
   return Promise.all([jvE(f,novo),crypto.subtle.importKey("raw",kb,"AES-GCM",false,["decrypt"])]).then(function(a){fase="decifra";var d=a[0];return crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},a[1],d.slice(12))}).then(function(buf){fase="gzip";return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()})}
  function falhou(e){if(fase!=="rede"&&!window.__jvBinNovo&&(window.__jvCkNovo||!temSessao())){window.__jvBinNovo=1;novo=1;return tiraDoCache(f).then(abre)}throw e}
- try{abre().catch(falhou).then(function(t){var p=window.__jvLsPronto;return p&&p.then?p.then(function(){return t},function(){return t}):t}).then(function(t){window.__jvBinCarregando=0;var sc=document.createElement("script");sc.textContent=t;document.head.appendChild(sc);window.jvConteudoOk=1;document.dispatchEvent(new Event("jv-conteudo"));
-   try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({tipo:"bin-ok",nome:new URL(f,location.href).pathname})}catch(x){}})
+ try{abre().catch(falhou).then(function(t){var p=window.__jvLsPronto;return p&&p.then?p.then(function(){return t},function(){return t}):t}).then(function(t){window.__jvBinCarregando=0;
+   /* v275 · abertura: o conteúdo (vários MB de código) era posto como texto dentro de um <script>, e o navegador lia e compilava tudo de uma vez na linha principal (a tela travava).
+      Agora vai por um endereço blob: local; o Chrome compila em segundo plano e só a execução fica na linha principal. Nada é guardado nem exposto: o blob só existe nesta página e é solto em seguida. */
+   var pronto=function(){window.jvConteudoOk=1;document.dispatchEvent(new Event("jv-conteudo"));
+    try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({tipo:"bin-ok",nome:new URL(f,location.href).pathname})}catch(x){}};
+   var inline=function(){var s2=document.createElement("script");s2.textContent=t;document.head.appendChild(s2);pronto()};
+   var u=null;try{u=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}catch(x){u=null}
+   if(!u)return inline();
+   return new Promise(function(ok){var sc=document.createElement("script"),fim=0;sc.async=false;sc.src=u;
+    sc.onload=function(){if(fim)return;fim=1;try{URL.revokeObjectURL(u)}catch(x){}pronto();ok()};
+    sc.onerror=function(){if(fim)return;fim=1;try{URL.revokeObjectURL(u)}catch(x){}try{sc.remove()}catch(x){}inline();ok()};
+    document.head.appendChild(sc)})})
   .catch(function(e){on=0;window.__jvBinCarregando=0;if(window.jvErro)window.jvErro({tipo:fase==="rede"?"rede":"decifra",status:e&&e.http,f:f})})}catch(e){on=0;window.__jvBinCarregando=0;if(window.jvErro)window.jvErro({tipo:"nav",f:f})}};
 if(window.__jvK)window.jvDesbloqueia(window.__jvK,window.__jvK2)})();
 </script>
@@ -6866,7 +6885,11 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     }, false);
   }
   var pendR = 0;
-  function renderJunto() { if (agora() - ultRender >= 1500) { render(true); return; } if (!pendR) pendR = setTimeout(function () { pendR = 0; render(true); }, 1600); }
+  /* v275 · abertura: o quadro era redesenhado inteiro (~0,6 s cada) a cada vez que o motor recolocava a Hoje, mesmo sem nada novo.
+     Agora só redesenha se os dados mudaram desde o último desenho (assinatura barata: tamanho das chaves salvas, dia e conteúdo carregado). */
+  var ultSig = "";
+  function sigDados() { var o = [hoje(), W.jvConteudoOk ? 1 : 0, (W.QB || []).length, (W.AULAS || []).length]; ["jv_ux", "jv_q", "jv_game", "jv_rv", "jv_ret", "jv_v85", "jv_h_meta", "jv_cron"].forEach(function (k) { var v = null; try { v = W.localStorage.getItem(k); } catch (e) {} o.push(v ? v.length : 0); }); return o.join("|"); }
+  function renderJunto() { if (root && root.firstChild && sigDados() === ultSig) return; if (agora() - ultRender >= 1500) { render(true); return; } if (!pendR) pendR = setTimeout(function () { pendR = 0; if (root && root.firstChild && sigDados() === ultSig) return; render(true); }, 1600); }
   function render(forca) {
     return T(function () {
       if (!root) return false;
@@ -6897,6 +6920,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
       h += '<div class="uxh-duo' + (j ? "" : " uxh-solo") + '">' + htmlCurta() + htmlJulgado(j) + "</div>";
       h += '<p class="uxh-rod"><button type="button" class="uxh-lnk" data-ux="rel-abre">Ver relatório da semana passada</button> · <button type="button" class="uxh-lnk" data-ux="lembrete">Lembrete no calendário</button></p>';
       root.innerHTML = h;
+      try { ultSig = sigDados(); } catch (x) {}
       if (curtaSel) mostraCurta(curtaSel);
       atualizaBadge();
       return true;
@@ -8015,7 +8039,9 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
       /* v271 · uma fonte só: soma dos próprios cartões das matérias (do cargo = cartões do edital; total = todos) */
       var sc = somaCartoes(vA); if (sc && sc.todas) { tot = sc.todas; cargo = sc.cargo; }
       if (!pai.hasAttribute("data-jg5-orig") && pai.childNodes.length === 1) pai.setAttribute("data-jg5-orig", pai.textContent);
-      n.nodeValue = n.nodeValue.replace(/(\d{2,4})\s+aulas\s+prontas\s*·\s*\d+\s+lidas/i, cargo + " aulas prontas do seu cargo · " + (sc ? sc.lidas : 0) + " lidas").replace(m[0], cargo + " aulas prontas do seu cargo");
+      /* v275: a 2ª troca só quando a 1ª não achou "· N lidas" (com cargo = total, ela repetia "do seu cargo do seu cargo") */
+      var re1 = /(\d{2,4})\s+aulas\s+prontas\s*·\s*\d+\s+lidas/i;
+      n.nodeValue = re1.test(n.nodeValue) ? n.nodeValue.replace(re1, cargo + " aulas prontas do seu cargo · " + (sc ? sc.lidas : 0) + " lidas") : n.nodeValue.replace(m[0], cargo + " aulas prontas do seu cargo");
       if (pai.setAttribute) pai.setAttribute("title", tot + " aulas no total da plataforma; " + (tot - cargo) + " são de matérias fora do edital do Investigador e ficam em “Outras matérias”.");
     });
   }
@@ -11510,7 +11536,7 @@ function volta(){var box=D.getElementById("rotaN"),p=prev(),bt=D.getElementById(
  if(!alvo){if(bt)bt.remove();return}if(bt)return;
  var nm=(alvo.querySelector("b")||alvo).textContent.trim();bt=D.createElement("button");bt.type="button";bt.id="jgVolta";bt.className="rn-lk jg-volta";bt.textContent="← Voltar para "+nm;bt.style.cssText="display:block;margin:0 0 12px;font-weight:600";
  bt.onclick=function(){var p2=prev(),b2=p2&&D.querySelector('#rotaN .rn-cg [data-a="cargo"][data-c="'+String(p2.cargo).replace(/["\\]/g,"")+'"]');if(b2)b2.click();bt.remove()};
- box.parentNode.insertBefore(bt,box)}
+ /* v275: dentro do #rotaN (o CSS do motor esconde tudo em #viewR que não seja #rotaN; o botão ficava invisível) */cg.parentNode.insertBefore(bt,cg)}
 
 /* 3 · Textos: plural certo */
 var TX=[[/\b1 item\(ns\)/g,"1 item"],[/\b(\d+) item\(ns\)/g,"$1 itens"],[/\bitem\(ns\)/g,"itens"],[/\b1 questões encontradas/g,"1 questão encontrada"],[/\b0 questões encontradas/g,"Nenhuma questão encontrada"],[/\bfrágile\b/g,"frágil"],[/\b1 (questões|julgados|artigos|cartões|aulas|dias|revisões)\b/g,function(m,w){return"1 "+({questões:"questão",julgados:"julgado",artigos:"artigo",cartões:"cartão",aulas:"aula",dias:"dia",revisões:"revisão"})[w]}],[/(Questões)(\d)/g,"$1 $2"]];
@@ -11852,8 +11878,13 @@ function selo(bb){[].forEach.call(bb.querySelectorAll(".bu-dir"),function(dir){v
 function jota(){[].forEach.call(D.querySelectorAll("#buMsgs .bu-m.j .bu-bb"),function(bb){try{mudou(bb)}catch(e){}try{selo(bb)}catch(e){}try{recolhe(bb)}catch(e){}})}
 
 /* ===== 5 · aula com título trocado: o texto é de Concordância nominal (Parte 2) ===== */
-function aulaNominal(){var A=W.AULAS;if(!Array.isArray(A))return;for(var i=0;i<A.length;i++){var a=A[i];if(a&&a.id==="concordancia"&&a.m==="lp"&&!a.__jg271&&/Concord[aâ]ncia nominal [eé] a adapta/i.test(String(a.h||""))){a.__jg271=1;a.t="Concordância nominal (Parte 2)";a.d="Adjetivo para vários substantivos; meio, bastante, anexo, só, menos; “é proibido entrada”";a.qq="Concordância nominal"}}}
-function rotuloAula(){[].forEach.call(D.querySelectorAll('[data-a="concordancia"]'),function(b){var w=D.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))if(/Concord[aâ]ncia verbal$/.test(n.nodeValue.trim())&&!/Parte 1/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Concord[aâ]ncia verbal/,"Concordância nominal (Parte 2)")})}
+/* v275: o teste olhava o HTML (o "Concordância nominal" vem dentro de uma tag, então nunca casava) e o nome "(Parte 2)" não tinha Parte 1 no site.
+   Agora: só nominal no texto → "Concordância nominal"; com a Parte 1 de verbal (bloco SQL v275) → "Concordância verbal e nominal". */
+function tituloConc(a){var h=String(a.h||"");if(/jv-concord-verbal/.test(h))return{t:"Concordância verbal e nominal",d:"Parte 1: sujeito composto, coletivo, verbos impessoais, SE, QUE e QUEM. Parte 2: adjetivo para vários substantivos, meio, bastante, anexo",qq:"Concordância verbal"};
+ var tx=h.replace(/<[^>]+>/g," ").replace(/\s+/g," ");if(/Concord[aâ]ncia nominal [eé] a adapta/i.test(tx)&&!/Concord[aâ]ncia verbal [eé] a adapta/i.test(tx))return{t:"Concordância nominal",d:"Adjetivo para vários substantivos; meio, bastante, anexo, só, menos; “é proibido entrada”",qq:"Concordância nominal"};return null}
+function aulaNominal(){var A=W.AULAS;if(!Array.isArray(A))return;for(var i=0;i<A.length;i++){var a=A[i];if(!a||a.id!=="concordancia"||a.m!=="lp")continue;var k=String(a.h||"").length+"|"+(a._ed||"");if(a.__jg275===k)return;var x=tituloConc(a);a.__jg275=k;if(!x)return;if(a._t0!=null)a._t0=x.t;a.t=x.t;a.d=x.d;a.qq=x.qq}}
+function rotuloAula(){var A=W.AULAS,a=null;if(Array.isArray(A))for(var i=0;i<A.length;i++)if(A[i]&&A[i].id==="concordancia"){a=A[i];break}if(!a||!a.__jg275)return;var t=a.t;
+ [].forEach.call(D.querySelectorAll('[data-a="concordancia"],#viewA .au-h h1,#viewA .au-h h2,#viewA h1,#viewA h2'),function(b){if(!b.closest('[data-a="concordancia"]')&&!/#\/aulas\/concordancia/.test(location.hash))return;var w=D.createTreeWalker(b,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode())){var v=n.nodeValue.trim();if(/^Concord[aâ]ncia (verbal|nominal \(Parte 2\))$/.test(v)&&v!==t)n.nodeValue=n.nodeValue.replace(v,t)}})}
 
 /* ===== 6 · "Só inéditas" quer dizer "que eu nunca resolvi" (não as questões inéditas da plataforma) ===== */
 function ineditas(){var o=D.querySelector('#qsS option[value="nova"]');if(o&&/in[eé]ditas/i.test(o.textContent))o.textContent="Só as que nunca resolvi";
@@ -12179,6 +12210,14 @@ function jurisPT(){var db=null;try{db=W.__jvDB&&W.__jvDB()}catch(e){}if(!db||!db
 (function(){var k=0;function vez(){try{jurisPT()}catch(e){}if(++k<40)setTimeout(vez,1500)}setTimeout(vez,1000);D.addEventListener("jv-conteudo",function(){setTimeout(function(){try{jurisPT()}catch(e){}},300)})})();
 W.jvJurisPT=jurisPT;
 })();
+/* v275 · Hoje: "— responda questões para medir" aparecia com questões respondidas (o motor somava a lista de nomes das matérias, sempre 0).
+   A precisão agora vem das próprias respostas (jv_q, a mesma base da aba Questões). E o anel diz o que mede: assuntos do edital marcados como estudados. */
+(function(){var W=window,D=document,n=0;
+function prec(){var r;try{r=JSON.parse(W.localStorage.getItem("jv_q")||"{}")||{}}catch(e){return null}var t=0,h=0;Object.keys(r).forEach(function(k){var o=r[k];if(o&&o.n){t+=+o.n||0;h+=+o.h||0}});return t?{t:t,h:Math.min(h,t)}:null}
+function roda(){try{[].forEach.call(D.querySelectorAll("#viewH .v3h-sc"),function(c){var s=c.querySelector("span"),b=c.querySelector("b");if(!s||!b||!/responda questões para medir/.test(s.textContent))return;var p=prec();if(!p)return;b.textContent=Math.round(100*p.h/p.t)+"%";s.textContent="precisão · "+p.h+" de "+p.t+" questões"});
+ [].forEach.call(D.querySelectorAll("#viewH .v3h-ring"),function(r){var s=r.querySelector("span"),b=r.querySelector("b");if(s&&s.textContent==="DO EDITAL"){s.textContent="DOS ASSUNTOS";var t=(b?b.textContent:"")+" dos assuntos do edital marcados como estudados";r.setAttribute("aria-label",t);r.title=t}})}catch(e){}}
+function liga(){var h=D.getElementById("viewH");if(!h){if(n++<40)setTimeout(liga,1500);return}roda();var tm=0;new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=0;roda()},120)}).observe(h,{childList:true,subtree:true})}
+liga()})();
 
 }</script>
 <script>(function(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;try{var _o=JSON.parse(localStorage.getItem("jv_off")||"null");if(_o&&_o.swOff)return}catch(e){}/* v245 · versao.json swOff: não registra o SW */
