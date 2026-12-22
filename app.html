@@ -96,7 +96,7 @@ function regra(f,ms){if(typeof f!=="function"||f.__jv272)return 0;
 /* (1) barra inferior: só quando algo dela mudou */
 function guardaSync(f){var ult=null;C.achou++;var g=function(){var s=sig();if(s&&s===ult&&D.getElementById("mbMais")){C.pula++;return}C.run++;f.apply(this,arguments);ult=sig()};g.__jv272=1;return g}
 /* (1b) painel de pontos da Lei seca e da Jurisprudência (motor, a cada 2,5 s): só com uma dessas telas aberta; o clique continua atualizando na hora */
-function guardaM2(f){var n=0;var g=function(){if(n<2||vis("viewJ")||vis("viewL")){n++;C.m2++;return f.apply(this,arguments)}C.m2p++};g.__jv272=1;return g}
+function guardaM2(f){var g=function(){if(vis("viewJ")||vis("viewL")){C.m2++;return f.apply(this,arguments)}C.m2p++};g.__jv272=1;return g}
 function troca(a){var r=regra(a[0],a[1]);if(r){a=[].slice.call(a);a[0]=r===1?guardaSync(a[0]):guardaM2(a[0])}return a}
 W.setInterval=function(){return SI.apply(this,troca(arguments))};
 W.setTimeout=function(){return ST.apply(this,troca(arguments))};
@@ -112,6 +112,12 @@ W.setTimeout=function(){return ST.apply(this,troca(arguments))};
  var emb=function(){vigia();if(!liga||aberta()){pend=1;return roda()}pend=1;C.jrAdiou=(C.jrAdiou||0)+1};
  try{Object.defineProperty(W,"__jvRender",{configurable:true,get:function(){return orig?emb:undefined},set:function(f){orig=typeof f==="function"?f:null}})}catch(e){}
 })();
+/* (3) v273 · tecla sem nome: alguns navegadores (preenchimento automático, teclado virtual, extensões) mandam "keydown" sem a tecla.
+   O atalho do motor nas Questões fazia e.key.toLowerCase() e caía com "Algo falhou nesta ação". Esses eventos agora são ignorados pelos atalhos. */
+(function(){var DA=D.addEventListener,DR=D.removeEventListener,KM=typeof WeakMap==="function"?new WeakMap():null,RX=/^key(down|up|press)$/;
+ D.addEventListener=function(tp,fn,o){if(RX.test(tp)&&typeof fn==="function"&&KM){var f0=fn,g=KM.get(f0);if(!g){g=function(e){if(e&&typeof e.key!=="string")return;return f0.apply(this,arguments)};KM.set(f0,g)}return DA.call(this,tp,g,o)}return DA.apply(this,arguments)};
+ D.removeEventListener=function(tp,fn,o){if(RX.test(tp)&&KM&&typeof fn==="function"&&KM.has(fn))return DR.call(this,tp,KM.get(fn),o);return DR.apply(this,arguments)};
+})();
 /* (2) aviso de outra aba */
 var AEL=W.addEventListener,REL=W.removeEventListener,MAPA=typeof WeakMap==="function"?new WeakMap():null,LIVRE=/^(sb_|jv_theme|jv_off|jv_ck)/;
 W.addEventListener=function(tp,fn,o){if(tp!=="storage"||typeof fn!=="function")return AEL.apply(this,arguments);
@@ -124,7 +130,7 @@ W.removeEventListener=function(tp,fn,o){if(tp==="storage"&&MAPA&&typeof fn==="fu
 })();
 
 }</script>
-<script>window.__jvB="272";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="272";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="273";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="273";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -3068,6 +3074,16 @@ body .hl.hc-c:not(.hu){background:#A8EDE6!important;border-bottom:2px solid #128
 .jg5-cert button:nth-of-type(2)::before{content:"? "}
 .jg5-cert button:nth-of-type(1).on{background:#1E7A43!important;color:#fff!important}
 .jg5-cert button:nth-of-type(2).on{background:#9A6400!important;color:#fff!important}
+
+/* v272→273 · tablet (print do Victor, Android deitado): a caixa "Buscar" espremia em 3 linhas e o cronômetro e o modo escuro ficavam por cima.
+   A caixa encolhe com reticências em vez de quebrar, os botões nunca se sobrepõem e, em tela de toque, o atalho "Ctrl K" (que não existe lá) some. */
+@media(min-width:1000px){
+ html body .side #tTools{flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 320px)}
+ html body .side #tTools>*{flex-shrink:0;position:relative}
+ html body .side #tTools #bsBtn{flex:0 1 340px;min-width:150px;overflow:hidden;white-space:nowrap}
+ html body .side #tTools #bsBtn .v3s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(hover:none),(pointer:coarse){html body .side #tTools #bsBtn kbd{display:none!important}}
 
 </style>
 </head>
