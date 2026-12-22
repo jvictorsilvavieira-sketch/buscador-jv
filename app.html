@@ -75,7 +75,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="264";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="264";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="265";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="265";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -11521,13 +11521,13 @@ function limpa(t){return String(t||"").replace(/<\/?[a-z][^>]*>/gi," ").replace(
 /* 1 · Busca geral (Ctrl+K) */
 function busca(){var box=D.getElementById("bsK"),inp=D.getElementById("bsI");if(!box||!inp)return;var u=box.querySelector("ul");if(!u)return;var q=(inp.value||"").trim();
  [].forEach.call(u.querySelectorAll("li:not(.jg-vazio) small"),function(s){var t=s.textContent,n=limpa(t);if(n!==t)s.textContent=n});
- var vz=u.querySelector(".jg-vazio"),tem=u.querySelector("li:not(.jg-vazio)");
+ var vz=u.querySelector(".jg-vazio"),tem=[].some.call(u.querySelectorAll("li:not(.jg-vazio)"),function(li){return !/^\s*Buscar “/.test(li.textContent||"")});
  if(!q||tem){if(vz)vz.remove();return}
  if(vz&&vz.getAttribute("data-q")===q)return;if(vz)vz.remove();
  var li=D.createElement("li");li.className="jg-vazio";li.setAttribute("data-q",q);li.setAttribute("role","status");li.style.cssText="padding:12px 14px;color:var(--muted,#667);font-size:14px;line-height:1.45;list-style:none";
- var p=D.createElement("div");p.textContent="Nada encontrado para “"+q+"”. Tente outra palavra ou o número do artigo.";li.appendChild(p);
+ var p=D.createElement("div");p.textContent="Nada encontrado nas aulas, resumos e jurisprudência para “"+q+"”. Tente outra palavra ou o número do artigo.";li.appendChild(p);
  if(W.JOTA){var b=D.createElement("button");b.type="button";b.className="jg-bsjota";b.textContent="Perguntar ao Jota";b.style.cssText="margin-top:8px";b.onclick=function(){try{var bk=D.getElementById("bsK");if(bk)bk.remove()}catch(e){}try{W.JOTA();setTimeout(function(){var i=D.getElementById("buQ"),f=D.getElementById("buF");if(i&&f){i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}},300)}catch(e){}};li.appendChild(b)}
- u.appendChild(li)}
+ u.insertBefore(li,u.firstChild)}
 
 /* 2 · Resumos: o tempo real varia; não promete "5 min" */
 function resumos(n){if(!n)return;if(n.nodeType===3){if(n.nodeValue&&n.nodeValue.indexOf("Resumo de 5 min")>=0)n.nodeValue=n.nodeValue.replace(/Resumo de 5 min/g,"Resumo rápido");return}if(n.nodeType!==1)return;var w=D.createTreeWalker(n,4),t;while((t=w.nextNode())){var v=t.nodeValue;if(v&&v.indexOf("Resumo de 5 min")>=0)t.nodeValue=v.replace(/Resumo de 5 min/g,"Resumo rápido")}}
@@ -11535,6 +11535,46 @@ function resumos(n){if(!n)return;if(n.nodeType===3){if(n.nodeValue&&n.nodeValue.
 var tm=0,pend=[];function roda(){tm=0;var l=pend;pend=[];try{busca()}catch(e){}l.forEach(function(n){try{resumos(n)}catch(e){}})}
 function iniciar(){resumos(D.body);try{new MutationObserver(function(ms){ms.forEach(function(m){for(var k=0;k<m.addedNodes.length;k++)pend.push(m.addedNodes[k])});if(!tm)tm=setTimeout(roda,60)}).observe(D.body,{childList:true,subtree:true})}catch(e){}
  D.addEventListener("input",function(e){if(e.target&&e.target.id==="bsI")setTimeout(busca,0)},true)}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+})();
+
+}</script>
+<script>/* v265 · ux-auditoria5.js */if(!(window.jvOff&&window.jvOff("auditoria5"))){
+/* v265 · auditoria (5): código único em cada questão e botão "Avisar erro" (grava na tabela reportes do Supabase; cada aluno só grava o dele, só o admin lê). */
+(function(){
+var W=window,D=document;
+var MOT=[["gabarito","Gabarito errado"],["enunciado","Enunciado ou alternativa com erro"],["comentario","Comentário do professor errado"],["desatualizada","Questão desatualizada"],["repetida","Questão repetida"],["outro","Outro"]];
+function rotulo(card){var id=card.getAttribute("data-q")||"",c=card.querySelector(".q-idc");if(!c||!id||c.getAttribute("data-jgid")===id)return;c.setAttribute("data-jgid",id);c.textContent="Q "+id.toUpperCase();c.title="Código da questão: "+id}
+function botao(card){var top=card.querySelector(".q-top");if(!top||top.querySelector(".jg-rep"))return;var b=D.createElement("button");b.type="button";b.className="jg-rep";b.textContent="Avisar erro";b.setAttribute("aria-label","Avisar erro nesta questão");b.style.cssText="margin-left:auto;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line,#d6dbe6);background:transparent;color:var(--muted,#5b6475);cursor:pointer";top.appendChild(b)}
+function form(card){var f=card.querySelector(".jg-repf");if(f){f.remove();return}var id=card.getAttribute("data-q")||"";f=D.createElement("div");f.className="jg-repf";f.style.cssText="margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line,#d6dbe6);border-radius:12px;background:var(--surface-2,rgba(0,0,0,.02))";
+ f.innerHTML='<p style="margin:0 0 6px;font-weight:600">O que está errado na questão '+id.replace(/[<>&"]/g,"")+'?</p><select class="jg-repm" style="width:100%;margin-bottom:6px">'+MOT.map(function(m){return'<option value="'+m[0]+'">'+m[1]+'</option>'}).join("")+'</select><textarea class="jg-rept" rows="2" maxlength="900" placeholder="Se quiser, explique em poucas palavras" style="width:100%;box-sizing:border-box"></textarea><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button type="button" class="jg-repok">Enviar aviso</button><button type="button" class="jg-repx">Cancelar</button><span class="jg-repmsg" role="status" style="font-size:13px;color:var(--muted,#5b6475)"></span></div>';
+ var top=card.querySelector(".q-top");if(top&&top.nextSibling)card.insertBefore(f,top.nextSibling);else card.appendChild(f)}
+function envia(card,f){var id=card.getAttribute("data-q")||"",m=f.querySelector(".jg-repm"),t=f.querySelector(".jg-rept"),msg=f.querySelector(".jg-repmsg"),ok=f.querySelector(".jg-repok");
+ var lab=(MOT.filter(function(x){return x[0]===m.value})[0]||["",""])[1],txt=(lab+(t.value.trim()?": "+t.value.trim():"")).slice(0,1000);
+ if(!W.__sb||!W.__sb.rest){msg.textContent="Entre na sua conta para avisar.";return}
+ ok.disabled=true;msg.textContent="Enviando…";
+ W.__sb.rest("/rest/v1/reportes",{m:"POST",h:{Prefer:"return=minimal"},b:{tipo:"questao",item:id.slice(0,200),motivo:txt,tela:String(location.hash||"").slice(0,300)}}).then(function(){msg.textContent="Aviso enviado. Obrigado! Vamos conferir.";setTimeout(function(){f.remove();var b=card.querySelector(".jg-rep");if(b){b.textContent="Aviso enviado";b.disabled=true}},1600)}).catch(function(e){ok.disabled=false;msg.textContent=/limite/i.test(String(e&&e.message||e))?"Você já mandou muitos avisos hoje. Tente amanhã.":"Não consegui enviar agora. Tente de novo em instantes."})}
+D.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var card=t.closest("article.q-card");if(!card)return;
+ if(t.closest(".jg-rep")){e.preventDefault();e.stopPropagation();form(card);return}
+ var f=t.closest(".jg-repf");if(!f)return;e.stopPropagation();if(t.closest(".jg-repx"))f.remove();else if(t.closest(".jg-repok"))envia(card,f)},true);
+D.addEventListener("keydown",function(e){if(e.target&&e.target.closest&&e.target.closest(".jg-repf"))e.stopPropagation()},true);
+
+/* histórico de simulados (sincroniza pela conta: chave jv_dica_*) */
+var HK="jv_dica_simhist";
+function hist(){try{var l=JSON.parse(localStorage.getItem(HK)||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}}
+function grava(r){try{if(!r||!(+r.n>0))return;var l=hist();l.unshift({d:Date.now(),h:+r.h||0,n:+r.n||0,t:+r.dur||0});localStorage.setItem(HK,JSON.stringify(l.slice(0,30)))}catch(e){}}
+W.__jgSimHist=hist;
+var rawF=W.onSimFim,embF=null,embDeF;
+function embSim(){if(embF&&embDeF===rawF)return embF;var o=rawF;embF=function(r){grava(r);if(o)return o.apply(this,arguments)};embDeF=o;return embF}
+try{Object.defineProperty(W,"onSimFim",{configurable:true,get:embSim,set:function(f){rawF=f}})}catch(e){}
+function mmss(s){s=Math.max(0,Math.round(+s||0));var m=Math.floor(s/60);return m+" min"+(s%60&&m<10?" "+(s%60)+" s":"")}
+function painelHist(){var box=D.querySelector("#qMain .q-sim");if(!box)return;var l=hist(),el=box.querySelector(".jg-simh");if(!l.length){if(el)el.remove();return}var sig=l.length+"|"+l[0].d;if(el&&el.getAttribute("data-s")===sig)return;if(!el){el=D.createElement("div");el.className="jg-simh";el.style.cssText="margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#e3e7ef)";box.appendChild(el)}el.setAttribute("data-s",sig);
+ el.innerHTML='<p style="margin:0 0 6px;font-weight:600">Seus últimos simulados</p>'+l.slice(0,5).map(function(x){var dt=new Date(x.d),p=x.n?Math.round(100*x.h/x.n):0;return'<div style="display:flex;gap:10px;font-size:13.5px;padding:3px 0"><span style="min-width:74px;color:var(--muted,#5b6475)">'+("0"+dt.getDate()).slice(-2)+"/"+("0"+(dt.getMonth()+1)).slice(-2)+'</span><span><b>'+x.h+' de '+x.n+'</b> ('+p+'%)</span><span style="color:var(--muted,#5b6475)">'+mmss(x.t)+'</span></div>'}).join("")}
+/* edital verticalizado: explica por que a soma dos grupos passa do total */
+function notaEdital(){[].forEach.call(D.querySelectorAll("#rotaN details.rn-sec"),function(d){var s=d.querySelector("summary");if(!s||!/Edital verticalizado/.test(s.textContent||"")||d.querySelector(".jg-ednota"))return;var p=D.createElement("p");p.className="jg-ednota";p.textContent="Um mesmo artigo pode cair em mais de um tópico do edital. Por isso a soma dos grupos passa do total de artigos do topo, que conta cada artigo uma vez só.";p.style.cssText="font-size:12.5px;color:var(--muted,#5b6475);margin:6px 2px 8px";s.parentNode.insertBefore(p,s.nextSibling)})}
+
+var tm=0;function roda(){try{painelHist()}catch(e){}try{notaEdital()}catch(e){}tm=0;[].forEach.call(D.querySelectorAll("article.q-card[data-q]"),function(c){try{rotulo(c);botao(c)}catch(e){}})}
+function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,120)}).observe(D.body,{childList:true,subtree:true})}catch(e){}}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
 
