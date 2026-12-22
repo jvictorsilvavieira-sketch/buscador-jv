@@ -1,7 +1,7 @@
 // JG Concursos - service worker (funciona offline depois da primeira visita)
 // v245: ícone com erro não trava a atualização; não apaga caches de outros; o .bin anterior só sai depois que o app confirma que abriu
 // o novo (guarda os 2 últimos); rede lenta na abertura mostra a cópia guardada após 4 s; versao.json nunca sai do cache.
-const V = 'bjv-v265';
+const V = 'bjv-v266';
 const DADOS = 'bjv-dados';   // conteudo-<hash>.bin: o nome muda quando o conteúdo muda, então sobrevive às versões
 // r4 · conteudo-<hash>.bin (pacote único, modo antigo) ou conteudo-a-<hash>.bin / conteudo-b-<hash>.bin (semana 1 / completo)
 const BIN = /\/conteudo-(?:([ab])-)?[0-9a-f]{8,}\.bin$/, JURIS = /\/juris(-teor)?-[0-9a-f]{8,}\.json$/;
