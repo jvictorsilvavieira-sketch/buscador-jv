@@ -75,7 +75,7 @@ W.JG245={chaves:NOVAS.slice(),canon:canon,junta:junta,
   try{if(W.__jvSyncLogo)W.__jvSyncLogo()}catch(e){}return true}catch(e){return false}},
  ler:function(c){if(NOVAS.indexOf(c)<0)return null;try{return JSON.parse(localStorage.getItem(c)||"null")}catch(e){return null}}};
 })()</script>
-<script>window.__jvB="268";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="268";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="269";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="269";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -1939,6 +1939,7 @@ body.auth-on{overflow:hidden}
 .acct .acct-st.bad{font-weight:700}
 .acct button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;padding:4px 14px;font-size:13px}
 a.auth-go{display:block;text-align:center;text-decoration:none;background:var(--accent);color:var(--accent-ink);border:0}a.auth-go[hidden]{display:none}
+.auth-cod{margin:10px 0}.auth-cod[hidden]{display:none}.auth-cod input{letter-spacing:.3em;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.auth-cod .auth-go{margin-top:8px}
 
 
 /* ===== CASCA v27: menu lateral (PC) / barra inferior (celular) ===== */
@@ -4503,7 +4504,7 @@ function sbErr(e){var m=String(e&&e.message||e);
  if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
  if(/already registered|already been registered/i.test(m))return"Este e-mail já tem conta. Use “Entrar”.";
  if(/at least \d+ char/i.test(m))return"A senha precisa ter pelo menos 6 caracteres.";
- if(/not confirmed/i.test(m))return"Confirme o e-mail (veja sua caixa de entrada) antes de entrar.";
+ if(/not confirmed/i.test(m))return"Você ainda não confirmou o e-mail. Digite abaixo o código de 8 dígitos do e-mail da JG Concursos (ou toque no link dele). Se não achar, olhe o spam ou lixo eletrônico, ou reenvie.";
  if(/rate limit|too many|seconds/i.test(m))return"Muitas tentativas. Aguarde um pouco e tente de novo.";
  if(/valid email|invalid.*email|email.*invalid/i.test(m))return"E-mail inválido.";
  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return"Sem conexão com a internet.";
@@ -4656,8 +4657,8 @@ function sbFlush(){var s=SBS.s;if(!s||SBS.busy||!db.length||window.__jvWiping||s
   fetch(SB_URL+"/rest/v1/user_data?user_id=eq."+s.uid+"&k=eq.fc_meus&updated_at=lt."+encodeURIComponent(new Date(mf.t+1).toISOString()),{method:"PATCH",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+s.access_token,Prefer:"return=minimal"},body:b}).catch(function(){})}).catch(function(){})}
 /* ---- telas ---- */
 function sbAcct(){var a=$("acct");if(!a)return;a.hidden=!SBS.s;if(SBS.s){$("acctMail").textContent=SBS.s.nome||String(SBS.s.email||"").split("@")[0];if(window.__acctAv)window.__acctAv()}}
-function sbAuthShow(mode,msg){SBS.mode=mode;var el=$("auth");el.hidden=false;document.body.classList.add("auth-on");
- var T={in:["Entrar","Entre com seu e-mail e senha.","Entrar"],up:["Criar conta","Use o mesmo e-mail da compra. Seu progresso fica salvo na sua conta, em qualquer aparelho.","Criar conta"],rec:["Recuperar senha","Enviaremos um link para você criar uma nova senha.","Enviar link"],nw:["Nova senha","Escolha a sua nova senha.","Salvar senha"]}[mode];
+function sbAuthShow(mode,msg){SBS.mode=mode;var _rb=$("authResend");if(_rb)_rb.hidden=true;var _cb=$("authCod");if(_cb)_cb.hidden=true;var el=$("auth");el.hidden=false;document.body.classList.add("auth-on");
+ var T={in:["Entrar","Entre com seu e-mail e senha.","Entrar"],up:["Criar conta","Use o mesmo e-mail da compra. Seu progresso fica salvo na sua conta, em qualquer aparelho.","Criar conta"],rec:["Recuperar senha","Enviaremos um e-mail com um código (ou um link) para você criar uma nova senha.","Enviar e-mail"],nw:["Nova senha","Escolha a sua nova senha.","Salvar senha"]}[mode];
  $("authT").textContent=T[0];$("authD").textContent=T[1];$("authGo").textContent=T[2];
  $("authPw").parentNode.hidden=(mode==="rec");$("authPw2").parentNode.hidden=!(mode==="up"||mode==="nw");$("authEm").parentNode.hidden=(mode==="nw");$("authNm").parentNode.hidden=(mode!=="up");
  $("authPw").autocomplete=(mode==="in")?"current-password":"new-password";
@@ -4666,7 +4667,17 @@ function sbAuthShow(mode,msg){SBS.mode=mode;var el=$("auth");el.hidden=false;doc
  $("authSkip").hidden=SB_OBRIG;
  $("authMsg").textContent=msg||"";$("authMsg").className="auth-msg"}
 function sbAuthHide(){$("auth").hidden=true;document.body.classList.remove("auth-on")}
-function sbMsg(t,ok){var m=$("authMsg");m.textContent=t;m.className="auth-msg "+(ok?"ok":"bad")}
+function sbMsg(t,ok){var m=$("authMsg");m.textContent=t;m.className="auth-msg "+(ok?"ok":"bad");var rb=$("authResend");if(rb)rb.hidden=true;var cb=$("authCod");if(cb)cb.hidden=true}
+/* v269 · código de 8 dígitos do e-mail (vale 60 min): confirma a conta (signup) ou abre a nova senha (recovery); o link do e-mail continua valendo */
+function sbCodigo(tipo,manter){var m=$("authMsg");if(!m)return;var c=$("authCod");if(!c){c=document.createElement("div");c.id="authCod";c.className="auth-cod";c.innerHTML='<label>Código de 8 dígitos do e-mail<input id="authCodI" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="00000000"></label><button type="button" id="authCodOk" class="primary auth-go">Confirmar código</button>';m.parentNode.insertBefore(c,m.nextSibling);var i=$("authCodI");i.addEventListener("input",function(){var v=i.value.replace(/\D/g,"").slice(0,8);if(v!==i.value)i.value=v});i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();sbVerifica()}});$("authCodOk").onclick=sbVerifica}c.dataset.t=tipo;c.hidden=false;if(!manter)$("authCodI").value=""}
+function sbVerifica(){var c=$("authCod"),t=(c&&c.dataset.t)||"up",i=$("authCodI"),cod=((i&&i.value)||"").replace(/\D/g,""),em=(($("authEm")||{}).value||"").trim().toLowerCase(),ok=$("authCodOk");
+ var volta=function(msg){sbMsg(msg);sbCodigo(t,true);sbReenvio(t==="rec"?"rec":"up")};
+ if(!em)return volta("Digite seu e-mail acima e o código de 8 dígitos.");if(cod.length!==8)return volta("O código tem 8 dígitos. Confira no e-mail da JG Concursos.");
+ if(ok)ok.disabled=true;sbMsg("Conferindo o código…",true);sbCodigo(t,true);
+ sbReq("/auth/v1/verify",{m:"POST",b:{type:t==="rec"?"recovery":"signup",email:em,token:cod}}).then(function(j){if(!j||!j.access_token)throw new Error("Token has expired or is invalid");if(t==="rec"){SBS.rec={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:+j.expires_at||Math.floor(Date.now()/1000)+(+j.expires_in||3600)};sbAuthShow("nw","Código confirmado. Escolha a sua nova senha.")}else sbEntrou(j)}).catch(function(e){var m=String(e&&e.message||e);volta(/rate limit|too many|seconds|429/i.test(m)||e&&e.status===429?"Muitas tentativas. Aguarde um pouco e tente de novo.":(/expired|invalid|otp/i.test(m)||e&&(e.status===403||e.status===401))?"Código errado ou vencido. Confira os 8 dígitos ou peça um novo: o código vale 60 minutos.":sbErr(e))}).then(function(){if(ok)ok.disabled=false})}
+/* v269 · reenviar o e-mail de confirmação ou de nova senha (espera de 60 s entre envios) */
+function sbReenvio(tipo){var m=$("authMsg");if(!m)return;var b=$("authResend");if(!b){b=document.createElement("button");b.type="button";b.id="authResend";b.className="link auth-resend";m.parentNode.insertBefore(b,m.nextSibling);b.onclick=function(){var em=(($("authEm")||{}).value||"").trim().toLowerCase();if(!em){sbMsg("Digite seu e-mail acima para reenviar.");sbReenvio(b.dataset.t);return}if(Date.now()<(sbReenvio.ate||0))return;var t=b.dataset.t,rd="?redirect_to="+encodeURIComponent(location.origin+location.pathname),pr=t==="rec"?sbReq("/auth/v1/recover"+rd,{m:"POST",b:{email:em}}):sbReq("/auth/v1/resend"+rd,{m:"POST",b:{type:"signup",email:em}});sbReenvio.ate=Date.now()+60000;sbConta();pr.then(function(){sbMsg("Enviamos de novo para "+em+". Confira a caixa de entrada e também o spam ou lixo eletrônico (remetente JG Concursos).",true)}).catch(function(e){sbMsg(sbErr(e))}).then(function(){sbReenvio(t)})}}b.dataset.t=tipo;b.hidden=false;sbConta()}
+function sbConta(){var b=$("authResend");if(!b)return;var r=Math.ceil(((sbReenvio.ate||0)-Date.now())/1000);if(r>0){b.disabled=true;b.textContent="Reenviar e-mail em "+r+" s";clearTimeout(sbConta.t);sbConta.t=setTimeout(sbConta,1000)}else{b.disabled=false;b.textContent="Reenviar e-mail"}}
 function sbEntrou(j){var s=sbSess(j),ult=sbLS("sb_last_uid",null);
  var troca=!!(ult&&ult!==s.uid),wp=troca?sbWipe():null;
  sbLW("sb_last_uid",s.uid);try{localStorage.setItem("sb_data_uid",s.uid)}catch(e){}sbSaveS(s);if(troca){try{localStorage.removeItem("jv_admin")}catch(e){}wp.then(function(){try{localStorage.setItem("sb_need_wipe","1")}catch(e){}location.reload()});return}sbAuthHide();sbAcct();$("authPw").value=$("authPw2").value="";
@@ -4678,10 +4689,10 @@ function sbSubmit(){var mode=SBS.mode,em=$("authEm").value.trim(),pw=$("authPw")
  if((mode==="up"||mode==="nw")&&pw!==pw2)return sbMsg("As duas senhas não são iguais.");
  go.disabled=true;sbMsg("Aguarde…",true);var p;
  if(mode==="in")p=sbReq("/auth/v1/token?grant_type=password",{m:"POST",b:{email:em,password:pw}}).then(sbEntrou);
- else if(mode==="up")p=sbReq("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{m:"POST",b:{email:em,password:pw,data:{nome:$("authNm").value.trim()}}}).then(function(j){if(j&&j.access_token)sbEntrou(j);else sbMsg("Conta criada! Abra o e-mail que enviamos, confirme e depois use “Entrar”.",true)});
- else if(mode==="rec")p=sbReq("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{m:"POST",b:{email:em}}).then(function(){sbMsg("Se o e-mail tiver conta, o link foi enviado. Veja também o spam.",true)});
+ else if(mode==="up")p=sbReq("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{m:"POST",b:{email:em,password:pw,data:{nome:$("authNm").value.trim()}}}).then(function(j){if(j&&j.access_token)sbEntrou(j);else{sbMsg("Conta criada! Enviamos um e-mail da JG Concursos para "+em+" com um código de 8 dígitos (ou um link). Digite o código abaixo ou toque no link. Se não chegar em alguns minutos, olhe também o spam ou lixo eletrônico.",true);sbCodigo("up");sbReenvio("up")}});
+ else if(mode==="rec")p=sbReq("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{m:"POST",b:{email:em}}).then(function(){sbMsg("Se o e-mail tiver conta, enviamos um e-mail da JG Concursos com um código de 8 dígitos (ou um link) para criar uma nova senha. Digite o código abaixo ou toque no link. Olhe também o spam ou lixo eletrônico.",true);sbCodigo("rec");sbReenvio("rec")});
  else p=sbReq("/auth/v1/user",{m:"PUT",tok:SBS.rec.access_token,b:{password:pw}}).then(function(j){var s=SBS.rec;SBS.rec=null;sbEntrou({access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at,user:{id:j.id,email:j.email,user_metadata:j.user_metadata}})});
- p.catch(function(e){if(mode==="nw"&&(e.status===401||e.status===403)){SBS.rec=null;sbAuthShow("rec","Esse link expirou ou já foi usado. Digite seu e-mail para receber um novo.");return}sbMsg(sbErr(e))}).then(function(){go.disabled=false})}
+ p.catch(function(e){if(mode==="nw"&&(e.status===401||e.status===403)){SBS.rec=null;sbAuthShow("rec","Esse link expirou ou já foi usado. Digite seu e-mail para receber um novo.");return}sbMsg(sbErr(e));if(/not confirmed/i.test(String(e&&e.message||e))){sbCodigo("up");sbReenvio("up")}}).then(function(){go.disabled=false})}
 function sbIdbClear(nome,store){return new Promise(function(ok){try{var r=indexedDB.open(nome);r.onsuccess=function(){var d=r.result;try{if(d.objectStoreNames.contains(store)){var t=d.transaction(store,"readwrite");t.objectStore(store).clear();t.oncomplete=function(){d.close();ok()};t.onerror=t.onabort=function(){d.close();ok()}}else{d.close();ok()}}catch(e){d.close();ok()}};r.onerror=r.onblocked=function(){ok()};r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}}}catch(e){ok()}})}
 /* v243 · a limpeza devolve uma promessa: quem troca de conta espera o IndexedDB esvaziar antes de recarregar */
 function sbWipe(){window.__jvWiping=true;var ps=[jvKApaga()];try{localStorage.removeItem("jv_fc_del");ps.push(sbIdbClear("jv_fc","cards"),sbIdbClear("jv_pessoal","f"));/* v247 (ag5) · cópias de aulas_edicoes/q_ajuste (conteúdo pago) não ficam no aparelho depois de Sair; o app baixa de novo ao entrar */try{localStorage.removeItem("jv_ae");localStorage.removeItem("jv_qaj")}catch(e){}ps.push(sbIdbClear("jv_ls","kv"));if(window.FC&&FC.clearAll)ps.push(FC.clearAll().catch(function(){}));for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(/^jv_dica_/.test(kk))localStorage.removeItem(kk)}}catch(e){}FCC.v=-1;FCC.val=null;db=db.filter(function(j){return!/^j/.test(j.id)});sbJApply({o:{},m:[],d:[]});if(db.length)try{clearTimeout(saveT);saveT=0;var s0=JSON.stringify(db);try{if(s0.length<3500000)localStorage.setItem(KEY,s0);else localStorage.removeItem(KEY)}catch(e){}ps.push(idbSet(KEY,s0).catch(function(){}))}catch(e){}
@@ -11593,7 +11604,7 @@ W.addEventListener("hashchange",remapeia);
 
 }</script>
 <script>/* v267 · ux-auditoria7.js */if(!(window.jvOff&&window.jvOff("auditoria7"))){
-/* v267 · auditoria (7): na aula, "anterior" e "próxima" seguem a mesma ordem da lista de aulas da matéria (agrupada por tema), sem pular aula. Por cima do motor; se não achar a aula, não faz nada. */
+/* v267 · auditoria (7) (v269: ordem sempre igual à da lista, montada pelos temas das aulas): na aula, "anterior" e "próxima" seguem a mesma ordem da lista de aulas da matéria (agrupada por tema), sem pular aula. Por cima do motor; se não achar a aula, não faz nada. */
 (function(){
 var W=window,D=document,CK="jv_aulas_ordem";
 function cache(){try{return JSON.parse(sessionStorage.getItem(CK)||"{}")||{}}catch(e){return{}}}
@@ -11604,13 +11615,13 @@ function guardaLista(){var ls=D.querySelectorAll("#viewA [data-a]");if(ls.length
 function titulo(id){var a=aulas().filter(function(x){return x.id===id})[0];return a?a.t:""}
 function corrige(){var f=D.querySelector(".t-foot");if(!f)return;var bs=f.querySelectorAll("button");if(bs.length!==2)return;var cur=(D.querySelector("[data-lida]")||{}).getAttribute&&D.querySelector("[data-lida]").getAttribute("data-lida");if(!cur)return;var a=aulas().filter(function(x){return x.id===cur})[0];if(!a)return;
  var sig=cur+"|"+(bs[0].getAttribute("data-a")||"")+"|"+(bs[1].getAttribute("data-a")||"");if(f.getAttribute("data-jgok")===sig)return;
- var c=cache()[a.m],ord=(c&&c.indexOf(cur)>=0)?c:agrupa(a.m),i=ord.indexOf(cur);if(i<0)return;
+ var ord=agrupa(a.m),i=ord.indexOf(cur);if(i<0)return;
  var pv=i>0?ord[i-1]:null,nx=i<ord.length-1?ord[i+1]:null;
  function poe(b,id,txt){if(id){b.setAttribute("data-a",id);b.disabled=false;b.textContent=txt}else{b.removeAttribute("data-a");b.disabled=true;b.textContent=txt.replace(/[^←→]/g,"").trim()}}
  poe(bs[0],pv,"← "+titulo(pv));poe(bs[1],nx,titulo(nx)+" →");
  f.setAttribute("data-jgok",cur+"|"+(bs[0].getAttribute("data-a")||"")+"|"+(bs[1].getAttribute("data-a")||""))}
 W.__jgAulaOrdem=agrupa;
-var tm=0;function roda(){tm=0;try{guardaLista()}catch(e){}try{corrige()}catch(e){}}
+var tm=0;function roda(){tm=0;try{sessionStorage.removeItem(CK)}catch(e){}try{corrige()}catch(e){}}
 function iniciar(){roda();try{new MutationObserver(function(){if(!tm)tm=setTimeout(roda,80)}).observe(D.body,{childList:true,subtree:true})}catch(e){}}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })();
