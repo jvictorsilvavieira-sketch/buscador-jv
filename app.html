@@ -4861,7 +4861,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")pfFecha()});
    O cifrar-pacotes.mjs preenche PA/PB. O pacote completo só é baixado quando a chave 12 chega (8º dia).
    v245 (esp. 9) · falha do .bin não trava o app: rede/HTTP → faixa "Tentar de novo" (Lei Seca e Juris seguem); pacote que não abre →
    pede a chave de novo e, se ainda não abrir, apaga a cópia guardada e baixa de novo 1 vez. Ao abrir, avisa o SW (guarda os 2 últimos .bin). */
-var PA="",PB="";
+var PA="conteudo-a-fd202e1127.bin",PB="conteudo-b-fa7da2451e.bin";
 function b(s){var x=atob(s),u=new Uint8Array(x.length);for(var i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u}
 function jvE(f,novo){f=f||E;if(!/\.bin$/.test(f))return Promise.resolve(b(f));return fetch(f,novo?{cache:"reload"}:undefined).then(function(r){if(!r.ok){var e=new Error("HTTP "+r.status);e.http=r.status;throw e}return r.arrayBuffer()}).then(function(x){return new Uint8Array(x)})}
 function tiraDoCache(f){try{if(!window.caches)return Promise.resolve();return caches.open("bjv-dados").then(function(c){return c.delete(new URL(f,location.href).href)}).catch(function(){})}catch(e){return Promise.resolve()}}
