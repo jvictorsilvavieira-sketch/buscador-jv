@@ -22,6 +22,20 @@ W.jvOff=function(n){if(W.jvSeguro())return true;var o=off();return!!(o.off&&o.of
 /* lista única das chaves novas (sincronizam por login e saem na troca de conta) e das técnicas (só do aparelho) */
 window.JV_CHAVES={novas:["jv_ux","jv_rv","jv_ret","jv_met","jv_un","jv_sim","jv_ouvir","jv_seg","jv_gemeos"],limpar:["jv_err","jv_err_d","jv_err_off","jv_carimbo","jv_pdf_dia","jv_skew","jv_ck","jv_uso6"],
  nunca:/^(jv_admin|jv_ck|jv_acesso|jv_build|jv_build_rl|jv_err|jv_err_d|jv_err_off|jv_dev|jv_skew|jv_disp|jv_carimbo|jv_pdf_dia|jv_off|jv_min_rl|jv_tab)$/};
+/* v277 · causa raiz G: o que apagar ao trocar de conta estava em listas escritas à mão (três), e chave nova ficava de fora: o nome (jv_nome), o simulado em andamento (jv_sim_run) e o resumo aberto passavam para a próxima conta do mesmo aparelho.
+   Agora é ao contrário: tudo do app sai, e só fica o que é do APARELHO ou já é preso à conta pelo nome ou por dentro. Chave nova sai sozinha. */
+window.JV_CHAVES.aparelho=/^(jv_(build|build_rl|min_rl|off|disp|dev|ux_dev|tab|rg|ed_lib|ed_x|fc_ed|acesso|admin|cur_draft[AE]?|onb_.+))$/;
+window.JV_LIMPA=function(){[localStorage,sessionStorage].forEach(function(L){try{for(var i=L.length-1;i>=0;i--){var k=L.key(i);if((/^jv_/.test(k)&&!JV_CHAVES.aparelho.test(k))||/^(lei_fs|sb_known|sb_del|sb_ph|sb_pk)$/.test(k))L.removeItem(k)}}catch(e){}})};
+/* v277 · causa raiz H: cada módulo lia o que está guardado no aparelho confiando no formato. Um valor estragado derrubava a tela, e uma chave perdida (com a marca de "já sincronizado" intacta) fazia o aparelho subir só o que veio depois, por cima da conta.
+   Aqui é a porta de entrada: valor que não é do formato esperado sai antes de qualquer módulo ler, e a chave perdida ou estragada perde a marca, então a próxima sincronização junta com a conta como num aparelho novo. */
+window.JV_CONFERE=function(){var L=localStorage,SY={jv_q:"questoes",jv_t_done:"teoria_done",jv_t_notas:"teoria_notas",jv_t_plano:"teoria_plano",jv_t_cron:"teoria_cron",jv_rota:"rota",jv_fc_auto:"flash"},ruim=[],u="",mt=null,mud=false,k;
+ try{u=(JSON.parse(L.getItem("sb_session")||"null")||{}).uid||"";mt=u&&JSON.parse(L.getItem("sb_meta:"+u)||"null")}catch(e){}
+ if(mt&&(typeof mt!=="object"||Array.isArray(mt))){mt=null;L.removeItem("sb_meta:"+u)}
+ Object.keys(SY).concat(JV_CHAVES.novas,["jv_v85","jv_v85m","jv_game","jv_meta_lei","jv_q_f","jv_x8","jv_sim_run","jv_gemeos","jv_fc_del","sb_ph","sb_known"]).forEach(function(k){var r=L.getItem(k);if(r==null)return;var v;try{v=JSON.parse(r)}catch(e){v=0}if(!v||typeof v!=="object"||Array.isArray(v)){L.removeItem(k);ruim.push(k)}});
+ ["sb_del","sb_pk"].forEach(function(k){var r=L.getItem(k);if(r==null)return;var v;try{v=JSON.parse(r)}catch(e){v=0}if(!Array.isArray(v))L.removeItem(k)});
+ if(mt){for(k in SY)if(L.getItem(k)==null&&mt[SY[k]]&&!/^2:/.test(mt[SY[k]].h||"")){delete mt[SY[k]];mud=true}if(mud)L.setItem("sb_meta:"+u,JSON.stringify(mt))}
+ if(ruim.length&&window.__jvLog)try{__jvLog("aviso","guardado estragado no aparelho: "+ruim.join(", "))}catch(e){}return ruim};
+try{JV_CONFERE()}catch(e){}
 /* v260 · endereço desconhecido (ex.: #/abc) deixava "Carregando seu painel…" para sempre: se o app não abriu em 6 s, volta para o Hoje */
 try{(function(){var OK=/^#\/(hoje|rota|aulas|resumos|flashcards|jurisprudencia|lei|questoes)(\/|$)/;setTimeout(function(){try{var h=location.hash||"",b=document.getElementById("bootMsg");if(/^#\//.test(h)&&!OK.test(h)&&b&&b.offsetHeight>0){history.replaceState(null,"",location.pathname+location.search+"#/hoje");location.reload()}}catch(e){}},6000)})()}catch(e){}
 /* v254 · recomeço do zero: repete a limpeza logo na abertura seguinte (algum módulo pode ter gravado de novo ao fechar a página) */
@@ -145,7 +159,7 @@ W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||
  P.setItem=function(k,v){if(k==="jv_ae"&&this===LS)return;return S.apply(this,arguments)}}catch(e){}})();
 
 }</script>
-<script>window.__jvB="276";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="276";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="277";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="277";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -3105,7 +3119,7 @@ html:not([data-theme="dark"]) #qGrid .qg-s span{color:#4E5D6C!important}
 </style>
 </head>
 <script>/* v221 · dono dos dados: se a sessão é de outra conta, apaga o que sobrou da anterior ANTES de qualquer módulo ler */(function(){try{var L=localStorage,S=JSON.parse(L.getItem("sb_session")||"null"),u=S&&S.uid;if(!u)return;var own=L.getItem("sb_data_uid"),lu=null;try{lu=JSON.parse(L.getItem("sb_last_uid"))}catch(e){}
-if(own===u)return;if(own||(lu&&lu!==u)){["jv_t_done","jv_t_notas","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_q_f","sb_known","sb_del","jv_rota","jv_fc_auto","sb_ph","jv_game","jv_desde","jv_v85","jv_v85m","jv_v84_cel","jv_a_mat","jv_a_last","jv_t_mat","jv_t_last","jv_lei_last","jv_lei_pos","jv_jx_last","jv_tree_off","jv_lfold","jv_tfold","jv_auto_ed","jv_foto","jv_h_meta","jv_v84_rec","jv_v84_pomo","jv_v84_pomo_cfg","jv_tutor","jv_x8","jv_fc_del","jv_theme","jv_meta_lei","lei_fs","jv_aulas","jv_admin","jv_ux","jv_rv","jv_ret","jv_met","jv_un","jv_sim","jv_ouvir","jv_seg","sb_pk"].concat((window.JV_CHAVES&&JV_CHAVES.limpar)||[]).forEach(function(k){L.removeItem(k)});for(var i=L.length-1;i>=0;i--){var kk=L.key(i);if(/^jv_dica_/.test(kk)||/^jurisprudencia:v1/.test(kk))L.removeItem(kk)}L.setItem("sb_need_wipe","1");try{indexedDB.deleteDatabase("jv_sec")}catch(e){}try{var ir=indexedDB.open("bjv",1);ir.onupgradeneeded=function(){ir.result.createObjectStore("kv")};ir.onsuccess=function(){var d=ir.result;try{var t=d.transaction("kv","readwrite"),st=t.objectStore("kv");["jurisprudencia:v1","marcas_txt","leis_marcas"].forEach(function(k){st.delete(k)});t.oncomplete=t.onerror=t.onabort=function(){d.close()}}catch(e){d.close()}}}catch(e){}}
+if(own===u)return;if(own||(lu&&lu!==u)){JV_LIMPA();L.removeItem("jv_admin");for(var i=L.length-1;i>=0;i--){var kk=L.key(i);if(/^jurisprudencia:v1/.test(kk))L.removeItem(kk)}L.setItem("sb_need_wipe","1");try{indexedDB.deleteDatabase("jv_sec")}catch(e){}try{var ir=indexedDB.open("bjv",1);ir.onupgradeneeded=function(){ir.result.createObjectStore("kv")};ir.onsuccess=function(){var d=ir.result;try{var t=d.transaction("kv","readwrite"),st=t.objectStore("kv");["jurisprudencia:v1","marcas_txt","leis_marcas"].forEach(function(k){st.delete(k)});t.oncomplete=t.onerror=t.onabort=function(){d.close()}}catch(e){d.close()}}}catch(e){}}
 L.setItem("sb_data_uid",u)}catch(e){}})();</script>
 <script>(function(){var a=0;try{if(/[?&]admin=0/.test(location.search))localStorage.removeItem("jv_admin");a=localStorage.getItem("jv_admin")==="1"}catch(e){}if(!a){var st=document.createElement("style");st.id="jvHideAdm";st.textContent="#novo,#pack,#oficial,#exp,#imp,#lImp,#lExp,#lAtual,#edAdmBar,#lStatus,#lDel,.cur-adm,.fq-x,#ovM{display:none!important}";document.head.appendChild(st)}})()</script>
 <body class="pen"><div id="jvbuild" style="position:fixed;left:8px;bottom:3px;z-index:99999;font:600 10px Inter,sans-serif;color:#8a96a3;opacity:.75;pointer-events:none"></div><script>try{document.getElementById("jvbuild").textContent="v"+(window.__jvB||"")}catch(e){}</script>
@@ -4504,9 +4518,10 @@ function sbAbre(k,k2){window.__jvK=k;window.__jvK2=k2||null;if(window.jvDesbloqu
 /* JV_FULL: no modo antigo (1 pacote) continua sendo o libera_tudo, igual à v244; com 2 pacotes, só com o pacote completo aberto */
 window.jvAcessoAjusta=function(){var t=window.JV_TUDO_SRV;if(t===undefined)return;if(window.jvPacotes&&window.jvPacotes())window.JV_FULL=!!t&&window.JV_PACOTE==="completo";else window.JV_FULL=!!window.JV_LIBERA_TUDO;try{document.dispatchEvent(new Event("jv-acesso"))}catch(e){}};
 /* 8º dia com o app aberto (só com 2 pacotes): busca a chave 12; se vier, avisa e abre tudo ao tocar (ou na próxima abertura) */
-function sbVira(forca){if(!SBS.s||window.JV_PACOTE!=="semana1")return Promise.resolve(false);var lib=window.JV_LIBERA_EM||0;if(!forca&&!window.JV_TUDO_SRV&&lib&&Date.now()<lib-6e4)return Promise.resolve(false);var u=SBS.s.uid;
+function sbVira(forca){if(!SBS.s||window.JV_PACOTE!=="semana1"||(!forca&&(SBS.viu===SBS.s.uid||SBS.vindo))/* v277 · a chave completa já está guardada: antes pedia de novo a cada 10 min até recarregar, e cada pedido conta no limite do dia */)return Promise.resolve(false);var lib=window.JV_LIBERA_EM||0;if(!forca&&!window.JV_TUDO_SRV&&lib&&Date.now()<lib-6e4)return Promise.resolve(false);var u=SBS.s.uid;
  var pq=JVSEG.ck===true?sbAuthReq("/rest/v1/rpc/chave_pega",{m:"POST",b:{p_id:12}}):sbAuthReq("/rest/v1/chave_conteudo?select=id,k&id=eq.12").then(function(r){return r&&r[0]&&r[0].k});
- return pq.then(function(k2){if(!k2||!SBS.s||SBS.s.uid!==u)return false;return jvKGuarda(u,window.__jvK,k2).then(function(){jvAvisoTudo();return true})}).catch(function(){return false})}
+ SBS.vindo=1;pq.then(function(){SBS.vindo=0},function(){SBS.vindo=0});
+ return pq.then(function(k2){if(!k2||!SBS.s||SBS.s.uid!==u)return false;SBS.viu=u;return jvKGuarda(u,window.__jvK,k2).then(function(){jvAvisoTudo();return true})}).catch(function(){return false})}
 window.jvAbrirTudo=function(){return sbVira(true).then(function(ok){if(ok)location.reload();return ok})};
 function jvAvisoTudo(){if(document.getElementById("jvTudo"))return;var a=document.createElement("div");a.id="jvTudo";a.setAttribute("role","status");a.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:100002;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);border-radius:14px;padding:8px 8px 8px 16px;font:600 14px/1.35 Inter,system-ui,sans-serif;background:#0F1A26;color:#fff;box-shadow:0 12px 30px rgba(15,26,38,.22)";a.innerHTML='<span>Todo o conteúdo foi liberado.</span><button type="button" style="border:0;border-radius:10px;padding:9px 14px;font:700 14px Inter,system-ui,sans-serif;background:#7DB2E8;color:#0B0F14;cursor:pointer">Abrir tudo</button>';a.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(a)}
 /* v245 (esp. 9) · falha do .bin não trava o app: faixa com "Tentar de novo"; Lei Seca e Jurisprudência continuam funcionando.
@@ -4575,7 +4590,7 @@ function sbChave(){var dois=!!(window.jvPacotes&&window.jvPacotes()),u=SBS.s&&SB
 function sbAulas(){var em=String(SBS.s.email||"").toLowerCase(),ap=function(v){window.JV_AULAS=!!v;try{localStorage.setItem("jv_aulas",v?"1":"0");document.body.classList.toggle("jv-aulas",!!v||!!window.JV_AULAS_RG)}catch(e){}};try{if(localStorage.getItem("jv_aulas")==="1")ap(1)}catch(e){}return sbTok().then(function(t){return sbReq("/rest/v1/liberados?select=aulas&email=eq."+encodeURIComponent(em),{tok:t})}).then(function(r){ap(r&&r[0]&&r[0].aulas)}).catch(function(){})}
 /* v245 (esp. 10) · prazo dos 7 dias vem do servidor (jv_acesso, com a hora do servidor para corrigir relógio errado no aparelho).
    Sem a função no Supabase, cai no jeito antigo (liberados.criado_em + libera_tudo), igual à v244. O que trava de verdade é a chave 12. */
-function sbPrazo(desde,tudo,lib,lt){if(desde){window.JV_DESDE=desde;sbLW("jv_desde",desde)}window.JV_LIBERA_EM=lib||(desde?desde+7*864e5:0);window.JV_LIBERA_TUDO=!!lt;window.JV_TUDO_SRV=!!tudo;window.jvAcessoAjusta();if(window.JV_PACOTE==="semana1"&&tudo)sbVira(true)}
+function sbPrazo(desde,tudo,lib,lt){if(desde){window.JV_DESDE=desde;sbLW("jv_desde",desde)}window.JV_LIBERA_EM=lib||(desde?desde+7*864e5:0);window.JV_LIBERA_TUDO=!!lt;window.JV_TUDO_SRV=!!tudo;window.jvAcessoAjusta();if(window.JV_PACOTE==="semana1"&&tudo)sbVira()}
 var SBX={acesso:null};
 function sbExtra(){var em=String(SBS.s.email||"").toLowerCase();
  var leg=function(){return sbTok().then(function(t){return sbReq("/rest/v1/liberados?select=criado_em,libera_tudo&email=eq."+encodeURIComponent(em),{tok:t})}).then(function(r){if(r&&r[0]){var d=Date.parse(r[0].criado_em)||0,lt=!!r[0].libera_tudo;sbPrazo(d,lt||!!(d&&Date.now()>=d+7*864e5),0,lt)}})};
@@ -4674,19 +4689,38 @@ function sbApply(k,v){
  var relo=function(){try{if(LZ.laws&&!$("viewL").hidden)lzDesenha()}catch(e){}};
  if(k==="leis_marcas"){LZ.marcas=v||{};return idbSet(k,LZ.marcas).catch(function(){}).then(relo)}
  if(k==="marcas_txt"){JVH.d=v||{};return idbSet(k,JVH.d).catch(function(){}).then(relo)}}
+/* v277 · causa raiz C: o placar do dia (_d) é um contador à parte das respostas. Na junção as respostas dos dois aparelhos se somam, mas o placar ficava com o maior dos dois, e "feitas hoje" dizia menos do que o aluno respondeu. O placar nunca pode ser menor que as respostas daquele dia. */
+function sbDiaQ(r){var n={},x,p2=function(v){return("0"+v).slice(-2)};for(x in r){var o=r[x];if(x==="_d"||!o||!o.n||!o.t)continue;var d=new Date(o.t),z=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),e=n[z]||(n[z]=[0,0]);e[0]++;if(o.c===1)e[1]++}
+ for(x in n){r._d=r._d||{};var u=r._d[x]||[0,0];if(n[x][0]>u[0]||n[x][1]>u[1])r._d[x]=[Math.max(u[0],n[x][0]),Math.max(u[1],n[x][1])]}}
+function sbDesde(r,z){if(r._z===z)return r;var o={_z:z},x;for(x in r)if(x!=="_d"&&x!=="_z"&&(r[x]&&(r[x].u||r[x].t)||0)>z)o[x]=r[x];return o}
 function sbMerge(k,a,b){a=a||{};b=b||{};
  if(k==="julgados"){var o=Object.assign({},a.o,b.o),mm={},d={};(a.m||[]).concat(b.m||[]).forEach(function(x){mm[x.id]=x});(a.d||[]).concat(b.d||[]).forEach(function(x){d[x]=1});
   return{o:o,m:Object.keys(mm).map(function(i){return mm[i]}),d:Object.keys(d).sort()}}
- if(k==="questoes"){var r={},x,y;for(x in a)r[x]=a[x];for(y in b){if(y==="_d"){var d=Object.assign({},a._d||{});for(var z in b._d){var u=d[z],w=b._d[z];d[z]=u?[Math.max(u[0],w[0]),Math.max(u[1],w[1])]:w}r._d=d}else if(!a[y]||(b[y].u||b[y].t||0)>=(a[y].u||a[y].t||0))r[y]=b[y]}return r}
+ if(k==="questoes"){var r={},x,y,z0=Math.max(a._z||0,b._z||0);if(z0){a=sbDesde(a,z0);b=sbDesde(b,z0)}for(x in a)r[x]=a[x];for(y in b){if(y==="_z")continue;if(y==="_d"){var d=Object.assign({},a._d||{});for(var z in b._d){var u=d[z],w=b._d[z];d[z]=u?[Math.max(u[0],w[0]),Math.max(u[1],w[1])]:w}r._d=d}else if(!a[y]||(b[y].u||b[y].t||0)>=(a[y].u||a[y].t||0))r[y]=b[y]}sbDiaQ(r);return r}
  if(k==="fc_meus")return fcMerge(a,b);
  if(k==="prefs"){var r={};for(var x in a){if(x==="jv_v85m"||sbJunta(x))continue;r[x]=a[x]}for(var y in b){if(y==="jv_v85m"||sbJunta(y))continue;if(!r[y]||(b[y].t||0)>(r[y].t||0))r[y]=b[y]}if(a.jv_v85&&b.jv_v85&&a.jv_v85.v!==b.jv_v85.v){try{r.jv_v85={v:sbV85J(a.jv_v85.v,b.jv_v85.v,a.jv_v85.t,b.jv_v85.t),t:Math.max(a.jv_v85.t||0,b.jv_v85.t||0)}}catch(e){}}if(a.jv_v85m||b.jv_v85m){var ma=a.jv_v85m,mb=b.jv_v85m,pa,pb;try{pa=ma&&JSON.parse(ma.v)}catch(e){}try{pb=mb&&JSON.parse(mb.v)}catch(e){}r.jv_v85m={v:JSON.stringify(agMerge(pa,pb)),t:Math.max(ma&&ma.t||0,mb&&mb.t||0)}}if(window.JV_CHAVES)JV_CHAVES.novas.forEach(function(q){var ja=a[q],jb=b[q];if(!ja&&!jb)return;r[q]=ja&&jb&&window.JG245?{v:JG245.juntar(q,ja.v,jb.v),t:Math.max(ja.t||0,jb.t||0)}:(ja||jb)});return r}
  if(k==="prefs_old"){var r={};for(var x in a)r[x]=a[x];for(var y in b){if(!r[y]||(b[y].t||0)>(r[y].t||0))r[y]=b[y]}return r}
  if(k==="flash"){var r=Object.assign({},a);for(var x in b){if(!r[x]||(b[x].last||0)>=(r[x].last||0))r[x]=b[x]}return r}
  if(k==="leis_marcas"){var r=Object.assign({},a);for(var x in b)r[x]=Object.assign({},a[x],b[x]);return r}
  return Object.assign({},a,b)}
+/* v277 · causa raiz D: a junção só sabia somar. Sem lembrar o que já estava salvo dos dois lados, "o aluno apagou" e "este aparelho ainda não tem" eram a mesma coisa, e o que o aluno desmarcava ou apagava voltava.
+   Agora a marca da última sincronização (sb_meta) guarda também a impressão de cada item (b). Junção de três pontas: item que existia e sumiu de um lado, sem ter mudado no outro, foi apagado.
+   Proteção: chave ausente, ou mais de 5 itens e mais da metade sumindo de uma vez, é tratado como perda de dados, nunca como apagar. */
+var SB_3={teoria_done:1,teoria_notas:1,teoria_plano:1,teoria_cron:1,rota:1,marcas_txt:1,leis_marcas:1};
+/* leis_marcas tem dois andares (lei > artigo): a comparação é por artigo */
+function sbPlano(k,v){if(k!=="leis_marcas")return v||{};var o={},l,a;for(l in (v||{}))for(a in v[l])o[l+"|"+a]=v[l][a];return o}
+function sbMonta(k,o){if(k!=="leis_marcas")return o;var r={},i;for(i in o){var p=i.indexOf("|"),l=i.slice(0,p);(r[l]=r[l]||{})[i.slice(p+1)]=o[i]}return r}
+function sbMk(k,v,t){var m={h:sbH(v),t:t};if(SB_3[k]){m.b={};v=sbPlano(k,v);for(var i in v)m.b[i]=sbH(v[i])}return m}
+/* f: itens mandados no envio rápido (ao sair da tela), que podem já estar na conta sem constar na marca */
+async function sb3(k,b,L,R,f){f=f||{};L=sbPlano(k,L);R=sbPlano(k,R);var sumiu=function(X){var n=0,t=0,i;for(i in b){t++;if(!(i in X))n++}return n>5&&n*2>t},bruto=null,r={},i;try{bruto=SB_LSK[k]?localStorage.getItem(SB_LSK[k]):await idbGet(k)}catch(e){}
+ var okL=bruto!=null&&!sumiu(L),okR=!sumiu(R);
+ for(i in R){if(i in L)r[i]=sbH(L[i])===b[i]?R[i]:L[i];else{var hr=sbH(R[i]);if(!(okL&&(b[i]===hr||f[i]===hr)))r[i]=R[i]}}
+ for(i in L)if(!(i in R)&&!(okR&&b[i]!==undefined&&sbH(L[i])===b[i]))r[i]=L[i];return sbMonta(k,r)}
+/* "Zerar meu progresso" das Questões grava {}: vira uma marca com a hora, que vale para a conta e para os outros aparelhos (o que for respondido depois fica) */
+function sbZerou(mt){try{if(localStorage.getItem("jv_q")==="{}"&&mt.questoes&&mt.questoes.h!==sbH({}))localStorage.setItem("jv_q",JSON.stringify({_z:window.JV_T?JV_T():Date.now()}))}catch(e){}}
 function sbEmpty(k,v){return k==="julgados"?(!v||(sbObjEmpty(v.o)&&!(v.m||[]).length&&!(v.d||[]).length)):sbObjEmpty(v)}
 function sbMeta(){return sbLS("sb_meta:"+SBS.s.uid,{})}
-function sbDirty(){if(!SBS.s)return Promise.resolve(false);var mt=sbMeta();
+function sbDirty(){if(!SBS.s)return Promise.resolve(false);var mt=sbMeta();sbZerou(mt);
  return Promise.all(SB_KEYS.map(function(k){return sbLocal(k).then(function(v){return v!=null&&sbH(v)!==(mt[k]&&mt[k].h)&&!(sbEmpty(k,v)&&!mt[k])})})).then(function(a){return a.some(Boolean)})}
 /* v245 (esp. 9) · erros registrados no aparelho sobem enxutos para a conta (tabela app_erros). Sem a tabela (SQL pendente), para por 7 dias
    e o app segue igual. No navegador: até 10 linhas por envio, 1 envio a cada 10 min, 20 por dia; o teto de verdade é do servidor. */
@@ -4718,37 +4752,40 @@ function sbStatus(t,cls){SBS.msg=t;var e=$("acctSt");if(e){e.textContent=t;e.cla
 async function sbSync(forca){
  if(!SBS.s||SBS.busy||!db.length)return;if(forca!==true&&SBS.prox&&Date.now()<SBS.prox)return;/* v245 · espera crescente depois de falha */SBS.busy=true;sbStatus("Sincronizando…");
  try{
-  var tok=await sbTok(),uid=SBS.s.uid,mt=sbMeta();
+  var tok=await sbTok(),uid=SBS.s.uid,mt=sbMeta();sbZerou(mt);
   /* v243 · economia de cota: primeiro só as datas; o conteúdo (v) só das chaves que mudaram em outro aparelho */
   var hd=await sbAuthReq("/rest/v1/user_data?select=k,updated_at&user_id=eq."+uid),rem={},L={},need=[];
-  hd.forEach(function(r){rem[r.k]={t:Date.parse(r.updated_at),nv:1}});
+  hd.forEach(function(r){rem[r.k]={t:Date.parse(r.updated_at),u:r.updated_at,nv:1}});
   /* v254 · a conta recomeçou do zero em outro aparelho: limpa este antes de juntar (senão a junção traria tudo de volta) */
   var rzm=await rzVe(uid,rem.prefs,mt.prefs);if(rzm){SBS.busy=false;sbStatus("Recomeçando do zero…");rzAplica(rzm,uid);return}
   for(var i0=0;i0<SB_KEYS.length;i0++){var k0=SB_KEYS[i0],r0=rem[k0],m0=mt[k0];L[k0]=await sbLocal(k0);if(L[k0]==null){delete L[k0];continue}/* v249 (ag6) · chave que este aparelho ainda não sabe ler (flashcards antes do motor abrir) fica para a próxima: não sobe, não aplica, não avança a marca */
    if(r0&&(!m0||r0.t>m0.t||(sbEmpty(k0,L[k0])&&sbH(L[k0])!==m0.h)))need.push(k0)}
   if(need.length){var rows=await sbAuthReq("/rest/v1/user_data?select=k,v,updated_at&user_id=eq."+uid+"&k=in.("+need.join(",")+")");
-   rows.forEach(function(r){rem[r.k]={v:r.v,t:Date.parse(r.updated_at)}})}
-  var up=[];
-  for(var i=0;i<SB_KEYS.length;i++){if(!(SB_KEYS[i] in L))continue;var k=SB_KEYS[i],loc=L[k],lh=sbH(loc),m=mt[k],r=rem[k];
+   rows.forEach(function(r){rem[r.k]={v:r.v,t:Date.parse(r.updated_at),u:r.updated_at}})}
+  var up=[],nc=SBS.nc||(SBS.nc={}),conf=0;
+  for(var i=0;i<SB_KEYS.length;i++){if(!(SB_KEYS[i] in L))continue;var k=SB_KEYS[i],loc=L[k];/* v277 · causa raiz A: L foi lido antes da rede. O que o aluno respondeu, marcou ou mudou durante a espera estava fora de L e era apagado ao aplicar a conta. Quem vai juntar, aplicar ou subir relê o aparelho na hora. */if(need.indexOf(k)>=0||!mt[k]||sbH(loc)!==mt[k].h){loc=await sbLocal(k);if(loc==null)continue}var lh=sbH(loc),m=mt[k],r=rem[k];
    if(!r){if(!sbEmpty(k,loc))up.push([k,loc]);continue}
    if(!m){var mg=sbMerge(k,loc,r.v);
      if(sbH(mg)!==lh){await sbApply(k,mg);mg=await sbLocal(k)}
-     if(sbH(mg)!==sbH(r.v))up.push([k,mg]);else mt[k]={h:sbH(mg),t:r.t};continue}
+     mt[k]=sbMk(k,r.v,r.t);if(sbH(mg)!==sbH(r.v))up.push([k,mg]);continue}
+   if(SB_3[k]&&m.b&&!r.nv){var qa=window.__jvQuota||0,mj=await sb3(k,m.b,loc,r.v||{},m.f);if(sbH(mj)!==lh)await sbApply(k,mj);if((window.__jvQuota||0)!==qa){mt[k]={h:sbH(await sbLocal(k)),t:0};if(sbH(mj)!==sbH(r.v))up.push([k,mj,1])}else{mt[k]=sbMk(k,r.v||{},r.t);/* a marca é sempre o que a conta tem: o que falta subir é a diferença; se a subida for recusada, a próxima junção sabe o que veio de lá */if(sbH(mj)!==sbH(r.v))up.push([k,mj])}continue}
    /* v206 · conta vazia e aparelho com dados: os dados do aparelho sobem (recupera progresso) */
    if(k!=="julgados"&&!r.nv&&sbEmpty(k,r.v)&&!sbEmpty(k,loc)){up.push([k,loc]);continue}
    /* v206 · um aparelho vazio nunca sobrescreve o que já está salvo na conta */
-   if(k!=="julgados"&&!r.nv&&sbEmpty(k,loc)&&!sbEmpty(k,r.v)){await sbApply(k,r.v);mt[k]={h:sbH(await sbLocal(k)),t:r.t};continue}
+   if(k!=="julgados"&&!r.nv&&sbEmpty(k,loc)&&!sbEmpty(k,r.v)){await sbApply(k,r.v);mt[k]=sbMk(k,await sbLocal(k),r.t);continue}
    if(r.t>m.t){var q0=window.__jvQuota||0,mem=r.v;
-     if(lh===m.h&&k!=="prefs"){await sbApply(k,r.v);var la=await sbLocal(k);mt[k]={h:sbH(la),t:r.t};/* v249 (ag6) · ficou exclusão de flashcard feita aqui durante a sincronização: sobe já */if(k==="fc_meus"&&la&&Object.keys(la.d||{}).length>Object.keys((r.v&&r.v.d)||{}).length)up.push([k,la])}
+     if(lh===m.h&&k!=="prefs"){await sbApply(k,r.v);var la=await sbLocal(k);mt[k]=sbMk(k,la,r.t);/* v249 (ag6) · ficou exclusão de flashcard feita aqui durante a sincronização: sobe já */if(k==="fc_meus"&&la&&Object.keys(la.d||{}).length>Object.keys((r.v&&r.v.d)||{}).length)up.push([k,la])}
      else{var mg2=(k==="prefs"||k==="fc_meus")?sbMerge(k,loc,r.v):sbMerge(k,r.v,loc);mem=mg2;await sbApply(k,mg2);mg2=await sbLocal(k);if(k==="prefs"&&sbPrefEq(mg2,r.v))mt[k]={h:sbH(mg2),t:r.t};else up.push([k,mg2])}/* v245 · prefs sempre junta: se a conta perdeu uma chave (aparelho com versão velha), este aparelho devolve *//* v243 · os dois aparelhos mudaram: junta sempre (no mesmo item vence este aparelho), nunca apaga o progresso do outro */
    /* v247 (ag5) · armazenamento cheio: a junção não coube neste aparelho. Antes subia a cópia velha do aparelho, que apagava na conta o que veio do outro aparelho (e o outro aparelho, sem mudança local, aplicava essa cópia e perdia também), num vai e volta. Agora sobe a junção feita na memória (se a conta ainda não a tem) e marca a chave (t:0) para juntar de novo na próxima vez, nunca subir a cópia local sozinha. */
    if((window.__jvQuota||0)!==q0&&(k==="prefs"||SB_LSK[k])){for(var iu=up.length-1;iu>=0;iu--)if(up[iu][0]===k)up.splice(iu,1);if(k==="prefs"?!sbPrefEq(mem,r.v):sbH(mem)!==sbH(r.v))up.push([k,mem,1]);mt[k]={h:sbH(await sbLocal(k)),t:0}}
    }else if(lh!==m.h)up.push([k,loc])}
   for(var j=0;j<up.length;j++){var kk=up[j][0],vv=up[j][1];if(vv==null)continue;
-   var res;try{res=await sbAuthReq("/rest/v1/user_data?on_conflict=user_id,k&select=k,updated_at",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=representation"},b:[{user_id:uid,k:kk,v:vv}]})}catch(e5){if((kk==="questoes"||kk==="flash"||kk==="prefs"||kk==="fc_meus")&&/check|constraint|violat/i.test(String(e5.message))){if(window.jvLog)jvLog("sync","chave recusada: "+kk);SB_KEYS.splice(SB_KEYS.indexOf(kk),1);continue}throw e5}
-   if(!up[j][2])mt[kk]={h:sbH(vv),t:Date.parse(res&&res[0]&&res[0].updated_at)||Date.now()};sbLW("sb_meta:"+uid,mt);/* v245 · relógio confiável: diferença para a hora do servidor (limitada a ±1 dia) */try{var ut=Date.parse(res&&res[0]&&res[0].updated_at);if(ut)localStorage.setItem("jv_skew",String(Math.round(Math.max(-864e5,Math.min(864e5,ut-Date.now())))))}catch(e6){}}
+   /* v277 · causa raiz B: a subida gravava por cima do que outro aparelho tivesse enviado depois da nossa leitura (e o outro, ao ler, perdia também). Agora só grava se a linha da conta ainda é a que foi lida; se mudou, não grava, relê e junta logo em seguida. Se a conta recusar 2 vezes a MESMA versão que está lá (não é outro aparelho, é defeito), volta ao jeito antigo, para nunca ficar sem salvar. */
+   var rr=rem[kk],ver=rr&&rr.u||"-",livre=!!nc[kk]&&nc[kk].u===ver&&nc[kk].n>=2,cd=!livre&&rr&&rr.u,res;try{res=cd?await sbAuthReq("/rest/v1/user_data?user_id=eq."+uid+"&k=eq."+kk+"&updated_at=eq."+encodeURIComponent(rr.u)+"&select=k,updated_at",{m:"PATCH",h:{Prefer:"return=representation"},b:{v:vv}}):await sbAuthReq("/rest/v1/user_data?on_conflict=user_id,k&select=k,updated_at",{m:"POST",h:{Prefer:"resolution="+(rr||livre?"merge":"ignore")+"-duplicates,return=representation"},b:[{user_id:uid,k:kk,v:vv}]});if(!livre&&!(res&&res[0])){/* só vale como salvo se a conta devolveu a linha gravada */nc[kk]=nc[kk]&&nc[kk].u===ver?{u:ver,n:nc[kk].n+1}:{u:ver,n:1};conf=1;continue}delete nc[kk]}catch(e5){if((kk==="questoes"||kk==="flash"||kk==="prefs"||kk==="fc_meus")&&/check|constraint|violat/i.test(String(e5.message))){if(window.jvLog)jvLog("sync","chave recusada: "+kk);SB_KEYS.splice(SB_KEYS.indexOf(kk),1);continue}throw e5}
+   if(!up[j][2])mt[kk]=sbMk(kk,vv,Date.parse(res&&res[0]&&res[0].updated_at)||Date.now());sbLW("sb_meta:"+uid,mt);/* v245 · relógio confiável: diferença para a hora do servidor (limitada a ±1 dia) */try{var ut=Date.parse(res&&res[0]&&res[0].updated_at);if(ut)localStorage.setItem("jv_skew",String(Math.round(Math.max(-864e5,Math.min(864e5,ut-Date.now())))))}catch(e6){}}
   sbLW("sb_meta:"+uid,mt);SBS.last=Date.now();
   sbStatus("✓ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"ok");SBS.falhas=0;SBS.prox=0;SBS.semRede=false;try{jvLogEnvia(false)}catch(e7){}
+ if(conf)setTimeout(function(){sbSync(true)},1500);/* v277 · alguém gravou no meio: relê e junta já */
  }catch(e){/* v245 (esp. 9) · Supabase com erro: espera que dobra (15 s, 30 s, 1 min… até 30 min); zera no sucesso e quando a internet volta */SBS.falhas=(SBS.falhas||0)+1;SBS.prox=Date.now()+Math.min(15000*Math.pow(2,SBS.falhas),18e5);var semRede=navigator.onLine===false||/fetch|Network|Load failed/i.test(String(e.message));SBS.semRede=semRede;sbStatus(semRede?"Sem conexão — salvo neste aparelho":SBS.falhas>1?"Sem conexão com a sua conta agora. Seu estudo está salvo neste aparelho e sobe sozinho quando voltar.":"Erro ao sincronizar: "+sbErr(e),"bad");if(!semRede&&window.jvLog&&Date.now()-(SBS.logT||0)>36e5){SBS.logT=Date.now();jvLog("sync",(e.status?"HTTP "+e.status+" ":"")+String(e.message||"").slice(0,120))}}
  SBS.busy=false}
 /* v243 · no máximo uma gravação a cada 15 s e conferência da conta a cada 2 min; ao esconder/fechar a aba, envia o que faltou */
@@ -4761,7 +4798,7 @@ function sbFlush(){var s=SBS.s;if(!s||SBS.busy||!db.length||window.__jvWiping||s
  var cur={prefs:function(){return sbPrefBuild()},julgados:function(){return sbJBuild()},leis_marcas:function(){return LZ.marcas||null},marcas_txt:function(){return(typeof JVH!=="undefined"&&JVH.d)||null}};
  ["questoes","flash","rota","teoria_done","teoria_notas","teoria_plano","teoria_cron","julgados","leis_marcas","marcas_txt","prefs"].forEach(function(k){var m=mt[k];if(!m||!m.t||SB_KEYS.indexOf(k)<0)return;
   var v=cur[k]?cur[k]():(sbLS(SB_LSK[k],{})||{});if(v==null||sbEmpty(k,v))return;var h=sbH(v);if(h===m.h||SBS.fl[k]===h)return;
-  var b=JSON.stringify({v:v});if(tot+b.length>28000)return;tot+=b.length;SBS.fl[k]=h;
+  var b=JSON.stringify({v:v});if(tot+b.length>28000)return;tot+=b.length;SBS.fl[k]=h;if(SB_3[k]&&m.b){m.f=Object.assign({},m.f,sbMk(k,v).b);sbLW("sb_meta:"+s.uid,mt)}
   /* só grava se a conta não mudou desde a última sincronização deste aparelho (updated_at): nunca apaga o que outro aparelho enviou */
   try{fetch(SB_URL+"/rest/v1/user_data?user_id=eq."+s.uid+"&k=eq."+k+"&updated_at=lt."+encodeURIComponent(new Date(m.t+1).toISOString()),{method:"PATCH",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+s.access_token,Prefer:"return=minimal"},body:b}).catch(function(){})}catch(e){}});
  /* v249 (ag6) · flashcards criados nos últimos segundos também sobem ao trocar de app ou fechar (antes só na próxima abertura deste aparelho): leitura rápida do IndexedDB e o mesmo PATCH condicional, que nunca apaga o que outro aparelho enviou */
@@ -4809,19 +4846,19 @@ function sbIdbClear(nome,store){return new Promise(function(ok){try{var r=indexe
 /* v243 · a limpeza devolve uma promessa: quem troca de conta espera o IndexedDB esvaziar antes de recarregar */
 function sbWipe(){window.__jvWiping=true;var ps=[jvKApaga()];try{localStorage.removeItem("jv_fc_del");ps.push(sbIdbClear("jv_fc","cards"),sbIdbClear("jv_pessoal","f"));/* v247 (ag5) · cópias de aulas_edicoes/q_ajuste (conteúdo pago) não ficam no aparelho depois de Sair; o app baixa de novo ao entrar */try{localStorage.removeItem("jv_ae");localStorage.removeItem("jv_qaj")}catch(e){}ps.push(sbIdbClear("jv_ls","kv"));/* v270 · cópias das tabelas de conteúdo também saem no Sair */ps.push(sbIdbClear("jv_cache270","r"));if(window.FC&&FC.clearAll)ps.push(FC.clearAll().catch(function(){}));for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(/^jv_dica_/.test(kk))localStorage.removeItem(kk)}}catch(e){}FCC.v=-1;FCC.val=null;db=db.filter(function(j){return!/^j/.test(j.id)});sbJApply({o:{},m:[],d:[]});if(db.length)try{clearTimeout(saveT);saveT=0;var s0=JSON.stringify(db);try{if(s0.length<3500000)localStorage.setItem(KEY,s0);else localStorage.removeItem(KEY)}catch(e){}ps.push(idbSet(KEY,s0).catch(function(){}))}catch(e){}
  LZ.marcas={};ps.push(idbSet("leis_marcas",{}).catch(function(){}));try{JVH.d={}}catch(e){}ps.push(idbSet("marcas_txt",{}).catch(function(){}));
- ["jv_meta_lei","jv_t_done","jv_t_notas","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_q_f","sb_known","sb_del","jv_rota","jv_fc_auto","sb_ph","jv_game","jv_desde","jv_aulas","lei_fs","jv_carimbo","jv_pdf_dia","sb_pk"].concat(SB_PREF).concat((window.JV_CHAVES&&JV_CHAVES.limpar)||[]).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ JV_LIMPA();
  return Promise.race([Promise.all(ps),new Promise(function(r){setTimeout(r,4000)})])}
 async function sbOut(){
  if(SBS.s){for(var w0=0;SBS.busy&&w0<50;w0++)await new Promise(function(r){setTimeout(r,200)});try{await sbSync(true)}catch(e){}
   if(await sbDirty()&&!confirm("Há alterações que ainda não foram enviadas (sem conexão?). Se sair agora elas serão perdidas. Sair mesmo assim?"))return;
   try{localStorage.removeItem("sb_meta:"+SBS.s.uid)}catch(e){}}
  /* v245 · libera a vaga do aparelho (só com o SQL de defesa) e encerra a sessão também no servidor */if(SBS.s&&JVSEG.on===true)try{await Promise.race([sbAuthReq("/rest/v1/rpc/aparelho_sair_este",{m:"POST",b:{p_disp:jvDispId()}}),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}try{var at0=SBS.s&&SBS.s.access_token;if(at0)fetch(SB_URL+"/auth/v1/logout?scope=local",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,Authorization:"Bearer "+at0}}).catch(function(){})}catch(e){}
- var wp=sbWipe();sbSaveS(null);sbLW("sb_last_uid",null);try{localStorage.removeItem("sb_data_uid");localStorage.removeItem("jv_admin");localStorage.removeItem("jv_ck");localStorage.removeItem("jv_acesso")}catch(e){}await Promise.all([wp,jvKApaga()]);await new Promise(function(r){setTimeout(r,300)});["jv_game","jv_desde","jv_rota","jv_t_done","jv_q"].concat((window.JV_CHAVES&&JV_CHAVES.novas)||[]).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload()}
+ var wp=sbWipe();sbSaveS(null);sbLW("sb_last_uid",null);try{localStorage.removeItem("sb_data_uid");localStorage.removeItem("jv_admin");localStorage.removeItem("jv_ck");localStorage.removeItem("jv_acesso")}catch(e){}await Promise.all([wp,jvKApaga()]);await new Promise(function(r){setTimeout(r,300)});JV_LIMPA();location.reload()}
 /* v254 · Recomeçar do zero: o aluno apaga o próprio progresso na conta e em todos os aparelhos (conta, assinatura, cargo, meta e preferências ficam).
    Como: grava na conta (linha "prefs") a marca "_rz" {t, c}; cada aparelho, ao ver uma marca mais nova que a sua (sb_rz:<uid>), limpa o progresso local
    ANTES de juntar qualquer coisa e recarrega. Sem a marca, a junção da sincronização (que nunca apaga) traria tudo de volta do outro aparelho. */
 var RZ={ult:0,c0:false,vai:false},
- RZ_LS=["jv_t_done","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_rota","jv_fc_auto","jv_game","jv_rv","jv_met","jv_ret","jv_un","jv_sim","jv_gemeos","jv_x8","jv_tutor","jv_meta_lei","jv_v84_rec","jv_v84_pomo","jv_a_last","jv_t_last","jv_lei_last","jv_lei_pos","jv_jx_last","jv_t_open","jv_a_mat","jv_t_mat"],
+ RZ_LS=["jv_t_done","jv_t_plano","jv_t_cron","jv_t_run","jv_q","jv_rota","jv_fc_auto","jv_game","jv_rv","jv_met","jv_ret","jv_un","jv_sim","jv_gemeos","jv_x8","jv_tutor","jv_meta_lei","jv_v84_rec","jv_v84_pomo","jv_a_last","jv_t_last","jv_lei_last","jv_lei_pos","jv_jx_last","jv_t_open","jv_a_mat","jv_t_mat","jv_sim_run","jv_dica_simhist"],
  RZ_LS_C=["jv_t_notas","jv_v85m","jv_fc_del"],
  RZ_SB=["teoria_done","teoria_plano","teoria_cron","questoes","rota","flash"],
  RZ_SB_C=["teoria_notas","leis_marcas","marcas_txt","fc_meus"];
