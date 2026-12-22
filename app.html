@@ -145,7 +145,7 @@ W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||
  P.setItem=function(k,v){if(k==="jv_ae"&&this===LS)return;return S.apply(this,arguments)}}catch(e){}})();
 
 }</script>
-<script>window.__jvB="275";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="275";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="276";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="276";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -4907,7 +4907,7 @@ sbInit();
 var PF={sec:"dados",ed:false,meta:{},plano:null,msg:"",busy:false};
 var PF_SUP="suporte@jgconcursos.com.br";
 function pfEsc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function pfMask(k,v){v=String(v||"").replace(/\D/g,"");
+function pfMask(k,v){if(k!=="cpf"&&k!=="celular"&&k!=="cep")return String(v==null?"":v);/* v276 · nome, cidade, rua e bairro perdiam as letras: apareciam em branco e eram salvos em branco */v=String(v||"").replace(/\D/g,"");
  if(k==="cpf"){v=v.slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
  if(k==="celular"){v=v.slice(0,11);return v.length>10?v.replace(/(\d{2})(\d{5})(\d{4})/,"($1) $2-$3"):v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3").replace(/-$/,"")}
  if(k==="cep"){v=v.slice(0,8);return v.replace(/(\d{5})(\d)/,"$1-$2")}return v}
@@ -5132,7 +5132,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function toast(t){try{var o=D.getElementById("hltoast");if(!o){o=D.createElement("div");o.id="hltoast";o.setAttribute("role","status");D.body.appendChild(o)}o.textContent=t;o.classList.add("on");clearTimeout(o._t);o._t=setTimeout(function(){o.classList.remove("on")},5200)}catch(e){}}
 function rpc(f,b){return W.__sb.rest("/rest/v1/rpc/"+f,{m:"POST",b:b||{}})}
 function dlg(html,btns){var o=D.createElement("div");o.className="jv-sd";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.innerHTML="<div>"+html+'<div class="jv-sb"></div></div>';var bx=o.querySelector(".jv-sb");
- (btns||[{t:"Fechar",pri:1}]).forEach(function(b){var e=D.createElement("button");e.type="button";e.textContent=b.t;if(b.pri)e.className="pri";e.onclick=function(){if(!b.fica)o.remove();if(b.f)b.f(e)};bx.appendChild(e)});D.body.appendChild(o);/* v247 (ag5) · acessibilidade: nome do diálogo, foco dentro dele e Esc fecha */try{var h3=o.querySelector("h3"),cx=o.firstChild;if(h3){h3.id="jvSd"+Date.now().toString(36);o.setAttribute("aria-labelledby",h3.id)}cx.tabIndex=-1;cx.style.outline="none";cx.focus();o.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();o.remove()}})}catch(x){}return o}
+ (btns||[{t:"Fechar",pri:1}]).forEach(function(b){var e=D.createElement("button");e.type="button";e.textContent=b.t;if(b.pri)e.className="pri";e.onclick=function(){if(!b.fica)o.remove();if(b.f)b.f(e)};bx.appendChild(e)});D.body.appendChild(o);/* v247 (ag5) · acessibilidade: nome do diálogo, foco dentro dele e Esc fecha */try{var h3=o.querySelector("h3"),cx=o.firstChild;if(h3){h3.id="jvSd"+Date.now().toString(36);o.setAttribute("aria-label",h3.textContent.trim());o.setAttribute("aria-labelledby",h3.id)}cx.tabIndex=-1;cx.style.outline="none";cx.focus();o.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();o.remove()}})}catch(x){}return o}
 function quem(){var s=S()||{},em=String(s.email||"");return{nome:String(s.nome||em.split("@")[0]||"").slice(0,40)}}
 function seg(){return W.JVSEG&&W.JVSEG.st||null}
 /* 1) Copiar: trecho passa com crédito; seleção enorme (Ctrl+A na aula) leva só o começo (até 1.500 caracteres), com aviso. Só em Aulas e Resumos. */
@@ -7984,7 +7984,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   /* v271 · totais das aulas a partir dos cartões "X/N lidas · N de T aulas" */
   function somaCartoes(vA) {
     var r = { cargo: 0, todas: 0, lidas: 0 }, vistos = {};
-    $$(".au-mats .au-m", vA).forEach(function (b) { var id = b.getAttribute("data-m") || nomeMat(b); if (vistos[id]) return; vistos[id] = 1; var st = (b.querySelector("small") || {}).textContent || "", m = /(\d+)\/(\d+)\s+lidas/i.exec(st); if (!m) return; var ok = +m[1], n = +m[2]; r.todas += n; if (!b.classList.contains("jg5-off")) { r.cargo += n; r.lidas += ok; } });
+    $$(".au-mats .au-m", vA).forEach(function (b) { var id = b.getAttribute("data-m") || nomeMat(b); if (vistos[id]) return; vistos[id] = 1; var st = (b.querySelector("small") || {}).textContent || "", m = /(\d+)\/(\d+)\s+lidas/i.exec(st); if (!m) return; var ok = +m[1], n = +m[2]; r.todas += n; var fo = b.classList.contains("jg5-off"); /* v276 · o cartão de Trânsito (fora do edital) fica escondido sem a classe e entrava na conta: 269 no lugar de 257 */ if (!fo) try { fo = !!(W.__v85 && W.__v85.foraMat && b.getAttribute("data-m") && W.__v85.foraMat(b.getAttribute("data-m"))) || (!!vA.offsetWidth && getComputedStyle(b).display === "none"); } catch (e) {} if (!fo) { r.cargo += n; r.lidas += ok; } });
     return r.todas ? r : null;
   }
   function aplicaAulas() {
@@ -8119,7 +8119,8 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     var home = $("#viewQ .q-home"); if (!home || home.querySelector("#jg5-qhome")) return;
     var c = D.createElement("div"); c.id = "jg5-qhome"; c.className = "jg5-card jg5-qhome"; c.setAttribute("data-jg5", "1");
     c.innerHTML = '<div class="jg5-kick">Formato FGV</div><div class="jg5-tiles"><button type="button" class="jg5-tile" data-jg5a="des"><b>Desafio relâmpago</b><span>5 questões · 3 min · igual para todos hoje</span></button><button type="button" class="jg5-tile" data-jg5a="sim"><b>Simulado FGV</b><span>35 ou 70, proporcional ao edital</span></button></div>';
-    home.insertBefore(c, home.firstChild);
+    /* v276 · no computador o cartão ia parar embaixo das 40 questões; agora fica logo abaixo dos filtros */
+    (home.querySelector(".q-left") || home).appendChild(c);
   }
   var PAINEL_T = 0, PAINEL_VIS = false;
   function cartaoPainel() {
@@ -8138,7 +8139,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
     [aplicaAulas, aplicaLei, aplicaQuestoes, cartaoHoje, cartaoQuestoes, cartaoPainel].forEach(function (f) { try { f(); } catch (e) { log(e); } });
     try { if (OUV.lei && (!$("#viewL") || $("#viewL").hidden)) ouvParar(); } catch (e) {}
   }
-  function agenda() { if (AG) return; var esp = Math.max(0, 350 - (now() - ULT)); AG = setTimeout(function () { AG = null; passada(); }, esp); }
+  function agenda() { if (AG) return; var esp = Math.min(350, Math.max(0, 350 - (now() - ULT))); AG = setTimeout(function () { AG = null; passada(); }, esp); }
   function soMeu(rs) {
     for (var i = 0; i < rs.length; i++) {
       var r = rs[i], t = r.target && (r.target.nodeType === 1 ? r.target : r.target.parentNode);
@@ -9987,7 +9988,7 @@ html.jgu-lock body:not(.pr-aula):not(.t-print)>.jgu-mod:not([hidden]){position:s
   /* ---------- passada, observador e cliques ---------- */
   var AG = null, ULT = 0;
   function passada() { ULT = now(); [botaoAula, cartaoHoje, aplicaLei, ajustaVolta].forEach(function (f) { try { f(); } catch (e) { log(e); } }); }
-  function agenda() { if (AG) return; var esp = Math.max(0, 300 - (now() - ULT)); AG = setTimeout(function () { AG = null; passada(); }, esp); }
+  function agenda() { if (AG) return; var esp = Math.min(300, Math.max(0, 300 - (now() - ULT))); AG = setTimeout(function () { AG = null; passada(); }, esp); }
   function soMeu(rs) {
     for (var i = 0; i < rs.length; i++) {
       var r = rs[i], t = r.target && (r.target.nodeType === 1 ? r.target : r.target.parentNode);
@@ -12130,10 +12131,12 @@ function aulaAtual(){var m=/#\/aulas\/([^\/?#]+)/.exec(location.hash||"");var id
 function achaAula(tema,parte,mat,eu){var tt=toks(tema);if(!tt.length)return null;var best=null,bs=0;
  (W.AULAS||[]).forEach(function(a){if(eu&&a.id===eu.id)return;var at=toks((a.t||"")+" "+(a.d||"")),n=0;tt.forEach(function(w){if(at.indexOf(w)>=0)n++});var sc=n/tt.length;if(mat&&a.m===mat)sc+=.15;if(parte&&new RegExp("parte "+parte+"\\b").test(nrm(a.t)))sc+=.2;if(sc>bs){bs=sc;best=a}});
  return bs>=.6?best:null}
+/* v276: o texto das aulas já cita o número que o aluno vê (ux-conferente.js); o link segue esse número e só procura pelo tema se ele faltar */
+function porNumero(n,mat,eu){try{var id=W.jvConf276&&mat&&W.__jgAulaOrdem&&W.__jgAulaOrdem(mat)[n-1];return id&&!(eu&&eu.id===id)?(W.AULAS||[]).filter(function(a){return a.id===id})[0]||null:null}catch(e){return null}}
 function paraContinuar(){[].forEach.call(D.querySelectorAll("h3"),function(h){if(h.__j271||!/^\s*Para continuar\s*$/i.test(h.textContent||""))return;var ul=h.nextElementSibling;if(!ul||ul.tagName!=="UL")return;h.__j271=1;var eu=aulaAtual(),mat=eu&&eu.m;
- [].forEach.call(ul.children,function(li){var b=li.querySelector("b");if(!b)return;var mm=/^\s*Aula\s+(\d+)(?:\s*,\s*Parte\s+(\d+))?\s*$/i.exec(b.textContent||"");if(!mm)return;
-  var tema=(li.textContent||"").replace(b.textContent,"").replace(/^\s*[:\-–]\s*/,"").replace(/\.\s*$/,"");var a=achaAula(tema.split(/\s*[(;]/)[0],mm[2],mat,eu)||achaAula(tema,mm[2],mat,eu);
-  if(a){var bt=D.createElement("button");bt.type="button";bt.className="jg-pcont";bt.textContent=String(a.t||"").replace(/\s*\(complementar\)\s*$/i,"");bt.title="Abrir esta aula";bt.style.cssText="border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent,#2457d6);cursor:pointer;text-align:left;text-decoration:underline";
+ [].forEach.call(ul.children,function(li){var b=li.querySelector("b");if(!b)return;var mm=/^\s*Aula\s+(\d+)(?:\s*,\s*Parte\s+(\d+))?\s*:?\s*$/i.exec(b.textContent||"");if(!mm)return;
+  var tema=(li.textContent||"").replace(b.textContent,"").replace(/^\s*[:\-–]\s*/,"").replace(/\.\s*$/,"");var a=porNumero(+mm[1],mat,eu)||achaAula(tema.split(/\s*[(;]/)[0],mm[2],mat,eu)||achaAula(tema,mm[2],mat,eu);
+  if(a){var bt=D.createElement("button");bt.type="button";bt.className="jg-pcont";bt.textContent=String(a.t||"").replace(/\s*🔒\s*$/,"").replace(/\s*\(complementar\)\s*$/i,"");bt.title="Abrir esta aula";bt.style.cssText="border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent,#2457d6);cursor:pointer;text-align:left;text-decoration:underline";
    bt.onclick=function(){try{if(W.AUL&&typeof W.AUL.abre==="function")W.AUL.abre(a.id);else location.hash="#/aulas/"+encodeURIComponent(a.id)}catch(e){}};b.replaceWith(bt)}
   else{b.textContent="Em outra aula da plataforma"}})})}
 
@@ -12218,6 +12221,119 @@ function roda(){try{[].forEach.call(D.querySelectorAll("#viewH .v3h-sc"),functio
  [].forEach.call(D.querySelectorAll("#viewH .v3h-ring"),function(r){var s=r.querySelector("span"),b=r.querySelector("b");if(s&&s.textContent==="DO EDITAL"){s.textContent="DOS ASSUNTOS";var t=(b?b.textContent:"")+" dos assuntos do edital marcados como estudados";r.setAttribute("aria-label",t);r.title=t}})}catch(e){}}
 function liga(){var h=D.getElementById("viewH");if(!h){if(n++<40)setTimeout(liga,1500);return}roda();var tm=0;new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=0;roda()},120)}).observe(h,{childList:true,subtree:true})}
 liga()})();
+
+}</script>
+<style id="jv276conf">
+/* ===== v276 · conferência geral ===== */
+/* Configurações no celular e no tablet: a coluna passava da tela (938 px) e cortava o cartão e os botões */
+@media(max-width:820px){.pf-wrap{grid-template-columns:minmax(0,1fr)!important}.pf-l,.pf-r{min-width:0}}
+/* menu "Mais" do celular: "Configurações" aparecia duas vezes */
+#mbSheet button[data-t="tabCfg"]{display:none!important}
+/* boas-vindas: os tempos do passo 2 ficavam em caixas altas e desencontradas */
+.ob-ls.ob-row{flex-direction:row;align-content:flex-start}
+/* simulado: caixinhas de matéria desalinhadas e números do resultado empilhados na tela toda */
+#viewQ .q-sim label.chk{gap:8px;white-space:nowrap;margin:0 14px 8px 0}
+#viewQ .q-sim label.chk input[type=checkbox]{width:18px!important;height:18px;min-width:18px;flex:none;margin:0;padding:0}
+#qMain .q-box>.q-stat{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+/* "Ver metas em Hoje" quase sumia no tema claro */
+#viewR .rn-sec .rn-lk{color:var(--accent,#1F5FA8)}
+@media(max-width:700px){
+ /* tabelas das aulas: palavras e números quebravam letra por letra; agora a tabela rola de lado */
+ .au-art table td,.au-art table th,.jgu-art table td,.jgu-art table th{overflow-wrap:break-word!important;word-break:normal!important;min-width:74px}
+ .au-art table td:first-child,.au-art table th:first-child{min-width:96px}
+ /* abas de Questões em duas linhas certinhas */
+ #viewQ #qSub{display:grid!important;grid-template-columns:auto auto;gap:0 18px!important;justify-content:start}
+ #viewQ #qSub .sp{display:none}#viewQ #qSub .q-chip{grid-column:1/-1;justify-self:start;padding-left:2px!important}
+}
+/* selo "Continuar" da Lei seca: texto azul sobre azul */
+#viewL .ll-badge{color:#0c0f14!important}
+/* tela "trocar cargo": só a escolha do cargo e o Voltar (o domínio e o "Recomeçar do zero" apareciam no meio) */
+#viewR #jgVolta{color:var(--accent,#1F5FA8)}
+#viewR:has(#jgVolta) #jga-dom-sec,#viewR:has(#jgVolta) #jgr-rec{display:none!important}
+
+</style>
+<script>/* v276 · ux-conferente.js */if(!(window.jvOff&&window.jvOff("conferente"))){
+/* ===== v276 · conferência geral antes do lançamento: só consertos ===== */
+(function(){"use strict";var W=window,D=document;
+function $(i){return D.getElementById(i)}
+function vis(e){return !!(e&&e.getClientRects().length)}
+
+/* 1 · "ver Aula N" dentro das aulas apontava para a numeração antiga do material (Português inteiro, Informática, Raciocínio Lógico
+   e trechos das outras matérias). O número passa a ser o mesmo que o aluno vê em "Aula N de M". Se o admin editar o trecho, vale a edição dele. */
+var MARCA="<!--r276-->";
+var MAPA={lp:{1:9,2:9,3:11,4:12,5:13,6:14,7:15,8:16,9:18,10:17,11:19,12:22,13:24,14:20,15:21,16:6,17:7,18:5,19:8,20:1,21:2,22:4,23:3,24:23,26:22,27:2,28:1,29:9},
+ rlm:{6:10,7:6,8:7,9:8,10:9,21:22,22:21}};
+var RG=null;
+function regras(){if(RG)return RG;RG={};"c-interp:iaqueaCFlhedeu>40>43\nc-aplic:dadodeinjunção>18>19;ergreveTema541>20>21 e 22\nc-hier:decompetências>23>25 e 26\nc-pc:ubadadevetoVer>23, Parte 1>25;trumentoéaADPF>41>44\nc-fund:aisnoart612ver>23>25 e 26;alcomautonomia>38>41;istiaart5XLIII>15>16\nc-df:otegerdireitos>16 a 18>17 a 19;dadodeinjunção>18>19\nc-art5a:caestánoart144>25>28;esoestudadosna>15>16\nconst-aula12p1:emsuspensãover>21>23\nc-art5c:ubancosdedados>16>17\nc-art5d:máféart5LXXIII>18>19\nc-art5e:eaojuizart1363>39>42\nc-rem1:dadedasmedidas>39>42\nc-nac:ommaisde35anos>39>42\nconst-aula23p1:todosolourbano>24>27;ançaDetalhesna>25>28\nc-seg:ecolhimentover>21>23\nc-pl3:rolepreventivo>40>43\nc-leg1:ntesdedecretar>39>42\nc-leg2:epenitenciário>25>28;rminodomandato>38>41;extodaCFart176>22>24\nc-exe1:atosàreeleição>21>23;rafragmentação>22>24;edoLegislativo>33>36\nc-exe2:seguiroparecer>39>42\nc-jud1:trocessosocial>20 P1>21\nc-jud3:meaLei10791950>33>36\nc-fej:ladelegadosver>25>28\nc-cc1:ocaminhoéaADPF>41>44;eralouestadual>23 P2>26\nc-cc2:dequemoimpetra>18>19\nconst-aula42:apenasautônoma>23, Parte 1>25\nconst-aula43:nostermosdalei>25>28;432otemaestána>20>21 e 22;argadorTema510>38>41;sForçasArmadas>39>42\na-princ:uperiora2meses>19>20\npenal-aula02p1:aAprofundadona>6>11 e 12\npenal-aula03p2:naLegalligadaà>11>13 e 14\npenal-aula07p1:ralistadoart29>6>11 e 12\npenal-aula07p2:ãoédiretavejaa>7>13 e 14;MedicinaLegala>7>8\np-patr:oparaintimidar>12>20;FParacontinuar>9 — Parte 2>17\npenal-aula09p2:ntinuarPróxima>10>18\npenal-aula13p2:oacessoart319A>12>20\ndpp-aula06p3:ãoExtravagante>9>11\ndpp-aula07p1:asTema280doSTF>6, Parte 3>10;superiora4anos>8>13;nuaexcepcional>6, Parte 3>10\nd-fianca:odeusorestrito>7, Parte 1>11\nd-proc:nciaDetalhesna>13>18\nd-juri:constitucional>4>6\nd-jecrim:ãoExtravagante>2 (JECrim) e Aula 3 (>3 (JECrim) e Aula 4 (\nd-nul:dadedaprovaSTJ>6, Parte 2>9\nd-trec:penaDetalhesna>12>17;581VDetalhesna>17>22\nd-resp:ma1068doSTFver>12>17\ne-hed:sosdecálculona>10, Parte 2>13\nextra-aula04p1:aéoart306doCTB>13>16\ne-drogas:imesambientais>7>9\ne-abuso:4anosemultaver>12>15\ne-crianca:mointimidarVer>8>10\nextra-aula11:ambientalvejaa>7>9\nml-pericia:anadatadocrime>11>13 e 14\nml-peritos:riascomoadoCTB>10>11 e 12;deacompanhante>12>15 e 16\nml-relatorio:seradiografias>15>19\nml-contusoes:comoviasdefato>7>8\nml-lesoes:dadepermanente>10>11 e 12\nml-asfixia:ocaçãoindireta>9>10;entreosvenenos>10>11 e 12;ráriodocianeto>10>11 e 12;morteemminutos>10>11 e 12\nml-tox:icasparaexumar>14>18\nmedleg-aula10p2:utabilidadever>11>13 e 14;veougravíssima>7>8;ênciadoméstica>7>8\nmedleg-aula11p2:oefeitoestãona>10, Parte 1>11\nml-sexo:rovaoresultado>7 e 14>8 e 18;pendedeperícia>11>13 e 14\nmedleg-aula12p2:opartograve1IV>7>8\nml-tanato2:lavrandoseauto>15>19\nmedleg-aula16:ecisadescrever>7>8;idadeincurável>7>8\ncr-policia:çãoquaternária>5>6;estigmatização>5, Parte 2>6;daseletividade>5, Parte 2>6\ncrim-aula10:oinimigodehoje>7>8;çarestaurativa>9>10\ndh-aula02:dapessoahumana>7, Parte 3>10\ndh-aula11p2:ombateàTortura>8>11".split("\n").forEach(function(l){var i=l.indexOf(":");RG[l.slice(0,i)]=l.slice(i+1).split(";").map(function(x){var p=x.split(">");var pl=/ [ea] \d/;return[p[0],p[1],(pl.test(p[2])?"Aulas ":"Aula ")+p[2]]})});return RG}
+function lista(a){a=a.filter(function(x,i){return a.indexOf(x)===i}).sort(function(x,y){return x-y});if(a.length===1)return"Aula "+a[0];
+ var sq=a.every(function(v,i){return !i||v===a[i-1]+1});return a.length===2?"Aulas "+a[0]+" e "+a[1]:sq?"Aulas "+a[0]+" a "+a[a.length-1]:"Aulas "+a.slice(0,-1).join(", ")+" e "+a[a.length-1]}
+function expande(r){var s=r.replace(/, Parte \d+/,""),n=(s.match(/\d+/g)||[]).map(Number);if(/ a \d+$/.test(s)){var o=n.slice(0,-2);for(var i=n[n.length-2];i<=n[n.length-1];i++)o.push(i);return o}return n}
+var REF=/Aulas? \d+(?:, Parte \d+)?(?:, \d+)*(?: [ea] \d+)?(?!\d)/g;
+function novoPorMapa(a,raw){var p=+((raw.match(/Parte (\d+)/)||[])[1]||0),n=expande(raw);
+ if(a.m==="info")n=n.reduce(function(o,x){var t=x===13?(p===2?[14]:p===1?[13]:[13,14]):x===14?[15]:x===15?(p?[15+p]:[16,17]):x===16?[18]:x===17?[19]:[x];return o.concat(t)},[]);
+ else{var M=MAPA[a.m];n=n.map(function(x){return M[x]||x})}
+ return lista(n)}
+/* html → html com os números certos; mexe só em texto, nunca em tag */
+function renumera(a,h){var mapa=!!MAPA[a.m]||a.m==="info",rg=regras()[a.id];if(!mapa&&!rg)return h;if(!/Aulas? \d/.test(h))return h;
+ var d=new DOMParser().parseFromString("<body>"+h+"</body>","text/html"),w=D.createTreeWalker.call(d,d.body,4,null),n,ns=[],flat="";
+ while((n=w.nextNode())){ns.push([flat.length,n]);flat+=n.nodeValue+(/^(LI|P|DIV|TD|TH|H\d)$/.test(n.parentNode.nodeName)&&!n.nextSibling?" ":"")}
+ var tr=[],m;
+ if(mapa){REF.lastIndex=0;while((m=REF.exec(flat))){var nv=novoPorMapa(a,m[0]);if(a.id==="palavras"&&m[0]==="Aula 29"&&/^ trata de reda/.test(flat.slice(m.index+7)))nv="segunda parte desta aula";if(nv!==m[0])tr.push([m.index,m[0].length,nv])}}
+ else rg.forEach(function(r){var re=new RegExp("Aulas? "+r[1].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?!\\d)","g"),k;while((k=re.exec(flat))){var ant=(flat.slice(Math.max(0,k.index-120),k.index).match(/[A-Za-zÀ-ú0-9]/g)||[]).join("");if(ant.slice(-r[0].length)===r[0])tr.push([k.index,k[0].length,r[2]])}});
+ if(!tr.length)return h;tr.sort(function(x,y){return y[0]-x[0]});
+ tr.forEach(function(t){var i=t[0],f=i+t[1];for(var j=ns.length-1;j>=0;j--){var s=ns[j][0],nd=ns[j][1],e=s+nd.nodeValue.length;if(e<=i||s>=f)continue;var v=nd.nodeValue,x=Math.max(0,i-s),y=Math.min(v.length,f-s);nd.nodeValue=v.slice(0,x)+(s<=i?t[2]:"")+v.slice(y)}});
+ return d.body.innerHTML}
+function umaAula(a){if(!a||!a.h||typeof a.h!=="string"||a.__r276===a.h)return false;if(a.h.indexOf(MARCA)>=0){a.__r276=a.h;return false}
+ var h=a.h;try{var x=renumera(a,h);if(x!==h){a.h=x+MARCA}}catch(e){}a.__r276=a.h;return a.h!==h}
+function todas(){var A=W.AULAS,i=0;if(!Array.isArray(A)||!A.length)return;(function parte(){var t=Date.now();while(i<A.length&&Date.now()-t<12)umaAula(A[i++]);if(i<A.length)(W.requestIdleCallback||function(f){setTimeout(f,60)})(parte,{timeout:1500})})()}
+function ligaAulas(){var U=W.AUL;if(!U||typeof U.abre!=="function"||U.abre.__r276)return;var o=U.abre,f=function(id){try{(W.AULAS||[]).some(function(a){if(a&&a.id===id){umaAula(a);return true}})}catch(e){}return o.apply(this,arguments)};for(var k in o)f[k]=o[k];f.__r276=1;U.abre=f}
+/* 1b · a ordem didática (Português e Raciocínio Lógico) só era aplicada no primeiro minuto; quando a plataforma relia a Central de conteúdo,
+   a lista voltava à ordem do arquivo e "Aula N de M" mudava de número. Agora a ordem é refeita sempre que a lista é remontada. */
+var ORD={lp:["lpaula20p1","lpaula20p2","tipologia","funcoes","fonologia","acentuacao","hifen","formacao","lpaula02","morfologia","verbos","frase","sujeito","predicado","nome","vozes","composto","substantivas","adjetivas","reduzidas","pontuacao","concordancia","lpaula12p1","regencia","crase","colocacao","palavras","figuras","lpaula23p2"],rlm:["rlm-prop","rlm-tab","rlm-equiv","rlm-quant","rlm-arg","rlm-prob","rlm-aula07p2","rlm-conj","rlm-op","rlm-unid","rlm-frac","rlm-porc","rlm-aula21","rlm-eq","rlm-seq","rlm-gp","rlm-ge","rlm-mat","rlm-ga","rlm-est","rlm-med","rlm-disp","rlm-aula22","rlm-aula23"]};
+function reordena(){var A=W.AULAS;if(!Array.isArray(A)||!A.length)return;for(var m in ORD){var ix=[],it=[];A.forEach(function(a,i){if(a&&a.m===m){ix.push(i);it.push(a)}});var ps=function(a){var k=ORD[m].indexOf(a.id);return k<0?999:k};
+ var ord=it.slice().sort(function(a,b){return ps(a)-ps(b)});ix.forEach(function(i,k){if(A[i]!==ord[k])A[i]=ord[k]})}}
+function ligaOrdem(){var o=W.__aulasReset;if(typeof o!=="function"||o.__r276)return;var f=function(){try{reordena();todas()}catch(e){}return o.apply(this,arguments)};f.__r276=1;W.__aulasReset=f}
+/* os resumos de Administrativo e de Constitucional citam as aulas pelo número */
+var RES=[["M_adm",[["Serviço público (Aula ",10,11],["Concessão x permissão (Aula ",11,12],["Bens públicos (Aula ",12,13],["Desapropriação (Aula ",13,14],["Intervenção (Aula ",14,15]]],["M_const",[["O Estado (Aula ",42,45]]]];
+function resumos(){RES.forEach(function(r){var M=W[r[0]];if(!M||!M.as)return;M.as.forEach(function(x){["h","_pl"].forEach(function(k){if(typeof x[k]!=="string"||x[k].indexOf("(Aula ")<0)return;r[1].forEach(function(t){var de=t[0]+t[1]+")";if(x[k].indexOf(de)>=0)x[k]=x[k].split(de).join(t[0]+t[2]+")")})})})})}
+
+/* 2 · questões que não dá para responder: a figura não veio na importação. Saem da lista do aluno; o admin continua vendo no Banco. */
+var SEMFIG={"tec-1714613":1,"tec-2516210":1,"tec-518230":1,"tec-3259372":1};
+function questoes(){var Q=W.QB;if(!Array.isArray(Q)||!Q.length)return;var n=0,adm=D.body.classList.contains("jv-adm")||localStorage.getItem("jv_admin")==="1";for(var i=Q.length-1;i>=0;i--){var q=Q[i];if(!q||!q.i)continue;
+  if(SEMFIG[q.i]===1){if(!adm){Q.splice(i,1);n++}continue}
+  if(q.i==="tec-1923934"&&/é:\s*9\s*$/.test(q.q)&&q.g===0){q.q=q.q.replace(/é:\s*9\s*$/,"é:");q.o=["9/2.","9√3/2.","9√3/4.","4√3.","6."]}
+  else if(q.i==="tec-2982863"&&!q.oh&&q.o&&q.o[1]===q.o[4]&&/^Oh! Que saudade que eu tenho/.test(q.o[4]))q.oh=["Da <u>minha</u> infância querida.","Oh! Que saudade <u>que</u> eu tenho.",null,"<u>Que</u> os anos não trazem mais.","Oh! <u>Que</u> saudade que eu tenho."]
+  else if(q.i==="tec-1058724"&&/^\s*teoria das gera/.test(q.q))q.q=q.q.replace(/^\s*teoria/,"A teoria")}
+ return n}
+
+/* 3 · Jurisprudência: dois erros de digitação que vieram na ementa */
+function juris(){var db=null;try{db=W.__jvDB&&W.__jvDB()}catch(e){}if(!db||!db.length)return;for(var i=0;i<db.length;i++){var j=db[i];if(!j)continue;if(j.id==="x49l9uj"&&/ao , com CONGRESO NACIONAL/.test(j.tese))j.tese=j.tese.replace("ao , com CONGRESO NACIONAL","ao CONGRESSO NACIONAL");else if(j.id==="x85ewms"&&/determinar que que /.test(j.tese))j.tese=j.tese.replace("determinar que que ","determinar que ")}}
+
+/* 4 · tour do Jota: terminar ou pular recomeçava as perguntas de boas-vindas ("Quanto tempo você tem por dia?") para quem já tinha respondido */
+function jaFez(){try{var u=JSON.parse(localStorage.getItem("sb_session")||"null")||{};if(localStorage.getItem("jv_onb_"+(u.uid||"anon")))return true}catch(e){}try{var m=W.JG.estado().mod;return !!(m&&m.ob&&m.ob.v)}catch(e){return false}}
+var tourFim=false,provaV="";
+D.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-ob]");if(!b)return;var a=b.getAttribute("data-ob"),o=$("obM");
+ if(a==="provaok"){provaV=($("obProva")||{}).value||"";return}if(a==="semprova"){provaV="";return}
+ if(a==="tour2"){tourFim=true;return}if(a==="prox"||a==="fim"){tourFim=false;
+  /* se o combinado de uso estava aberto por baixo das boas-vindas, o teclado vai para o botão dele */
+  if(a==="fim")setTimeout(function(){var c=D.querySelector(".jv-sd"),k=c&&c.querySelector(".jv-sb .pri");if(k&&!c.contains(D.activeElement))k.focus()},60);return}
+ if(a!=="pula"&&!(a==="tprox"&&/^Terminar/.test((b.textContent||"").trim())))return;
+ if(!o||(!tourFim&&!jaFez()))return;e.preventDefault();e.stopImmediatePropagation();
+ /* no primeiro acesso volta para "Tudo pronto", com o tempo e a data que o aluno já escolheu */
+ if(tourFim){tourFim=false;var x=D.createElement("div");x.style.display="none";x.innerHTML='<input id="obProva"><button type="button" data-ob="provaok"></button>';x.firstChild.value=provaV;o.appendChild(x);x.lastChild.click();return}
+ try{W.JOTA_FALA.fecha()}catch(z){}o=$("obM");if(o)o.remove();var h=$("tabH");if(h)h.click()},true);
+
+/* 5 · a "Dica do Jota" de uma aba abria por cima da conversa com o Jota ou das Configurações */
+function ligaDica(){var J=W.JOTA_FALA;if(!J||typeof J.abre!=="function"||J.abre.__c276)return;var o=J.abre,f=function(h,op){var r=o.apply(this,arguments);if(op&&op.id==="jtDica"&&(vis($("buMsgs"))||vis($("pfCfg"))||vis($("mbSheet"))))setTimeout(function(){try{J.fecha()}catch(e){}},0);return r};for(var k in o)f[k]=o[k];f.__c276=1;J.abre=f}
+
+/* 6 · lista de atalhos: "Questões 4" era o selo de erros grudado no nome */
+D.addEventListener("click",function(){setTimeout(function(){var o=D.querySelector(".x8-ov");if(!o||!vis(o))return;[].forEach.call(o.querySelectorAll("li"),function(l){var w=D.createTreeWalker(l,4,null),n;while((n=w.nextNode()))if(/^(Questões)\s*\d+$/.test(n.nodeValue.trim()))n.nodeValue="Questões"})},60)});
+
+function passa(){ligaOrdem();reordena();ligaAulas();ligaDica();questoes();resumos();juris()}
+var k=0;(function vez(){try{passa()}catch(e){}if(k>2)try{todas()}catch(e){}if(++k<80)setTimeout(vez,k<40?1500:15000)})();
+D.addEventListener("jv-conteudo",function(){setTimeout(function(){try{passa();todas()}catch(e){}},200)});
+W.jvConf276={renumera:renumera,todas:todas,passa:passa,reordena:reordena};
+})();
 
 }</script>
 <script>(function(){if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;try{var _o=JSON.parse(localStorage.getItem("jv_off")||"null");if(_o&&_o.swOff)return}catch(e){}/* v245 · versao.json swOff: não registra o SW */
