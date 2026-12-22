@@ -128,9 +128,15 @@ W.addEventListener=function(tp,fn,o){if(tp!=="storage"||typeof fn!=="function")r
  if(MAPA)MAPA.set(fn,g);return AEL.call(this,tp,g,o)};
 W.removeEventListener=function(tp,fn,o){if(tp==="storage"&&MAPA&&typeof fn==="function"&&MAPA.has(fn))return REL.call(this,tp,MAPA.get(fn),o);return REL.apply(this,arguments)};
 })();
+/* v274 · rodada de questões sem questão válida (ex.: "Refazer as erradas" de um simulado sem erro, índice que sumiu quando o banco recarregou): o motor quebrava em cartao/runner, mostrava "Algo falhou" e a aba Questões ficava presa. Agora volta para o início de Questões. */
+(function(){var W=window,D=document,ult=0;
+W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||"");if(!/at cartao\b/.test(s)||!/at (runner|recarrega|desenha)\b/.test(s))return;var v=D.getElementById("viewQ");if(!v||v.hidden)return;var ag=Date.now();if(ag-ult<2000)return;ult=ag;
+ e.stopImmediatePropagation();e.preventDefault();W.__jv272&&(W.__jv272.qfix=(W.__jv272.qfix||0)+1);
+ setTimeout(function(){try{var b=D.createElement("button");b.type="button";b.hidden=true;b.setAttribute("data-act","voltarb");v.appendChild(b);b.click();b.remove()}catch(_){}},0)}catch(_){}},true);
+})();
 
 }</script>
-<script>window.__jvB="273";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="273";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="274";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="274";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -3084,6 +3090,8 @@ body .hl.hc-c:not(.hu){background:#A8EDE6!important;border-bottom:2px solid #128
  html body .side #tTools #bsBtn .v3s{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(hover:none),(pointer:coarse){html body .side #tTools #bsBtn kbd{display:none!important}}
+/* v274 · contraste (varredura no site, tema claro): "N acertos em N respondidas nesta sessão" no navegador de questões estava cinza-claro sobre cinza (1,8:1) */
+html:not([data-theme="dark"]) #qGrid .qg-s span{color:#4E5D6C!important}
 
 </style>
 </head>
@@ -11921,10 +11929,10 @@ function pinta(){if(pintaOk)return;if(pronto()||Date.now()-t0>8000){pintaOk=1;D.
 /* ===== 1 · Lei Seca: a meta do painel da aba é a mesma da Rota e de Hoje (artigos do plano de hoje lidos)
    (causa: a aba contava só os artigos marcados com o botão "estudado", e a Rota/Hoje contam os artigos lidos do plano) ===== */
 function hojeStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function leiHoje(){try{var V=W.__v85,S=V&&V.S&&V.S(),h=S&&S.hoje;if(!h||!Array.isArray(h.l)||!h.l.length)return null;var mk=V.V&&V.V.mk||{},f=0;h.l.forEach(function(x){var m=mk[x.l];if(m&&m[x.n]&&m[x.n].e)f++});return{feitos:f,meta:h.l.length}}catch(e){return null}}
+function leiHoje(){try{var E=W.ELEIS;if(!E||typeof E.stat!=="function")return null;var st=E.stat()||{},meta=+E.META||0;if(!meta)return null;return{feitos:+st.n||0,meta:meta}}catch(e){return null}} /* v273: uma fonte só, a meta da Lei Seca do motor (a mesma da missão e do "Revisar hoje"); o plano do dia passou a ser "indicados no plano" */
 W.JGM.leiHoje=leiHoje;
 function metaLei(){var p=D.getElementById("elL");if(!p||p.hidden)return;var b=p.querySelector(".el-h b"),k=p.querySelector(".el-h .gx-k");if(!b)return;var L=leiHoje();if(!L)return;
- var t="Leia "+L.meta+" artigos do seu plano hoje: "+Math.min(L.feitos,L.meta)+" já foram";if(b.textContent!==t)b.textContent=t;if(k&&k.textContent!=="Meta do dia · Lei seca (a mesma da Rota e de Hoje)")k.textContent="Meta do dia · Lei seca (a mesma da Rota e de Hoje)";
+ var t="Estude "+L.meta+" artigos hoje: "+Math.min(L.feitos,L.meta)+" já foram";if(b.textContent!==t)b.textContent=t;if(k&&k.textContent!=="Meta do dia · Lei seca (a mesma de Hoje e da missão)")k.textContent="Meta do dia · Lei seca (a mesma de Hoje e da missão)";
  var u=p.querySelector(".gx-bar u");if(u){var w=Math.round(100*Math.min(1,L.feitos/L.meta))+"%";if(u.style.width!==w)u.style.width=w}}
 /* ===== 1 · cronômetro: "não estudou hoje" virou "nenhum tempo no cronômetro hoje" (a missão conta atividades, o cronômetro conta tempo) ===== */
 function cronTexto(){[].forEach.call(D.querySelectorAll(".cr-sub"),function(p){if(!/Você ainda não estudou hoje/.test(p.textContent))return;var it=0;try{it=W.JG.estado().dia.itens||0}catch(e){}
@@ -11974,7 +11982,12 @@ D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(
  ".jg-partes{margin:6px 0 0 18px;padding:0}"+"html body .side .tabs #tabCfg.tab.tab.tab{order:20!important}";
  (D.head||D.documentElement).appendChild(st)})();
 
-var tm=0;function roda(){tm=0;try{jota()}catch(e){}try{aulaNominal();rotuloAula()}catch(e){}try{ineditas()}catch(e){}try{seqQ()}catch(e){}try{toasts()}catch(e){}try{anoSemNome()}catch(e){}try{embrulhaToast()}catch(e){}try{cfgMenu();ordemMenu()}catch(e){}try{saudJota()}catch(e){}try{cargoSaida()}catch(e){}try{enderecos()}catch(e){}try{metaLei()}catch(e){}try{cronTexto()}catch(e){}try{embrulhaFC()}catch(e){}try{rotuloTempo()}catch(e){}try{jurisCargo()}catch(e){}try{semBanca()}catch(e){}}
+
+/* v273 · o cartão "Lei seca" do plano (Hoje/Rota) dizia "Meta de hoje: 0 de 30 artigos" enquanto a meta da Lei Seca já tinha 2: são coisas diferentes com o mesmo nome. */
+function planoLei(){[].forEach.call(D.querySelectorAll("#viewH small,#viewH p,#viewH span,#viewR small,#viewR p,#viewR span"),function(e){if(e.children.length)return;var t=e.textContent;if(t.indexOf("Meta de hoje: ")!==0||t.indexOf("na ordem do edital")<0)return;e.textContent=t.replace("Meta de hoje: ","Indicados no plano: ").replace(", na ordem do edital.",", na ordem do edital (contam na meta da Lei Seca).")});
+ /* o item de resumo do plano dizia "32 flashcards · 0 de 32 hoje" ao lado da meta de 20 cartões: são os cartões daquele resumo */
+[].forEach.call(D.querySelectorAll("#viewH *"),function(e){if(e.children.length)return;var t=e.textContent;if(/^\d+ flashcards$/.test(t)&&e.parentElement&&/Resumo/.test(e.parentElement.textContent))e.textContent=t+" deste resumo"})}
+var tm=0;function roda(){tm=0;try{planoLei()}catch(e){}try{jota()}catch(e){}try{aulaNominal();rotuloAula()}catch(e){}try{ineditas()}catch(e){}try{seqQ()}catch(e){}try{toasts()}catch(e){}try{anoSemNome()}catch(e){}try{embrulhaToast()}catch(e){}try{cfgMenu();ordemMenu()}catch(e){}try{saudJota()}catch(e){}try{cargoSaida()}catch(e){}try{enderecos()}catch(e){}try{metaLei()}catch(e){}try{cronTexto()}catch(e){}try{embrulhaFC()}catch(e){}try{rotuloTempo()}catch(e){}try{jurisCargo()}catch(e){}try{semBanca()}catch(e){}}
 function iniciar(){roda();try{new MutationObserver(function(){ultMut=Date.now();if(!tm)tm=setTimeout(roda,120)}).observe(D.body,{childList:true,subtree:true})}catch(e){}D.addEventListener("jv-conteudo",function(){setTimeout(roda,50)})}
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 W.__jg271={foraDoEscopo:foraDoEscopo,partes:function(q){return partesCurtas(q)||partes(q)},sequencia:sequencia};
