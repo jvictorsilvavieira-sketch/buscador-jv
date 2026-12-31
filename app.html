@@ -680,7 +680,7 @@ W.addEventListener("error",function(e){try{var s=String(e.error&&e.error.stack||
  P.setItem=function(k,v){if(k==="jv_ae"&&this===LS)return;return S.apply(this,arguments)}}catch(e){}})();
 
 }</script>
-<script>window.__jvB="282";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="282";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
+<script>window.__jvB="283";/* v245 (esp. 9) · troca de versão: desregistra só o SW desta pasta, apaga só os caches bjv-v* e não recarrega em laço */(function(){var V="283";try{var _ob=localStorage.getItem("jv_build");if(_ob!==V){localStorage.setItem("jv_build",V);if(_ob===null)return;var rl=+localStorage.getItem("jv_build_rl")||0;if(Date.now()-rl<6e4)return;localStorage.setItem("jv_build_rl",String(Date.now()));var go=function(){location.reload()},dir=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.filter(function(x){return x.scope===dir}).map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(k){return Promise.all(k.filter(function(c){return/^bjv-v\d+$/.test(c)}).map(function(c){return caches.delete(c)}))}).then(go,go)}else go()}}catch(e){}})()</script>
 <script>/* v246 · ux-ponte-lsidb */
 /* v246 · jv_ae e jv_qaj (caches grandes: edições de aulas e ajustes de questões) ficam no IndexedDB, não no localStorage.
  * Por quê: os dois somam ~3,4 MB dos ~5 MB do localStorage; gravar 6,4 MB no jv_ae falhou por cota e o resto do app
@@ -2806,11 +2806,7 @@ a.auth-go{display:block;text-align:center;text-decoration:none;background:var(--
 
 
 /* ===== v193 · nova identidade visual (só estilo; nenhum elemento removido) ===== */
-h1.wm{display:flex;flex-direction:column;line-height:1;margin:0;font:800 22px/1 Inter,system-ui,sans-serif;letter-spacing:.02em}
-h1.wm .wm-jg{display:block;font:800 22px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;color:#F2F5F8}
-h1.wm .wm-c{display:block;font:600 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.38em;margin-top:5px;color:#8FA3B8}
-.side .brand h1.wm{font-size:22px}.side .brand .kicker{margin-top:6px}
-@media (max-width:999px){.side .brand h1.wm .wm-jg{font-size:19px}.side .brand h1.wm .wm-c{font-size:8.5px}}
+.side .brand .kicker{margin-top:6px}
 .auth-brand .wm{display:block;font:800 18px/1 Inter,sans-serif;letter-spacing:.02em}.auth-brand .wm-c{display:block;font:600 8.5px/1 Inter,sans-serif;letter-spacing:.38em;margin-top:5px;color:var(--muted)}
 /* menu lateral: sempre escuro (nos dois temas), com item ativo em azul suave */
 .side{background:#0D131A;border-right:1px solid #1c2735}
@@ -2925,7 +2921,6 @@ html.pf-on{overflow:hidden}
 /* v198 · menu superior na cor da plataforma (claro no tema claro, escuro no escuro) */
 @media (min-width:1000px){
  .side{background:var(--surface);border-bottom:1px solid var(--line)}
- .side h1.wm .wm-jg{color:var(--ink)}.side h1.wm .wm-c{color:var(--muted)}
  .side .tab{color:var(--muted)}
  .side .tab:hover{background:var(--soft);color:var(--ink)}
  .side .tab.on{background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent);font-weight:700}
@@ -2947,7 +2942,6 @@ html.pf-on{overflow:hidden}
  .side .tabs{justify-content:space-evenly;gap:2px}
  .side .tab{font-size:clamp(13px,1.1vw,15px);padding:10px clamp(6px,.9vw,14px);border-radius:10px;font-weight:600}
  .side .tab.on{font-weight:700}
- .side .brand .wm-jg{font-size:25px}
 }
 
 /* ===== v201 · plataforma 3b ===== */
@@ -3003,13 +2997,9 @@ body:not(:has(#tabT.on,#tabL.on,#tabJ.on,#tabA.on)) #hldock{display:none!importa
 .h3b-w{margin:8px 0 0;font-size:12.5px;color:var(--muted)}.h3b-w b{color:var(--ink)}
 .h3b-l{display:block;width:100%;text-align:left;border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:8px 0 0;cursor:pointer}
 @media(max-width:1100px){.h3b{grid-template-columns:1fr}}
-/* v203 · logo JG estilizado */
-.side .brand h1.wm{position:relative;gap:0}
-.side .brand h1.wm .wm-jg,h1.wm .wm-jg{font:900 30px/.9 "Inter",system-ui,sans-serif!important;letter-spacing:-.05em!important;font-style:italic;background:linear-gradient(120deg,var(--accent) 0%,var(--accent-2,#7DB2E8) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;position:relative;padding-right:4px;filter:drop-shadow(0 2px 6px rgba(47,111,179,.25))}
-.side .brand h1.wm .wm-jg::after{content:"";display:block;height:3px;width:100%;margin-top:4px;border-radius:3px;background:linear-gradient(90deg,var(--accent-2,#7DB2E8),transparent);-webkit-text-fill-color:initial}
-.side .brand h1.wm .wm-c{display:flex!important;align-items:center;gap:6px;font:700 9px/1 Inter,sans-serif!important;letter-spacing:.34em!important;margin-top:5px!important;color:var(--muted)!important}
-.side .brand h1.wm .wm-c::before{content:"";width:12px;height:1.5px;background:var(--accent-2,#7DB2E8);border-radius:2px}
-@media(max-width:999px){.side .brand h1.wm .wm-jg{font-size:24px!important}}
+/* v283 · logo do menu: ícone + "JG Concursos" numa linha só (opção 3) */
+.side .brand h1.wm{margin:0;font:500 19px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.side .brand h1.wm b{font-weight:800}
 /* v203 · leitor grande */
 body:has(#viewT.t-reading:not([hidden])) .wrap>#viewT,body:has(#aulasRead:not([hidden])) .wrap>#viewA{max-width:1480px!important;width:calc(100vw - 72px)!important;margin-left:auto!important;margin-right:auto!important}
 #viewT.t-reading{grid-template-columns:260px minmax(0,1fr)!important;gap:36px!important}
@@ -3670,7 +3660,7 @@ L.setItem("sb_data_uid",u)}catch(e){}})();</script>
 </div>
 <div class="wrap">
   <aside class="side">
-  <div class="hero"><div class="brand"><span class="mono" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M49 17 A22 22 0 1 0 54 34 L36 34" fill="none" stroke="#7DB2E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33 L30 39 L42 25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h1 class="wm"><span class="wm-jg">JG</span><span class="wm-c">CONCURSOS</span></h1><div class="kicker">Buscador da Aprovação</div></div></div>
+  <div class="hero"><div class="brand"><span class="mono" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M49 17 A22 22 0 1 0 54 34 L36 34" fill="none" stroke="#7DB2E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33 L30 39 L42 25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h1 class="wm"><b>JG</b> Concursos</h1><div class="kicker">Buscador da Aprovação</div></div></div>
   <p class="sub">Súmulas e Informativos organizados por ramo e tema, com seus resumos e o acompanhamento do seu estudo. Suas marcações ficam salvas na sua conta, em qualquer aparelho.</p><div id="acct" class="acct" hidden><label class="ac-av" id="acAv" title="Trocar minha foto"><span class="ac-i"></span><input type="file" id="acFile" accept="image/*" hidden></label><div class="ac-tx"><span id="acctMail" title="Abrir minha agenda pessoal"></span><small>Aluno</small></div><span id="acctSt" class="acct-st"></span><button type="button" id="acctOut">Sair</button></div></div>
 
   <div class="tabs" role="tablist"><button class="tab" id="tabJ" role="tab" aria-selected="false">Jurisprudência</button><button class="tab" id="tabL" role="tab" aria-selected="false">Lei Seca</button><button class="tab" id="tabT" role="tab" aria-selected="false">Resumos</button><button class="tab" id="tabQ" role="tab" aria-selected="false">Questões</button><button class="tab bu-btn" id="buBtn" type="button" title="Pergunte ao Jota (tecla /)"><span class="bu-ic"></span>Pergunte ao Jota</button></div>
